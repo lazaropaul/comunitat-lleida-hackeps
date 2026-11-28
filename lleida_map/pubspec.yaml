@@ -1,0 +1,34 @@
+name: lleida_civic
+description: Mapa ciutadà de Lleida — contenidors, parades de bus i incidències.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  flutter_map: ^8.3.2
+  latlong2: ^0.9.1
+  http: ^1.2.2
+  geolocator: ^14.0.0
+  shared_preferences: ^2.3.0
+  image_picker: ^1.1.2
+  pedometer: ^4.2.0
+  permission_handler: ^13.0.2
+  camera: ^0.11.0
+  mobile_scanner: ^7.5.0
+  qr_flutter: ^4.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true

@@ -12,9 +12,18 @@ __pycache__/
 !.env.example
 env/
 
+# Flutter / Dart
+*.zip
+.dart_tool/
+build/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+
 # Editors / OS
 .vscode/
 .idea/
+*.iml
 .DS_Store
 
 # Uploaded photos (local storage)

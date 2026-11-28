@@ -1,0 +1,222 @@
+import 'package:flutter/material.dart';
+
+import '../../../l10n/l10n.dart';
+import '../feed_style.dart';
+import '../l10n_labels.dart';
+import '../models/official_update.dart';
+import '../models/post.dart';
+import '../state/feed_controller.dart';
+import '../widgets/ticket_tracker.dart';
+
+/// Panell de l'Ajuntament: totes les incidències per fase i resposta oficial.
+/// Ara s'hi entra amb el "Mode Ajuntament" del perfil; amb el backend,
+/// només els comptes amb rol d'Ajuntament a Auth0.
+class AdminScreen extends StatefulWidget {
+  const AdminScreen({super.key, required this.controller});
+
+  final FeedController controller;
+
+  @override
+  State<AdminScreen> createState() => _AdminScreenState();
+}
+
+class _AdminScreenState extends State<AdminScreen> {
+  List<Post>? _reports;
+  TicketStage _filter = TicketStage.received;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final reports = await widget.controller.allReports();
+    if (mounted) setState(() => _reports = reports);
+  }
+
+  TicketStage _stageOf(Post p) => p.stage ?? TicketStage.received;
+
+  Future<void> _respond(Post post) async {
+    final sent = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (_) => FeedTheme(child: _RespondSheet(controller: widget.controller, post: post)),
+    );
+    if (sent == true) await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) => FeedTheme(child: Builder(builder: _build));
+
+  Widget _build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final reports = _reports;
+    final counts = {for (final s in TicketStage.values) s: reports?.where((p) => _stageOf(p) == s).length ?? 0};
+    final shown = reports?.where((p) => _stageOf(p) == _filter).toList() ?? [];
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l.adminTitle)),
+      body: reports == null
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: _load,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                children: [
+                  Row(
+                    children: [
+                      for (final s in TicketStage.values)
+                        Expanded(
+                          child: Container(
+                            margin: EdgeInsets.only(right: s == TicketStage.resolved ? 0 : 8),
+                            padding: const EdgeInsets.all(12),
+                            decoration: FeedStyle.card(radius: 18),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('${counts[s]}',
+                                    style: theme.textTheme.headlineSmall?.copyWith(color: s.color)),
+                                Text(s.label(l), style: theme.textTheme.bodySmall),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  SegmentedButton<TicketStage>(
+                    segments: [
+                      for (final s in TicketStage.values) ButtonSegment(value: s, label: Text(s.label(l))),
+                    ],
+                    selected: {_filter},
+                    showSelectedIcon: false,
+                    onSelectionChanged: (v) => setState(() => _filter = v.first),
+                  ),
+                  const SizedBox(height: 12),
+                  if (shown.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Center(child: Text(l.adminEmpty)),
+                    ),
+                  for (final p in shown)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      decoration: FeedStyle.card(radius: 20),
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+                        title: Text(p.incident!.type.localized(l),
+                            style: const TextStyle(fontWeight: FontWeight.w700)),
+                        subtitle: Text(
+                          [
+                            if (p.text != null) p.text!,
+                            '@${p.author.username} · ${timeAgo(l, p.createdAt)} · ${l.adminSupports(p.confirmations)}',
+                          ].join('\n'),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: FilledButton.tonal(onPressed: () => _respond(p), child: Text(l.adminRespond)),
+                        onTap: () => _respond(p),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+    );
+  }
+}
+
+class _RespondSheet extends StatefulWidget {
+  const _RespondSheet({required this.controller, required this.post});
+
+  final FeedController controller;
+  final Post post;
+
+  @override
+  State<_RespondSheet> createState() => _RespondSheetState();
+}
+
+class _RespondSheetState extends State<_RespondSheet> {
+  late TicketStage _stage = _next(widget.post.stage ?? TicketStage.received);
+  final _text = TextEditingController();
+  bool _sending = false;
+
+  static TicketStage _next(TicketStage s) => s == TicketStage.received ? TicketStage.inProgress : TicketStage.resolved;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final message = _text.text.trim();
+    if (message.isEmpty) return;
+    setState(() => _sending = true);
+    await widget.controller.respondAsCityHall(widget.post, _stage, message);
+    if (mounted) Navigator.pop(context, true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final templates = switch (_stage) {
+      TicketStage.received => [l.adminTemplateReceived],
+      TicketStage.inProgress => [l.adminTemplateProgress1, l.adminTemplateProgress2],
+      TicketStage.resolved => [l.adminTemplateResolved1, l.adminTemplateResolved2],
+    };
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.adminRespondTitle, style: theme.textTheme.titleLarge),
+          Text(widget.post.incident!.type.localized(l), style: theme.textTheme.bodyMedium),
+          const SizedBox(height: 14),
+          SegmentedButton<TicketStage>(
+            segments: [for (final s in TicketStage.values) ButtonSegment(value: s, label: Text(s.label(l)))],
+            selected: {_stage},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) => setState(() => _stage = v.first),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final t in templates)
+                ActionChip(
+                  label: Text(t, overflow: TextOverflow.ellipsis),
+                  onPressed: () => setState(() => _text.text = t),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _text,
+            minLines: 2,
+            maxLines: 5,
+            decoration: InputDecoration(
+              hintText: l.adminMessageHint,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 14),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(backgroundColor: FeedStyle.official),
+            onPressed: _sending || _text.text.trim().isEmpty ? null : _send,
+            icon: const Icon(Icons.verified_outlined),
+            label: Text(l.adminPublish),
+          ),
+        ],
+      ),
+    );
+  }
+}
