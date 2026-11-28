@@ -1,8 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+.env.*
+*.env
+!.env.example
+env/
+
+# Flutter / Dart
+*.zip
 .dart_tool/
-.packages
 build/
+.packages
 .flutter-plugins
 .flutter-plugins-dependencies
+
+# Editors / OS
+.vscode/
 .idea/
 *.iml
-.vscode/
+.DS_Store
