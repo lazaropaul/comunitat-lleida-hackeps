@@ -114,3 +114,9 @@ class ReportDetail(ReportSummary):
     can_change_status: bool = Field(description="Author or moderator")
     can_delete: bool = Field(description="Author or moderator")
 
+
+class TrendingReport(ReportSummary):
+    trending_score: int = Field(description="2 × recent likers + recent commenters")
+    recent_likes: int
+    recent_comments: int
+
