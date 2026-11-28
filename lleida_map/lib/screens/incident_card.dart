@@ -44,6 +44,8 @@ class IncidentCard extends StatelessWidget {
               Expanded(child: Text(i.type.label, style: theme.textTheme.titleMedium)),
               if (isMine)
                 const Chip(label: Text('Teva'), visualDensity: VisualDensity.compact),
+              if (i.isDemo)
+                const Chip(label: Text('Exemple'), visualDensity: VisualDensity.compact),
             ]),
             const SizedBox(height: 4),
             Text('${i.dateLabel} · ${i.isOpen ? 'oberta' : 'resolta'} · $supports',
