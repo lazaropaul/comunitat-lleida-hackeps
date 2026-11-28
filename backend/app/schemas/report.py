@@ -120,3 +120,23 @@ class TrendingReport(ReportSummary):
     recent_likes: int
     recent_comments: int
 
+
+class NearbyReport(ReportSummary):
+    distance_m: float
+
+
+class MapPin(BaseModel):
+    """Just enough to draw a marker. Tap it, then load GET /reports/{id}."""
+
+    id: uuid.UUID
+    title: str
+    category: ReportCategory
+    status: ReportStatus
+    latitude: float
+    longitude: float
+    like_count: int
+
+
+class MapResponse(BaseModel):
+    pins: list[MapPin]
+    truncated: bool = Field(description="More reports match: zoom in to see them all")

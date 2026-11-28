@@ -3,7 +3,7 @@
 import uuid
 
 from fastapi import HTTPException, status
-from geoalchemy2 import Geometry
+from geoalchemy2 import Geography, Geometry
 from geoalchemy2.elements import WKTElement
 from sqlalchemy import Row, Select, cast, exists, false, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -127,3 +127,7 @@ async def get_report_detail(
         can_delete=is_mine or is_moderator,
     )
 
+
+def geog_point(lat: float, lng: float):
+    """A point as a SQL `geography` expression, for distance queries."""
+    return cast(func.ST_SetSRID(func.ST_MakePoint(lng, lat), 4326), Geography)
