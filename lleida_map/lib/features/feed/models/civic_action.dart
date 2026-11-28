@@ -6,6 +6,7 @@ enum CivicActionType {
   reportResolved,
   recycle,
   publicTransport,
+  walk,
   shareStats,
 }
 

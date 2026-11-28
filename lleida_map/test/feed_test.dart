@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
@@ -6,7 +7,9 @@ import 'package:latlong2/latlong.dart';
 import 'package:lleida_civic/core/locale_controller.dart';
 import 'package:lleida_civic/data/incident_repository.dart';
 import 'package:lleida_civic/features/feed/feed.dart';
+import 'package:lleida_civic/features/feed/models/walk_savings.dart';
 import 'package:lleida_civic/models/incident.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Random que sempre retorna el mateix valor, per controlar la sorpresa.
 class _FixedRandom implements Random {
@@ -203,6 +206,50 @@ void main() {
       expect(c.cityRanking.length, greaterThan(c.neighbourRanking.length));
       expect(c.cityPosition, isNotNull);
       expect(c.competitive, isTrue, reason: 'el mode competició ve activat per defecte');
+    });
+  });
+
+  group('Passos', () {
+    test('estalvi de caminar en lloc del cotxe', () {
+      const s = WalkSavings(10000);
+      expect(s.km, closeTo(7.5, 0.001));
+      expect(s.co2Kg, closeTo(1.125, 0.001));
+      expect(s.euros, closeTo(0.75, 0.001));
+    });
+
+    test('compta els passos del dia, sobreviu a un reinici i dona punts cada 2.000', () async {
+      SharedPreferences.setMockInitialValues({});
+      final source = StreamController<int>();
+      var now = DateTime(2026, 11, 28, 10);
+      var milestones = 0;
+      final t = StepTracker(source: source.stream, clock: () => now, onMilestone: () async => milestones++);
+      await t.start();
+
+      Future<void> emit(int v) async {
+        source.add(v);
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+
+      await emit(50000); // valor acumulat del sensor: és el zero d'avui
+      expect(t.today, 0);
+      expect(t.live, isTrue);
+      await emit(52500);
+      expect(t.today, 2500);
+      expect(milestones, 1);
+
+      await emit(300); // el mòbil s'ha reiniciat
+      expect(t.today, 2800);
+
+      now = DateTime(2026, 11, 29, 9);
+      await emit(1000); // dia nou
+      expect(t.today, 0);
+      await emit(5000);
+      expect(t.today, 4000);
+      expect(t.month, 2800 + 4000);
+      expect(milestones, 3);
+
+      await source.close();
+      t.dispose();
     });
   });
 }

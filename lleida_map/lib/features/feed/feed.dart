@@ -16,4 +16,5 @@ export 'screens/feed_screen.dart';
 export 'screens/profile_screen.dart';
 export 'screens/wrap_screen.dart';
 export 'state/feed_controller.dart';
+export 'state/step_tracker.dart';
 export 'widgets/reward_toast.dart';

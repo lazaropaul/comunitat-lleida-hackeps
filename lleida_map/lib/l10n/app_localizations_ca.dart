@@ -643,4 +643,46 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get pinned => 'Fixat';
+
+  @override
+  String get actionWalk => 'Caminar 2.000 passos';
+
+  @override
+  String get stepsTitle => 'Passos d\'avui';
+
+  @override
+  String stepsGoal(String goal) {
+    return 'Següent fita: $goal';
+  }
+
+  @override
+  String stepsCount(String count) {
+    return '$count passos';
+  }
+
+  @override
+  String get stepsSavedIntro =>
+      'Si haguessis fet aquest camí en cotxe, hauries gastat:';
+
+  @override
+  String stepsMonth(String count) {
+    return 'Aquest mes: $count passos';
+  }
+
+  @override
+  String get stepsKm => 'caminats';
+
+  @override
+  String get stepsCo2 => 'CO₂ estalviat';
+
+  @override
+  String get stepsEuros => 'de gasolina';
+
+  @override
+  String get stepsDemo =>
+      'Dades d\'exemple. Al mòbil es compten els teus passos reals.';
+
+  @override
+  String get stepsNoPermission =>
+      'Activa el permís d\'activitat física per comptar els teus passos.';
 }

@@ -527,5 +527,37 @@
   "ticketResolved": "Resolta",
   "officialReply": "Resposta oficial",
   "officialBadge": "Oficial",
-  "pinned": "Fixat"
+  "pinned": "Fixat",
+  "actionWalk": "Caminar 2.000 passos",
+  "stepsTitle": "Passos d'avui",
+  "stepsGoal": "Següent fita: {goal}",
+  "@stepsGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "stepsCount": "{count} passos",
+  "@stepsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stepsSavedIntro": "Si haguessis fet aquest camí en cotxe, hauries gastat:",
+  "stepsMonth": "Aquest mes: {count} passos",
+  "@stepsMonth": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stepsKm": "caminats",
+  "stepsCo2": "CO₂ estalviat",
+  "stepsEuros": "de gasolina",
+  "stepsDemo": "Dades d'exemple. Al mòbil es compten els teus passos reals.",
+  "stepsNoPermission": "Activa el permís d'activitat física per comptar els teus passos."
 }

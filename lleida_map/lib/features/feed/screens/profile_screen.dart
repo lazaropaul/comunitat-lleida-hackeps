@@ -10,6 +10,7 @@ import '../state/feed_controller.dart';
 import '../widgets/post_card.dart';
 import '../widgets/progress_header.dart';
 import '../widgets/stats_card.dart';
+import '../widgets/steps_card.dart';
 import '../widgets/user_avatar.dart';
 import 'comments_sheet.dart';
 import 'wrap_screen.dart';
@@ -145,6 +146,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       child: StatsCard(stats: p.weekStats!, title: l.myActivity),
                     ),
+                  if (_isMe) StepsCard(tracker: c.steps, showMonth: true),
                   if (_isMe)
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -154,7 +156,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           fullscreenDialog: true,
                           builder: (_) => WrapScreen(controller: c),
                         )),
-                        icon: const Icon(Icons.auto_awesome),
+                        icon: const Icon(Icons.calendar_month),
                         label: Text(l.openWrap),
                       ),
                     ),

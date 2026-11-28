@@ -172,5 +172,16 @@
   "ticketResolved": "Resuelta",
   "officialReply": "Respuesta oficial",
   "officialBadge": "Oficial",
-  "pinned": "Fijado"
+  "pinned": "Fijado",
+  "actionWalk": "Caminar 2.000 pasos",
+  "stepsTitle": "Pasos de hoy",
+  "stepsGoal": "Siguiente meta: {goal}",
+  "stepsCount": "{count} pasos",
+  "stepsSavedIntro": "Si hubieras hecho este camino en coche, habrías gastado:",
+  "stepsMonth": "Este mes: {count} pasos",
+  "stepsKm": "caminados",
+  "stepsCo2": "CO₂ ahorrado",
+  "stepsEuros": "de gasolina",
+  "stepsDemo": "Datos de ejemplo. En el móvil se cuentan tus pasos reales.",
+  "stepsNoPermission": "Activa el permiso de actividad física para contar tus pasos."
 }

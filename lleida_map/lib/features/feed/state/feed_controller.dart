@@ -7,6 +7,7 @@ import '../models/civic_action.dart';
 import '../models/monthly_wrap.dart';
 import '../models/post.dart';
 import '../models/user_profile.dart';
+import 'step_tracker.dart';
 
 /// Esdeveniment de recompensa que la UI mostra al moment.
 class RewardEvent {
@@ -29,6 +30,9 @@ class FeedController extends ChangeNotifier {
 
   /// La UI hi escolta per mostrar "+20 punts".
   final ValueNotifier<RewardEvent?> rewards = ValueNotifier(null);
+
+  /// Passos del mòbil. Cada 2.000 passos suma punts. L'app crida steps.start().
+  late final StepTracker steps = StepTracker(onMilestone: () => registerAction(CivicActionType.walk));
 
   bool loading = false;
   bool loadingMore = false;
@@ -240,6 +244,7 @@ class FeedController extends ChangeNotifier {
   @override
   void dispose() {
     rewards.dispose();
+    steps.dispose();
     super.dispose();
   }
 }

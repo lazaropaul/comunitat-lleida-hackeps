@@ -643,4 +643,46 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pinned => 'Fijado';
+
+  @override
+  String get actionWalk => 'Caminar 2.000 pasos';
+
+  @override
+  String get stepsTitle => 'Pasos de hoy';
+
+  @override
+  String stepsGoal(String goal) {
+    return 'Siguiente meta: $goal';
+  }
+
+  @override
+  String stepsCount(String count) {
+    return '$count pasos';
+  }
+
+  @override
+  String get stepsSavedIntro =>
+      'Si hubieras hecho este camino en coche, habrías gastado:';
+
+  @override
+  String stepsMonth(String count) {
+    return 'Este mes: $count pasos';
+  }
+
+  @override
+  String get stepsKm => 'caminados';
+
+  @override
+  String get stepsCo2 => 'CO₂ ahorrado';
+
+  @override
+  String get stepsEuros => 'de gasolina';
+
+  @override
+  String get stepsDemo =>
+      'Datos de ejemplo. En el móvil se cuentan tus pasos reales.';
+
+  @override
+  String get stepsNoPermission =>
+      'Activa el permiso de actividad física para contar tus pasos.';
 }

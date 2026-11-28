@@ -7,6 +7,7 @@ import '../feed_style.dart';
 import '../models/post.dart';
 import '../state/feed_controller.dart';
 import '../widgets/daily_challenge_card.dart';
+import '../widgets/steps_card.dart';
 import '../widgets/post_card.dart';
 import '../widgets/progress_header.dart';
 import '../widgets/rankings_card.dart';
@@ -131,10 +132,10 @@ class _FeedScreenState extends State<FeedScreen> {
                       padding: const EdgeInsets.only(right: 16),
                       child: GradientPillButton(
                         compact: true,
-                        icon: Icons.auto_awesome,
+                        icon: Icons.calendar_month,
                         label: l.yourMonth,
                         onPressed: _openWrap,
-                        gradient: const LinearGradient(colors: [Color(0xFF6A3DE8), FeedStyle.accent]),
+                        gradient: const LinearGradient(colors: [FeedStyle.accent, Color(0xFFFF9A3C)]),
                       ),
                     ),
                   ],
@@ -162,6 +163,7 @@ class _FeedScreenState extends State<FeedScreen> {
                   ),
                 if (c.challenge != null)
                   SliverToBoxAdapter(child: DailyChallengeCard(challenge: c.challenge!)),
+                SliverToBoxAdapter(child: StepsCard(tracker: c.steps)),
                 SliverToBoxAdapter(child: _ScopeBar(controller: c)),
                 ..._postSlivers(context),
                 SliverToBoxAdapter(

@@ -172,5 +172,16 @@
   "ticketResolved": "Resolved",
   "officialReply": "Official reply",
   "officialBadge": "Official",
-  "pinned": "Pinned"
+  "pinned": "Pinned",
+  "actionWalk": "Walk 2,000 steps",
+  "stepsTitle": "Today's steps",
+  "stepsGoal": "Next goal: {goal}",
+  "stepsCount": "{count} steps",
+  "stepsSavedIntro": "Had you made this trip by car, you would have spent:",
+  "stepsMonth": "This month: {count} steps",
+  "stepsKm": "walked",
+  "stepsCo2": "CO₂ saved",
+  "stepsEuros": "on petrol",
+  "stepsDemo": "Sample data. On your phone your real steps are counted.",
+  "stepsNoPermission": "Allow physical activity access to count your steps."
 }

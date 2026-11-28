@@ -644,4 +644,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pinned => 'Pinned';
+
+  @override
+  String get actionWalk => 'Walk 2,000 steps';
+
+  @override
+  String get stepsTitle => 'Today\'s steps';
+
+  @override
+  String stepsGoal(String goal) {
+    return 'Next goal: $goal';
+  }
+
+  @override
+  String stepsCount(String count) {
+    return '$count steps';
+  }
+
+  @override
+  String get stepsSavedIntro =>
+      'Had you made this trip by car, you would have spent:';
+
+  @override
+  String stepsMonth(String count) {
+    return 'This month: $count steps';
+  }
+
+  @override
+  String get stepsKm => 'walked';
+
+  @override
+  String get stepsCo2 => 'CO₂ saved';
+
+  @override
+  String get stepsEuros => 'on petrol';
+
+  @override
+  String get stepsDemo =>
+      'Sample data. On your phone your real steps are counted.';
+
+  @override
+  String get stepsNoPermission =>
+      'Allow physical activity access to count your steps.';
 }

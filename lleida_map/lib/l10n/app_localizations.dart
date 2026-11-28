@@ -1137,6 +1137,72 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Fixat'**
   String get pinned;
+
+  /// No description provided for @actionWalk.
+  ///
+  /// In ca, this message translates to:
+  /// **'Caminar 2.000 passos'**
+  String get actionWalk;
+
+  /// No description provided for @stepsTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Passos d\'avui'**
+  String get stepsTitle;
+
+  /// No description provided for @stepsGoal.
+  ///
+  /// In ca, this message translates to:
+  /// **'Següent fita: {goal}'**
+  String stepsGoal(String goal);
+
+  /// No description provided for @stepsCount.
+  ///
+  /// In ca, this message translates to:
+  /// **'{count} passos'**
+  String stepsCount(String count);
+
+  /// No description provided for @stepsSavedIntro.
+  ///
+  /// In ca, this message translates to:
+  /// **'Si haguessis fet aquest camí en cotxe, hauries gastat:'**
+  String get stepsSavedIntro;
+
+  /// No description provided for @stepsMonth.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest mes: {count} passos'**
+  String stepsMonth(String count);
+
+  /// No description provided for @stepsKm.
+  ///
+  /// In ca, this message translates to:
+  /// **'caminats'**
+  String get stepsKm;
+
+  /// No description provided for @stepsCo2.
+  ///
+  /// In ca, this message translates to:
+  /// **'CO₂ estalviat'**
+  String get stepsCo2;
+
+  /// No description provided for @stepsEuros.
+  ///
+  /// In ca, this message translates to:
+  /// **'de gasolina'**
+  String get stepsEuros;
+
+  /// No description provided for @stepsDemo.
+  ///
+  /// In ca, this message translates to:
+  /// **'Dades d\'exemple. Al mòbil es compten els teus passos reals.'**
+  String get stepsDemo;
+
+  /// No description provided for @stepsNoPermission.
+  ///
+  /// In ca, this message translates to:
+  /// **'Activa el permís d\'activitat física per comptar els teus passos.'**
+  String get stepsNoPermission;
 }
 
 class _AppLocalizationsDelegate

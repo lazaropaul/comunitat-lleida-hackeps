@@ -248,7 +248,7 @@ class _FinalSlide extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.auto_awesome, color: Color(0xFFFFD54F), size: 32),
+                  const Icon(Icons.workspace_premium, color: Color(0xFFFFD54F), size: 32),
                   const SizedBox(height: 8),
                   Text(wrap.archetype,
                       style: t.headlineMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),

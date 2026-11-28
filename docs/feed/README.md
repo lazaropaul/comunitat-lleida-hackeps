@@ -51,6 +51,14 @@ lleida_map/test/feed_test.dart
 - Ideas para el mapa: botones "He reciclado aquí" en un contenedor y "He cogido el bus aquí" en una parada que llamen a `feedController.registerAction(CivicActionType.recycle / publicTransport)`. Ahora mismo se hace desde el botón "Registra" del feed.
 - "Ver en el mapa" cambia a la pestaña del mapa. Si el mapa expone una forma de centrarse en un punto, se puede conectar en `app_shell.dart`.
 
+## Passos (caminar en lloc del cotxe)
+
+- `state/step_tracker.dart` llegeix el podòmetre del mòbil (paquet `pedometer`, permís d'activitat física a Android i `NSMotionUsageDescription` a iOS).
+- El sensor dona els passos des que es va encendre el mòbil: es guarda el valor del principi del dia i un historial per dia (`shared_preferences`). Aguanta reinicis del mòbil.
+- `models/walk_savings.dart` calcula què t'estalvies: 0,75 m per passa, 0,15 kg de CO₂ i 0,10 € de gasolina per km de cotxe.
+- Cada 2.000 passos suma punts (`CivicActionType.walk`, 5 punts).
+- La targeta surt al feed (avui) i al perfil (avui i mes). Al web i a l'escriptori no hi ha sensor: es veuen dades d'exemple marcades com a tals.
+
 ## Respuestas del Ajuntament (tiquets)
 
 - Cada incidencia lleva un seguimiento **Rebuda → En curs → Resolta** (`TicketStage`, igual que `ReportStatus` del backend: `open`, `in_progress`, `resolved`).

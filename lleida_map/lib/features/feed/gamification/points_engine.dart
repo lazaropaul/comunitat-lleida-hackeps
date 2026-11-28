@@ -35,6 +35,8 @@ class PointsEngine {
     CivicActionType.reportResolved: 30,
     CivicActionType.recycle: 10,
     CivicActionType.publicTransport: 8,
+    // Cada 2.000 passos (StepTracker.milestoneSteps).
+    CivicActionType.walk: 5,
     CivicActionType.shareStats: 5,
   };
 

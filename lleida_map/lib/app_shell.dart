@@ -46,6 +46,7 @@ class _AppShellState extends State<AppShell> {
     _feed.rewards.addListener(_onReward);
     _feed.loadSettings();
     _feed.load();
+    _feed.steps.start();
   }
 
   Future<void> _reportFromFeed() async {

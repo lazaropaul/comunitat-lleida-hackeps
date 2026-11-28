@@ -6,6 +6,8 @@
 	<string>Fem servir la càmera per adjuntar fotos a les incidències que reportes.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Pots triar una foto de la galeria per adjuntar-la a una incidència.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Comptem els teus passos per calcular quant estalvies caminant en lloc d'agafar el cotxe.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Fem servir la teva ubicació per mostrar-te al mapa i validar els avisos que reportes.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
