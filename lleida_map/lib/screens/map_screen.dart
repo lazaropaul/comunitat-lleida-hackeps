@@ -62,17 +62,21 @@ class _MapScreenState extends State<MapScreen> {
   /// local solo puede ser de este dispositivo.
   bool _isMine(Incident i) => i.authorId.isEmpty || i.authorId == _userId;
 
-  bool _supportedByMe(Incident i) => _userId != null && i.supporters.contains(_userId);
-
-  Future<void> _toggleSupport(Incident i) async {
+  /// Vota la incidencia de otro. Pulsar el mismo voto otra vez lo retira;
+  /// pulsar el contrario lo cambia.
+  Future<void> _vote(Incident i, Vote vote) async {
     final me = _userId;
     if (me == null || _isMine(i)) return;
-    final on = !i.supporters.contains(me);
+    final newVote = i.voteOf(me) == vote ? null : vote;
     try {
-      final updated = await widget.incidents.setSupport(i.id, me, supported: on);
+      final updated = await widget.incidents.setVote(i.id, me, newVote);
       if (!mounted) return;
       setState(() => _incidents = [for (final x in _incidents) x.id == updated.id ? updated : x]);
-      _snack(on ? 'Gràcies pel teu suport!' : 'Has retirat el teu suport');
+      _snack(switch (newVote) {
+        Vote.suport => 'Gràcies pel teu suport!',
+        Vote.noSuport => 'Has indicat que no hi dones suport',
+        null => 'Has retirat el teu vot',
+      });
     } catch (e) {
       if (mounted) _snack('No s\'ha pogut desar: $e');
     }
@@ -86,7 +90,8 @@ class _MapScreenState extends State<MapScreen> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Esborrar la incidència?'),
         content: Text([
-          if (i.supportCount > 0) 'Altres persones hi han donat suport (${i.supportCount}).',
+          if (i.supportCount + i.rejectCount > 0)
+            'Té vots d\'altres persones (${i.supportCount} a favor, ${i.rejectCount} en contra).',
           'Això no es pot desfer.',
         ].join(' ')),
         actions: [
@@ -118,11 +123,11 @@ class _MapScreenState extends State<MapScreen> {
       IncidentCard(
         incident: i,
         isMine: _isMine(i),
-        supportedByMe: _supportedByMe(i),
-        onToggleSupport: _userId == null
+        myVote: i.voteOf(_userId),
+        onVote: _userId == null
             ? null
-            : () async {
-                await _toggleSupport(i);
+            : (vote) async {
+                await _vote(i, vote);
                 onChanged();
               },
         onDelete: () async {
@@ -255,7 +260,8 @@ class _MapScreenState extends State<MapScreen> {
             ListTile(
               leading: const Icon(Icons.report_outlined, color: incidentColor),
               title: const Text('Reportar incidència aquí'),
-              subtitle: const Text('Forats, enllumenat, abocaments…'),
+              subtitle: const Text(
+                  'A la teva ubicació. Per triar un altre lloc, mantén premut el mapa.'),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _reportIncident(null);
@@ -267,18 +273,14 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  static const _maxReportDistanceMeters = 100.0;
   static const _streetDuplicateRadiusMeters = 20.0;
 
-  /// Reporta sobre [poi], o en la calle (posición del usuario) si es null.
-  /// Para un contenedor o parada hay que estar a menos de 100 m.
-  Future<void> _reportIncident(Poi? poi) async {
-    final me = await _currentPosition();
-    if (me == null || !mounted) return;
-    if (poi != null && _distance(me, poi.position) > _maxReportDistanceMeters) {
-      _snack('Has d\'estar a menys de 100 m per reportar-ho');
-      return;
-    }
+  /// Reporta sobre [poi], o en la calle si es null: en el punto [at] elegido
+  /// en el mapa o, si no hay, en la posición GPS del usuario.
+  /// Sin límite de distancia: se puede reportar desde cualquier lugar.
+  Future<void> _reportIncident(Poi? poi, {LatLng? at}) async {
+    final position = poi?.position ?? at ?? await _currentPosition();
+    if (position == null || !mounted) return;
 
     final target = poi == null
         ? IncidentTarget.street
@@ -288,11 +290,13 @@ class _MapScreenState extends State<MapScreen> {
     final draft = await showModalBottomSheet<IncidentDraft>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => ReportIncidentSheet(target: target, placeName: poi?.title),
+      builder: (_) => ReportIncidentSheet(
+        target: target,
+        placeName: poi?.title ?? (at != null ? 'Al punt triat al mapa' : null),
+      ),
     );
     if (draft == null || !mounted) return;
 
-    final position = poi?.position ?? me;
     final existing = _incidents
         .where((i) =>
             i.isOpen &&
@@ -304,13 +308,14 @@ class _MapScreenState extends State<MapScreen> {
         .firstOrNull;
     if (existing != null) {
       // En lugar de duplicarla, se ofrece apoyar la que ya existe.
-      final canSupport = !_isMine(existing) && !_supportedByMe(existing);
+      final canSupport = !_isMine(existing) && existing.voteOf(_userId) != Vote.suport;
       _snack(
         canSupport
             ? 'Ja està reportada. Pots donar-hi suport.'
             : 'Aquesta incidència ja està reportada. Gràcies!',
         action: canSupport
-            ? SnackBarAction(label: 'Hi dono suport', onPressed: () => _toggleSupport(existing))
+            ? SnackBarAction(
+                label: 'Hi dono suport', onPressed: () => _vote(existing, Vote.suport))
             : null,
       );
       return;
@@ -446,6 +451,8 @@ class _MapScreenState extends State<MapScreen> {
               initialZoom: _zoom,
               minZoom: 12,
               maxZoom: 19,
+              // Mantener pulsado (o clic largo) = incidencia en ese punto.
+              onLongPress: (_, point) => _reportIncident(null, at: point),
               onPositionChanged: (camera, _) {
                 // Repinta los marcadores al mover/hacer zoom.
                 setState(() {

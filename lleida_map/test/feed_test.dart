@@ -34,11 +34,13 @@ class _MemoryIncidents implements IncidentRepository {
   Future<void> add(Incident incident) async => items.add(incident);
 
   @override
-  Future<Incident> setSupport(String incidentId, String userId, {required bool supported}) async {
+  Future<Incident> setVote(String incidentId, String userId, Vote? vote) async {
     final i = items.indexWhere((x) => x.id == incidentId);
-    final s = {...items[i].supporters};
-    supported ? s.add(userId) : s.remove(userId);
-    items[i] = items[i].copyWith(supporters: s.toList());
+    final s = {...items[i].supporters}..remove(userId);
+    final r = {...items[i].rejecters}..remove(userId);
+    if (vote == Vote.suport) s.add(userId);
+    if (vote == Vote.noSuport) r.add(userId);
+    items[i] = items[i].copyWith(supporters: s.toList(), rejecters: r.toList());
     return items[i];
   }
 

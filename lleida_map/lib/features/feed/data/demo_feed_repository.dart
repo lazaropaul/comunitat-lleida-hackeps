@@ -185,11 +185,12 @@ class DemoFeedRepository implements FeedRepository {
     final incident = post.incident!;
     final seed = _seedIncidents[post.id];
     if (seed == null) {
-      return _incidents.setSupport(incident.id, _me.id, supported: value);
+      return _incidents.setVote(incident.id, _me.id, value ? Vote.suport : null);
     }
     final supporters = {...seed.supporters};
+    final rejecters = {...seed.rejecters}..remove(_me.id);
     value ? supporters.add(_me.id) : supporters.remove(_me.id);
-    final updated = seed.copyWith(supporters: supporters.toList());
+    final updated = seed.copyWith(supporters: supporters.toList(), rejecters: rejecters.toList());
     _seedIncidents[post.id] = updated;
     return updated;
   }

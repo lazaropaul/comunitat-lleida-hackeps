@@ -22,9 +22,10 @@ class GamifiedIncidentRepository implements IncidentRepository {
   }
 
   @override
-  Future<Incident> setSupport(String incidentId, String userId, {required bool supported}) async {
-    final updated = await _inner.setSupport(incidentId, userId, supported: supported);
-    if (supported) await onAction(CivicActionType.confirmReport);
+  Future<Incident> setVote(String incidentId, String userId, Vote? vote) async {
+    final updated = await _inner.setVote(incidentId, userId, vote);
+    // Només "hi dono suport" suma punts: és confirmar que el problema hi és.
+    if (vote == Vote.suport) await onAction(CivicActionType.confirmReport);
     return updated;
   }
 

@@ -33,6 +33,10 @@ enum IncidentType {
 /// o cuando otros usuarios lo validen.
 enum IncidentStatus { oberta, resolta }
 
+/// Voto de un usuario sobre la incidencia de otro. Cada usuario tiene como
+/// mucho uno.
+enum Vote { suport, noSuport }
+
 const incidentColor = Color(0xFFF57C00);
 
 class Incident {
@@ -46,6 +50,7 @@ class Incident {
     this.status = IncidentStatus.oberta,
     this.authorId = '',
     this.supporters = const [],
+    this.rejecters = const [],
     this.photo,
   });
 
@@ -65,16 +70,28 @@ class Incident {
   /// Usuarios (distintos del autor) que confirman que la incidencia existe.
   final List<String> supporters;
 
+  /// Usuarios que no le dan apoyo (no existe, ya está arreglada, exagerada…).
+  final List<String> rejecters;
+
   /// Foto JPEG comprimida, si el usuario adjuntó una.
   final Uint8List? photo;
 
   bool get isOpen => status == IncidentStatus.oberta;
   int get supportCount => supporters.length;
+  int get rejectCount => rejecters.length;
+
+  /// Voto actual de [userId], o null si no ha votado.
+  Vote? voteOf(String? userId) {
+    if (userId == null) return null;
+    if (supporters.contains(userId)) return Vote.suport;
+    if (rejecters.contains(userId)) return Vote.noSuport;
+    return null;
+  }
 
   /// Incidencia de ejemplo (ver DemoIncidents), no de un usuario real.
   bool get isDemo => authorId.startsWith('demo-');
 
-  Incident copyWith({List<String>? supporters}) => Incident(
+  Incident copyWith({List<String>? supporters, List<String>? rejecters}) => Incident(
         id: id,
         type: type,
         position: position,
@@ -84,6 +101,7 @@ class Incident {
         status: status,
         authorId: authorId,
         supporters: supporters ?? this.supporters,
+        rejecters: rejecters ?? this.rejecters,
         photo: photo,
       );
 
@@ -100,6 +118,7 @@ class Incident {
         'status': status.name,
         'author_id': authorId,
         'supporters': supporters,
+        'rejecters': rejecters,
         'photo': photo == null ? null : base64Encode(photo!),
       };
 
@@ -113,6 +132,7 @@ class Incident {
         status: IncidentStatus.values.byName(j['status'] as String? ?? 'oberta'),
         authorId: j['author_id'] as String? ?? '',
         supporters: List<String>.from(j['supporters'] as List? ?? const []),
+        rejecters: List<String>.from(j['rejecters'] as List? ?? const []),
         photo: j['photo'] == null ? null : base64Decode(j['photo'] as String),
       );
 }

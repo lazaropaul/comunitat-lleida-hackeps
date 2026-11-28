@@ -60,12 +60,18 @@ void main() {
       createdAt: DateTime(2026, 11, 28),
       authorId: 'u-me',
       supporters: const ['u-a', 'u-b'],
+      rejecters: const ['u-c'],
       photo: Uint8List.fromList([0xFF, 0xD8, 0xFF, 0x00, 0x42]),
     );
     final back = Incident.fromJson(withPhoto.toJson());
     expect(back.authorId, 'u-me');
     expect(back.supporters, ['u-a', 'u-b']);
     expect(back.supportCount, 2);
+    expect(back.rejecters, ['u-c']);
+    expect(back.rejectCount, 1);
+    expect(back.voteOf('u-a'), Vote.suport);
+    expect(back.voteOf('u-c'), Vote.noSuport);
+    expect(back.voteOf('u-z'), isNull);
     expect(back.photo, withPhoto.photo);
   });
 
@@ -73,25 +79,32 @@ void main() {
     final json = sample.toJson()
       ..remove('author_id')
       ..remove('supporters')
+      ..remove('rejecters')
       ..remove('photo');
     final back = Incident.fromJson(json);
     expect(back.authorId, '');
     expect(back.supporters, isEmpty);
+    expect(back.rejecters, isEmpty);
     expect(back.photo, isNull);
   });
 
-  test('support is toggled once per user, and delete removes the incident', () async {
+  test('each user has at most one vote, and delete removes the incident', () async {
     SharedPreferences.setMockInitialValues({});
     final repo = LocalIncidentRepository();
     await repo.add(sample);
 
-    await repo.setSupport('inc-1', 'u-a', supported: true);
-    final twice = await repo.setSupport('inc-1', 'u-a', supported: true);
-    expect(twice.supporters, ['u-a']); // apoyar dos veces no cuenta doble
+    await repo.setVote('inc-1', 'u-a', Vote.suport);
+    final twice = await repo.setVote('inc-1', 'u-a', Vote.suport);
+    expect(twice.supporters, ['u-a']); // votar dos veces no cuenta doble
 
-    await repo.setSupport('inc-1', 'u-b', supported: true);
-    final removed = await repo.setSupport('inc-1', 'u-a', supported: false);
-    expect(removed.supporters, ['u-b']);
+    final changed = await repo.setVote('inc-1', 'u-a', Vote.noSuport);
+    expect(changed.supporters, isEmpty); // cambiar de voto lo mueve
+    expect(changed.rejecters, ['u-a']);
+
+    await repo.setVote('inc-1', 'u-b', Vote.suport);
+    final withdrawn = await repo.setVote('inc-1', 'u-a', null);
+    expect(withdrawn.rejecters, isEmpty);
+    expect(withdrawn.supporters, ['u-b']);
     expect((await repo.fetchAll()).single.supporters, ['u-b']);
 
     await repo.delete('inc-1');
@@ -116,6 +129,13 @@ void main() {
     final demo = all.where((i) => i.isDemo).toList();
     expect(demo, hasLength(DemoIncidents.build(DateTime.now()).length));
     expect(demo.every((i) => i.authorId != 'u-me'), isTrue);
+    for (final i in demo) {
+      // nadie vota la suya ni vota a favor y en contra a la vez
+      expect(i.supporters, isNot(contains(i.authorId)));
+      expect(i.rejecters, isNot(contains(i.authorId)));
+      expect(i.supporters.toSet().intersection(i.rejecters.toSet()), isEmpty);
+    }
+    expect(demo.where((i) => i.rejectCount > 0), isNotEmpty);
     expect(demo.where((i) => i.poiId == null), isNotEmpty); // hay de calle
     expect(demo.where((i) => i.poiId != null), isNotEmpty); // y de contenedor/parada
 

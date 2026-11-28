@@ -10,8 +10,10 @@ abstract class IncidentRepository {
   Future<List<Incident>> fetchAll();
   Future<void> add(Incident incident);
 
-  /// Añade o quita el apoyo de [userId]. Devuelve la incidencia actualizada.
-  Future<Incident> setSupport(String incidentId, String userId, {required bool supported});
+  /// Guarda el voto de [userId] (null = retirarlo). Un usuario solo puede
+  /// tener un voto: el nuevo sustituye al anterior. Devuelve la incidencia
+  /// actualizada.
+  Future<Incident> setVote(String incidentId, String userId, Vote? vote);
 
   /// Borra una incidencia. Que solo pueda hacerlo su autor lo comprueba la
   /// app ahora y deberá comprobarlo también el backend.
@@ -42,14 +44,17 @@ class LocalIncidentRepository implements IncidentRepository {
   }
 
   @override
-  Future<Incident> setSupport(String incidentId, String userId, {required bool supported}) async {
+  Future<Incident> setVote(String incidentId, String userId, Vote? vote) async {
     final prefs = await SharedPreferences.getInstance();
     final all = await _read(prefs);
     final idx = all.indexWhere((i) => i.id == incidentId);
     if (idx < 0) throw StateError('Incidència no trobada');
-    final supporters = {...all[idx].supporters};
-    supported ? supporters.add(userId) : supporters.remove(userId);
-    final updated = all[idx].copyWith(supporters: supporters.toList());
+    final supporters = {...all[idx].supporters}..remove(userId);
+    final rejecters = {...all[idx].rejecters}..remove(userId);
+    if (vote == Vote.suport) supporters.add(userId);
+    if (vote == Vote.noSuport) rejecters.add(userId);
+    final updated =
+        all[idx].copyWith(supporters: supporters.toList(), rejecters: rejecters.toList());
     all[idx] = updated;
     await _write(prefs, all);
     return updated;
