@@ -14,7 +14,8 @@ class OverpassPoiRepository implements PoiRepository {
   List<Poi>? _cache;
 
   // Bounding box aproximado del municipio de Lleida (sur, oeste, norte, este).
-  static const _bbox = '41.585,0.575,41.650,0.675';
+  // Algo más amplio que el casco urbano para incluir barrios periféricos.
+  static const _bbox = '41.570,0.560,41.665,0.700';
 
   static const _endpoints = [
     'https://overpass-api.de/api/interpreter',
@@ -22,14 +23,14 @@ class OverpassPoiRepository implements PoiRepository {
   ];
 
   static const _query = '''
-[out:json][timeout:30];
+[out:json][timeout:60];
 (
-  node["amenity"="recycling"]($_bbox);
-  node["amenity"="waste_disposal"]($_bbox);
+  nwr["amenity"="recycling"]($_bbox);
+  nwr["amenity"="waste_disposal"]($_bbox);
   node["highway"="bus_stop"]($_bbox);
   node["public_transport"="platform"]["bus"="yes"]($_bbox);
 );
-out body;
+out center tags;
 ''';
 
   @override
@@ -58,14 +59,20 @@ out body;
     final seen = <String>{};
     final result = <Poi>[];
     for (final e in elements.cast<Map<String, dynamic>>()) {
-      final id = 'osm-${e['id']}';
+      // Nodos y áreas pueden compartir número de id en OSM: incluir el tipo.
+      final id = 'osm-${e['type']}-${e['id']}';
       if (!seen.add(id)) continue; // una parada puede salir en 2 consultas
+      // Los nodos traen lat/lon; las áreas (way/relation) traen su centro.
+      final center = e['center'] as Map?;
+      final lat = (e['lat'] ?? center?['lat']) as num?;
+      final lon = (e['lon'] ?? center?['lon']) as num?;
+      if (lat == null || lon == null) continue;
       final tags = Map<String, String>.from(
           (e['tags'] as Map?)?.map((k, v) => MapEntry('$k', '$v')) ?? {});
       result.add(Poi(
         id: id,
         layer: _layerFor(tags),
-        position: LatLng((e['lat'] as num).toDouble(), (e['lon'] as num).toDouble()),
+        position: LatLng(lat.toDouble(), lon.toDouble()),
         name: tags['name'],
         tags: tags,
       ));
@@ -75,15 +82,11 @@ out body;
 
   static PoiLayer _layerFor(Map<String, String> t) {
     if (t['highway'] == 'bus_stop' || t['bus'] == 'yes') return PoiLayer.busStop;
+    if (t['recycling_type'] == 'centre') return PoiLayer.deixalleria;
     if (t['amenity'] == 'waste_disposal') return PoiLayer.rebuig;
-    bool has(String k) => t['recycling:$k'] == 'yes';
-    if (has('glass_bottles') || has('glass')) return PoiLayer.vidre;
-    if (has('paper') || has('cardboard')) return PoiLayer.paper;
-    if (has('plastic_packaging') || has('cans') || has('plastic') || has('beverage_cartons')) {
-      return PoiLayer.envasos;
-    }
-    if (has('organic') || has('food_waste')) return PoiLayer.organica;
-    if (has('waste')) return PoiLayer.rebuig;
+    final fractions = Poi.fractionsFromTags(t);
+    if (fractions.length > 1) return PoiLayer.illa;
+    if (fractions.length == 1) return fractions.single;
     return PoiLayer.altres;
   }
 }

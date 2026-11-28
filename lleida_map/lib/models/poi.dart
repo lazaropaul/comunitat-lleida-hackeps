@@ -9,7 +9,9 @@ enum PoiLayer {
   vidre('Vidre', Icons.delete, Color(0xFF388E3C)), // verd
   organica('Orgànica', Icons.delete, Color(0xFF6D4C41)), // marró
   rebuig('Rebuig', Icons.delete, Color(0xFF616161)), // gris
-  altres('Altres', Icons.recycling, Color(0xFF00897B));
+  illa('Illa de contenidors', Icons.recycling, Color(0xFF00897B)), // diverses fraccions
+  deixalleria('Deixalleria', Icons.warehouse, Color(0xFF7B1FA2)),
+  altres('Altres', Icons.recycling, Color(0xFF455A64));
 
   const PoiLayer(this.label, this.icon, this.color);
   final String label;
@@ -37,6 +39,22 @@ class Poi {
   final Map<String, String> tags;
 
   String get title => name ?? layer.label;
+
+  /// Fracciones que acepta este punto, según las etiquetas recycling:* de OSM.
+  List<PoiLayer> get fractions => fractionsFromTags(tags);
+
+  static const _fractionTags = {
+    PoiLayer.vidre: ['glass_bottles', 'glass'],
+    PoiLayer.paper: ['paper', 'cardboard'],
+    PoiLayer.envasos: ['plastic_packaging', 'plastic_bottles', 'plastic', 'cans', 'beverage_cartons'],
+    PoiLayer.organica: ['organic', 'food_waste'],
+    PoiLayer.rebuig: ['waste'],
+  };
+
+  static List<PoiLayer> fractionsFromTags(Map<String, String> tags) => [
+        for (final MapEntry(key: layer, value: keys) in _fractionTags.entries)
+          if (keys.any((k) => tags['recycling:$k'] == 'yes')) layer,
+      ];
 
   Map<String, dynamic> toJson() => {
         'id': id,

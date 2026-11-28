@@ -243,6 +243,9 @@ class _MapScreenState extends State<MapScreen> {
             ]),
             const SizedBox(height: 4),
             Text(p.layer.label),
+            if (p.fractions.length > 1)
+              Text('Accepta: ${p.fractions.map((f) => f.label).join(', ')}'),
+            if (p.tags['opening_hours'] != null) Text('Horari: ${p.tags['opening_hours']}'),
             if (p.tags['route_ref'] != null) Text('Línies: ${p.tags['route_ref']}'),
             if (p.tags['operator'] != null) Text('Operador: ${p.tags['operator']}'),
             const SizedBox(height: 16),
