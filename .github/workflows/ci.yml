@@ -30,6 +30,13 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 30
     env:
       DATABASE_URL: postgresql+asyncpg://postgres:ci@localhost:5432/postgres
+      # The app won't start without these. CI never contacts Auth0 (the tests sign their
+      # own tokens), so any well-formed values do.
+      AUTH0_DOMAIN: ci.example.auth0.com
+      AUTH0_AUDIENCE: https://api.ci.comunitat-lleida
+      # Python 3.13, as in the Docker image. Without this, every `uv run` follows
+      # backend/.python-version (3.15, for local use) and silently rebuilds the venv.
+      UV_PYTHON: "3.13"
     steps:
       - uses: actions/checkout@v4
 
@@ -38,8 +45,8 @@ jobs:
           version: "0.13.9"
           enable-cache: true
 
-      - name: Install dependencies (Python 3.13, as in the Docker image)
-        run: uv sync --frozen --python 3.13
+      - name: Install dependencies
+        run: uv sync --frozen
 
       - name: Lint
         run: |
