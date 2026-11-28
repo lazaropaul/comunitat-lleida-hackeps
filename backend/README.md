@@ -61,3 +61,11 @@ tests/
 
 - `DATABASE_URL` accepts the `postgres://...?sslmode=require` string from the Tiger console as-is. The app converts it to the `postgresql+asyncpg://...?ssl=require` form that asyncpg needs.
 - Alembic autogenerate only compares tables defined in `app/models`, so it won't try to drop the tables that PostGIS and TimescaleDB create.
+
+## Photos
+
+- Upload with `POST /reports/{id}/photos` as `multipart/form-data`, field name `files`. You can send several at once, up to 6 per report.
+- JPEG, PNG and WebP are accepted, up to 10 MB each. Every photo is re-encoded as JPEG, resized to at most 1600 px, and has its EXIF metadata removed (that can include GPS and phone model).
+- Files are stored on local disk in `backend/media/`, which git ignores, and served at `/media/...`.
+- **For the Flutter app:** photo URLs are relative paths such as `/media/reports/<id>/<file>.jpg`. Add the API base URL in front, for example `http://10.0.2.2:8000` on the Android emulator. That way the same data works on the emulator, on a phone over Wi-Fi, and when deployed.
+- With Docker, `media/` lives inside the container and is lost on redeploy. Mount a volume (`-v ./media:/app/media`) until we move to cloud storage. See `app/services/storage.py`.

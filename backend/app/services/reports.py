@@ -2,11 +2,19 @@
 
 import uuid
 
+from fastapi import HTTPException, status
 from geoalchemy2 import Geometry
+from geoalchemy2.elements import WKTElement
 from sqlalchemy import Row, Select, cast, exists, false, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Like, Report, ReportPhoto, User
-from app.schemas.report import AuthorSummary, ReportSummary
+from app.schemas.report import AuthorSummary, PhotoOut, ReportDetail, ReportSummary
+
+
+def make_point(lat: float, lng: float) -> WKTElement:
+    # WKT is "longitude latitude" order, the opposite of how people usually say it.
+    return WKTElement(f"POINT({lng} {lat})", srid=4326)
 
 
 def report_summary_select(viewer_id: uuid.UUID | None) -> Select:
@@ -71,3 +79,51 @@ def to_report_summary(row: Row) -> ReportSummary:
             avatar_url=row.author_avatar_url,
         ),
     )
+
+
+# --- Single reports ------------------------------------------------------------------------
+
+
+async def get_report_or_404(session: AsyncSession, report_id: uuid.UUID) -> Report:
+    report = await session.get(Report, report_id)
+    if report is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="report_not_found")
+    return report
+
+
+async def get_report_detail(
+    session: AsyncSession,
+    report_id: uuid.UUID,
+    *,
+    viewer_id: uuid.UUID | None,
+    is_moderator: bool,
+) -> ReportDetail:
+    query = (
+        report_summary_select(viewer_id)
+        .add_columns(Report.description, Report.updated_at)
+        .where(Report.id == report_id)
+    )
+    row = (await session.execute(query)).one_or_none()
+    if row is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="report_not_found")
+
+    photos = (
+        await session.scalars(
+            select(ReportPhoto)
+            .where(ReportPhoto.report_id == report_id)
+            .order_by(ReportPhoto.position)
+        )
+    ).all()
+
+    is_mine = viewer_id is not None and row.author_id == viewer_id
+    return ReportDetail(
+        **to_report_summary(row).model_dump(),
+        description=row.description,
+        photos=[PhotoOut.model_validate(p) for p in photos],
+        updated_at=row.updated_at,
+        is_mine=is_mine,
+        can_edit=is_mine,
+        can_change_status=is_mine or is_moderator,
+        can_delete=is_mine or is_moderator,
+    )
+
