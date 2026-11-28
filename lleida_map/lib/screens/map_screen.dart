@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 import '../data/poi_repository.dart';
 import '../location/location_service.dart';
 import '../models/poi.dart';
+import 'add_container_sheet.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key, required this.repository});
@@ -77,31 +78,98 @@ class _MapScreenState extends State<MapScreen> {
 
   void _moveTo(LatLng pos) => _mapController.move(pos, _zoom < 16 ? 16 : _zoom);
 
+  void _snack(String msg, {SnackBarAction? action}) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), action: action));
+
+  /// Pide permiso de ubicación; si falla, explica por qué al usuario.
+  Future<bool> _requestLocation() async {
+    final status = await _location.ensurePermission();
+    if (!mounted) return false;
+    if (status == LocationStatus.ok) return true;
+    final (msg, canFix) = switch (status) {
+      LocationStatus.serviceDisabled => ('La ubicació del dispositiu està desactivada', true),
+      LocationStatus.deniedForever => ('Permís d\'ubicació denegat', true),
+      _ => ('Cal permís d\'ubicació', false),
+    };
+    _snack(msg,
+        action: canFix
+            ? SnackBarAction(label: 'Configuració', onPressed: () => _location.openSettings(status))
+            : null);
+    return false;
+  }
+
   Future<void> _goToUser() async {
     final pos = _userPos;
     if (pos != null) {
       _moveTo(pos);
       return;
     }
-
-    final status = await _location.ensurePermission();
-    if (!mounted) return;
-    if (status == LocationStatus.ok) {
+    if (await _requestLocation()) {
       _centerOnNextFix = true;
       _startTracking();
+    }
+  }
+
+  static const _duplicateRadiusMeters = 10.0;
+  static const _distance = Distance();
+
+  /// El contenedor se guarda en la posición GPS del usuario: hay que estar
+  /// delante para añadirlo, lo que dificulta inventarse puntos.
+  Future<void> _addContainer() async {
+    final pos = _userPos;
+    if (pos == null) {
+      if (await _requestLocation()) {
+        _centerOnNextFix = true;
+        _startTracking();
+        _snack('Buscant la teva ubicació… torna-ho a provar en uns segons');
+      }
       return;
     }
-    final (msg, canFix) = switch (status) {
-      LocationStatus.serviceDisabled => ('La ubicació del dispositiu està desactivada', true),
-      LocationStatus.deniedForever => ('Permís d\'ubicació denegat', true),
-      _ => ('Cal permís d\'ubicació per centrar el mapa', false),
+
+    final draft = await showModalBottomSheet<ContainerDraft>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => const AddContainerSheet(),
+    );
+    if (draft == null || !mounted) return;
+
+    final duplicate = _pois.any((p) =>
+        p.layer.isContainer &&
+        p.fractions.any(draft.fractions.contains) &&
+        _distance(p.position, pos) <= _duplicateRadiusMeters);
+    if (duplicate) {
+      _snack('Ja hi ha un contenidor d\'aquest tipus a menys de 10 m');
+      return;
+    }
+
+    final now = DateTime.now();
+    final tags = {
+      'amenity': 'recycling',
+      'recycling_type': 'container',
+      'source': 'user',
+      'created_at': now.toUtc().toIso8601String(),
+      ...Poi.tagsForFractions(draft.fractions),
+      if (draft.note.isNotEmpty) 'note': draft.note,
     };
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(msg),
-      action: canFix
-          ? SnackBarAction(label: 'Configuració', onPressed: () => _location.openSettings(status))
-          : null,
-    ));
+    final poi = Poi(
+      id: 'user-${now.microsecondsSinceEpoch}',
+      layer: Poi.layerFromTags(tags),
+      position: pos,
+      tags: tags,
+    );
+    try {
+      await widget.repository.add(poi);
+    } catch (e) {
+      if (mounted) _snack('No s\'ha pogut desar: $e');
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _pois = [..._pois, poi];
+      _visible.add(poi.layer); // que se vea aunque su capa estuviera oculta
+    });
+    _moveTo(pos);
+    _snack('Contenidor afegit. Gràcies! Queda pendent de validació.');
   }
 
   Future<void> _load() async {
@@ -187,10 +255,23 @@ class _MapScreenState extends State<MapScreen> {
             _Hint('Error carregant dades', action: TextButton(onPressed: _load, child: const Text('Reintentar'))),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'La meva ubicació',
-        onPressed: _goToUser,
-        child: Icon(_userPos != null ? Icons.my_location : Icons.location_searching),
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FloatingActionButton.small(
+            heroTag: 'add',
+            tooltip: 'Afegir contenidor',
+            onPressed: _addContainer,
+            child: const Icon(Icons.add_location_alt),
+          ),
+          const SizedBox(height: 12),
+          FloatingActionButton(
+            heroTag: 'me',
+            tooltip: 'La meva ubicació',
+            onPressed: _goToUser,
+            child: Icon(_userPos != null ? Icons.my_location : Icons.location_searching),
+          ),
+        ],
       ),
     );
   }
@@ -219,7 +300,8 @@ class _MapScreenState extends State<MapScreen> {
             decoration: BoxDecoration(
               color: p.layer.color,
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2),
+              // Vora daurada = afegit per un ciutadà, pendent de validació.
+              border: Border.all(color: p.isUserAdded ? Colors.amber : Colors.white, width: 2),
               boxShadow: const [BoxShadow(blurRadius: 3, color: Colors.black26)],
             ),
             child: Icon(p.layer.icon, color: Colors.white, size: 18),
@@ -243,6 +325,14 @@ class _MapScreenState extends State<MapScreen> {
             ]),
             const SizedBox(height: 4),
             Text(p.layer.label),
+            if (p.isUserAdded) ...[
+              const SizedBox(height: 8),
+              const Chip(
+                avatar: Icon(Icons.person_pin_circle, size: 18),
+                label: Text('Afegit per un ciutadà · pendent de validació'),
+              ),
+              if (p.tags['note'] != null) Text(p.tags['note']!),
+            ],
             if (p.fractions.length > 1)
               Text('Accepta: ${p.fractions.map((f) => f.label).join(', ')}'),
             if (p.tags['opening_hours'] != null) Text('Horari: ${p.tags['opening_hours']}'),

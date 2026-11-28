@@ -71,7 +71,7 @@ out center tags;
           (e['tags'] as Map?)?.map((k, v) => MapEntry('$k', '$v')) ?? {});
       result.add(Poi(
         id: id,
-        layer: _layerFor(tags),
+        layer: Poi.layerFromTags(tags),
         position: LatLng(lat.toDouble(), lon.toDouble()),
         name: tags['name'],
         tags: tags,
@@ -80,13 +80,7 @@ out center tags;
     return result;
   }
 
-  static PoiLayer _layerFor(Map<String, String> t) {
-    if (t['highway'] == 'bus_stop' || t['bus'] == 'yes') return PoiLayer.busStop;
-    if (t['recycling_type'] == 'centre') return PoiLayer.deixalleria;
-    if (t['amenity'] == 'waste_disposal') return PoiLayer.rebuig;
-    final fractions = Poi.fractionsFromTags(t);
-    if (fractions.length > 1) return PoiLayer.illa;
-    if (fractions.length == 1) return fractions.single;
-    return PoiLayer.altres;
-  }
+  @override
+  Future<void> add(Poi poi) =>
+      throw UnsupportedError('OpenStreetMap és només de lectura des de l\'app');
 }

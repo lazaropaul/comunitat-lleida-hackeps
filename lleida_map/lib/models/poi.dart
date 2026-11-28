@@ -40,8 +40,15 @@ class Poi {
 
   String get title => name ?? layer.label;
 
-  /// Fracciones que acepta este punto, según las etiquetas recycling:* de OSM.
-  List<PoiLayer> get fractions => fractionsFromTags(tags);
+  /// Añadido por un ciudadano desde la app (pendiente de validación).
+  bool get isUserAdded => tags['source'] == 'user';
+
+  /// Fracciones que acepta este punto. Usa las etiquetas recycling:* de OSM y,
+  /// si no hay, la propia capa (p. ej. un waste_disposal → rebuig).
+  List<PoiLayer> get fractions {
+    final f = fractionsFromTags(tags);
+    return f.isEmpty && _fractionTags.containsKey(layer) ? [layer] : f;
+  }
 
   static const _fractionTags = {
     PoiLayer.vidre: ['glass_bottles', 'glass'],
@@ -55,6 +62,23 @@ class Poi {
         for (final MapEntry(key: layer, value: keys) in _fractionTags.entries)
           if (keys.any((k) => tags['recycling:$k'] == 'yes')) layer,
       ];
+
+  /// Etiquetas OSM equivalentes a un contenedor que acepta [fractions].
+  static Map<String, String> tagsForFractions(Iterable<PoiLayer> fractions) => {
+        for (final f in fractions)
+          if (_fractionTags.containsKey(f)) 'recycling:${_fractionTags[f]!.first}': 'yes',
+      };
+
+  /// Capa del mapa según las etiquetas (mismo criterio para OSM y usuarios).
+  static PoiLayer layerFromTags(Map<String, String> t) {
+    if (t['highway'] == 'bus_stop' || t['bus'] == 'yes') return PoiLayer.busStop;
+    if (t['recycling_type'] == 'centre') return PoiLayer.deixalleria;
+    if (t['amenity'] == 'waste_disposal') return PoiLayer.rebuig;
+    final fractions = fractionsFromTags(t);
+    if (fractions.length > 1) return PoiLayer.illa;
+    if (fractions.length == 1) return fractions.single;
+    return PoiLayer.altres;
+  }
 
   Map<String, dynamic> toJson() => {
         'id': id,

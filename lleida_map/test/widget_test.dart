@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:lleida_civic/data/user_poi_repository.dart';
 import 'package:lleida_civic/models/poi.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('Poi survives a JSON round trip (backend contract)', () {
@@ -27,5 +29,38 @@ void main() {
       'recycling:organic': 'no',
     });
     expect(f, [PoiLayer.vidre, PoiLayer.paper, PoiLayer.envasos]);
+  });
+
+  test('user-added container tags classify like OSM ones', () {
+    final one = Poi.tagsForFractions({PoiLayer.vidre});
+    expect(Poi.layerFromTags({'amenity': 'recycling', ...one}), PoiLayer.vidre);
+    final many = Poi.tagsForFractions({PoiLayer.paper, PoiLayer.organica});
+    expect(Poi.layerFromTags({'amenity': 'recycling', ...many}), PoiLayer.illa);
+  });
+
+  test('waste_disposal counts as a rebuig fraction for duplicate checks', () {
+    const p = Poi(
+      id: 'osm-node-2',
+      layer: PoiLayer.rebuig,
+      position: LatLng(41.6, 0.6),
+      tags: {'amenity': 'waste_disposal'},
+    );
+    expect(p.fractions, [PoiLayer.rebuig]);
+  });
+
+  test('LocalUserPoiStore persists added containers', () async {
+    SharedPreferences.setMockInitialValues({});
+    final store = LocalUserPoiStore();
+    final poi = Poi(
+      id: 'user-1',
+      layer: PoiLayer.paper,
+      position: const LatLng(41.61, 0.62),
+      tags: {'source': 'user', ...Poi.tagsForFractions({PoiLayer.paper})},
+    );
+    await store.add(poi);
+    final loaded = await LocalUserPoiStore().load();
+    expect(loaded.single.id, 'user-1');
+    expect(loaded.single.isUserAdded, isTrue);
+    expect(loaded.single.layer, PoiLayer.paper);
   });
 }
