@@ -71,6 +71,9 @@ class Incident {
   bool get isOpen => status == IncidentStatus.oberta;
   int get supportCount => supporters.length;
 
+  /// Incidencia de ejemplo (ver DemoIncidents), no de un usuario real.
+  bool get isDemo => authorId.startsWith('demo-');
+
   Incident copyWith({List<String>? supporters}) => Incident(
         id: id,
         type: type,

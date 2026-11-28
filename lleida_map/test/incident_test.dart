@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:lleida_civic/data/demo_incidents.dart';
 import 'package:lleida_civic/data/incident_repository.dart';
 import 'package:lleida_civic/data/user_identity.dart';
 import 'package:lleida_civic/models/incident.dart';
@@ -102,5 +103,26 @@ void main() {
     final first = await UserIdentity.load();
     expect(first, startsWith('u-'));
     expect(await UserIdentity.load(), first);
+  });
+
+  test('demo incidents load once, belong to others and can be removed', () async {
+    SharedPreferences.setMockInitialValues({});
+    final repo = LocalIncidentRepository();
+    await repo.add(sample); // una incidencia "real" que no se debe tocar
+
+    await DemoIncidents.seedIfNeeded(repo);
+    await DemoIncidents.seedIfNeeded(repo); // segunda vez: no duplica
+    final all = await repo.fetchAll();
+    final demo = all.where((i) => i.isDemo).toList();
+    expect(demo, hasLength(DemoIncidents.build(DateTime.now()).length));
+    expect(demo.every((i) => i.authorId != 'u-me'), isTrue);
+    expect(demo.where((i) => i.poiId == null), isNotEmpty); // hay de calle
+    expect(demo.where((i) => i.poiId != null), isNotEmpty); // y de contenedor/parada
+
+    await DemoIncidents.removeAll(repo);
+    expect((await repo.fetchAll()).map((i) => i.id), ['inc-1']);
+
+    await DemoIncidents.seedIfNeeded(repo); // ya se cargaron una vez: no vuelven
+    expect((await repo.fetchAll()).map((i) => i.id), ['inc-1']);
   });
 }

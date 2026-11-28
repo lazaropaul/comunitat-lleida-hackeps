@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../data/demo_incidents.dart';
 import '../data/incident_repository.dart';
 import '../data/poi_repository.dart';
 import '../data/user_identity.dart';
@@ -130,6 +132,7 @@ class _MapScreenState extends State<MapScreen> {
 
   Future<void> _loadIncidents() async {
     try {
+      await DemoIncidents.seedIfNeeded(widget.incidents); // solo en debug
       final list = await widget.incidents.fetchAll();
       if (mounted) setState(() => _incidents = list);
     } catch (_) {
@@ -671,6 +674,22 @@ class _MapScreenState extends State<MapScreen> {
                 setSheet(() {});
               },
             ),
+            if (kDebugMode)
+              ListTile(
+                leading: const Icon(Icons.science_outlined),
+                title: Text(_incidents.any((i) => i.isDemo)
+                    ? 'Treure les incidències d\'exemple'
+                    : 'Carregar incidències d\'exemple'),
+                subtitle: const Text('Només en mode desenvolupament'),
+                onTap: () async {
+                  final hasDemo = _incidents.any((i) => i.isDemo);
+                  await (hasDemo
+                      ? DemoIncidents.removeAll(widget.incidents)
+                      : DemoIncidents.seed(widget.incidents));
+                  await _loadIncidents();
+                  if (context.mounted) setSheet(() {});
+                },
+              ),
           ],
         ),
       ),
