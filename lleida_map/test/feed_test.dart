@@ -32,7 +32,10 @@ class _MemoryIncidents implements IncidentRepository {
   Future<List<Incident>> fetchAll() async => List.of(items);
 
   @override
-  Future<void> add(Incident incident) async => items.add(incident);
+  Future<Incident> add(Incident incident) async {
+    items.add(incident);
+    return incident;
+  }
 
   @override
   Future<Incident> setVote(String incidentId, String userId, Vote? vote) async {

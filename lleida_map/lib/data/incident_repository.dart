@@ -4,11 +4,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/incident.dart';
 
-/// Contrato para las incidencias. Hoy: [LocalIncidentRepository].
-/// Mañana: el backend, con el mismo formato (ver Incident.fromJson).
+/// Contrato para las incidencias: [LocalIncidentRepository] (en el dispositivo)
+/// o ApiIncidentRepository (el backend, si hay API_BASE_URL; ver main.dart).
 abstract class IncidentRepository {
   Future<List<Incident>> fetchAll();
-  Future<void> add(Incident incident);
+
+  /// Guarda una incidencia nueva y la devuelve tal como ha quedado (el
+  /// backend le da su propio id y la URL de la foto).
+  Future<Incident> add(Incident incident);
 
   /// Guarda el voto de [userId] (null = retirarlo). Un usuario solo puede
   /// tener un voto: el nuevo sustituye al anterior. Devuelve la incidencia
@@ -38,9 +41,10 @@ class LocalIncidentRepository implements IncidentRepository {
   Future<List<Incident>> fetchAll() async => _read(await SharedPreferences.getInstance());
 
   @override
-  Future<void> add(Incident incident) async {
+  Future<Incident> add(Incident incident) async {
     final prefs = await SharedPreferences.getInstance();
     await _write(prefs, [...await _read(prefs), incident]);
+    return incident;
   }
 
   @override

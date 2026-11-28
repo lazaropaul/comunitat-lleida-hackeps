@@ -67,7 +67,7 @@ class Post {
   bool get pinned => latestUpdate?.pinned ?? false;
 
   int get confirmations => incident?.supportCount ?? 0;
-  bool confirmedBy(String userId) => incident?.supporters.contains(userId) ?? false;
+  bool confirmedBy(String userId) => incident?.voteOf(userId) == Vote.suport;
 
   Post copyWith({
     Incident? incident,

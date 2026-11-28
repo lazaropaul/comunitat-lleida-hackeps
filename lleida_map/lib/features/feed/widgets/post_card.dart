@@ -70,7 +70,12 @@ class PostCard extends StatelessWidget {
         final accent = resolved ? const Color(0xFF2E7D32) : incidentColor;
         final stage = post.stage;
         final pillColor = stage?.color ?? accent;
-        final pillText = stage?.label(l) ?? (resolved ? l.statusResolved : l.statusOpen);
+        final pillText = stage?.label(l) ??
+            switch (incident.status) {
+              IncidentStatus.oberta => l.statusOpen,
+              IncidentStatus.enCurs => l.ticketInProgress,
+              IncidentStatus.resolta => l.statusResolved,
+            };
         return [
           Row(
             children: [
@@ -99,12 +104,18 @@ class PostCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(text, style: theme.textTheme.bodyLarge),
           ],
-          if (incident.photo != null)
+          if (incident.hasPhoto)
             Padding(
               padding: const EdgeInsets.only(top: 10),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(14),
-                child: Image.memory(incident.photo!, fit: BoxFit.cover, width: double.infinity, height: 200),
+                child: incident.photo != null
+                    ? Image.memory(incident.photo!, fit: BoxFit.cover, width: double.infinity, height: 200)
+                    : Image.network(incident.photoUrl!,
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                        height: 200,
+                        errorBuilder: (context, error, stack) => const SizedBox.shrink()),
               ),
             ),
           if (onOpenMap != null)
@@ -275,7 +286,7 @@ class _Actions extends StatelessWidget {
     final theme = Theme.of(context);
     final incident = post.incident;
     final confirmed = post.confirmedBy(myId);
-    final canConfirm = incident != null && incident.status == IncidentStatus.oberta && post.author.id != myId;
+    final canConfirm = incident != null && incident.isOpen && post.author.id != myId;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

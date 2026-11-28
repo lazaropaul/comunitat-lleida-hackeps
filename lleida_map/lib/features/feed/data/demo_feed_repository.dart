@@ -139,6 +139,16 @@ class DemoFeedRepository implements FeedRepository {
     );
   }
 
+  /// Les incidències del backend porten el nom de qui les va reportar.
+  UserSummary _authorOf(Incident i) => i.authorName == null || i.authorId == _me.id
+      ? _user(i.authorId)
+      : UserSummary(
+          id: i.authorId,
+          username: i.authorUsername ?? 'vei',
+          displayName: i.authorName,
+          neighborhood: i.neighborhood,
+        );
+
   // ---------------------------------------------------------------- feed
 
   @override
@@ -181,7 +191,7 @@ class DemoFeedRepository implements FeedRepository {
 
   Post _postFromIncident(Incident i) => Post(
         id: i.id,
-        author: _user(i.authorId),
+        author: _authorOf(i),
         kind: PostKind.report,
         createdAt: i.createdAt,
         text: i.description.isEmpty ? null : i.description,
@@ -197,10 +207,17 @@ class DemoFeedRepository implements FeedRepository {
     final list = _updates[p.id] ??
         [
           OfficialUpdate(
-            stage: incident.status == IncidentStatus.resolta ? TicketStage.resolved : TicketStage.received,
-            message: incident.status == IncidentStatus.resolta
-                ? 'Incidència resolta. Gràcies per avisar!'
-                : "Hem rebut la incidència. L'equip municipal la revisarà en menys de 48 hores.",
+            stage: switch (incident.status) {
+              IncidentStatus.oberta => TicketStage.received,
+              IncidentStatus.enCurs => TicketStage.inProgress,
+              IncidentStatus.resolta => TicketStage.resolved,
+            },
+            message: switch (incident.status) {
+              IncidentStatus.resolta => 'Incidència resolta. Gràcies per avisar!',
+              IncidentStatus.enCurs => "L'equip municipal hi està treballant.",
+              IncidentStatus.oberta =>
+                "Hem rebut la incidència. L'equip municipal la revisarà en menys de 48 hores.",
+            },
             at: incident.createdAt.add(const Duration(minutes: 2)),
             automatic: true,
           ),

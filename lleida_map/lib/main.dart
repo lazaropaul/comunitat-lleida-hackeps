@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app_shell.dart';
+import 'core/config.dart';
 import 'core/locale_controller.dart';
+import 'data/api/api_client.dart';
+import 'data/api/api_incident_repository.dart';
 import 'data/incident_repository.dart';
 import 'data/overpass_poi_repository.dart';
 import 'data/user_poi_repository.dart';
@@ -11,13 +14,19 @@ import 'l10n/l10n.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final locale = LocaleController()..load();
-  runApp(LleidaCivicApp(locale: locale));
+  runApp(LleidaCivicApp(locale: locale, incidents: _incidentRepository()));
 }
 
+/// Amb API_BASE_URL, les incidències són al backend; si no, al dispositiu.
+IncidentRepository _incidentRepository() => AppConfig.useApi
+    ? ApiIncidentRepository(ApiClient(baseUrl: AppConfig.apiBaseUrl))
+    : LocalIncidentRepository();
+
 class LleidaCivicApp extends StatelessWidget {
-  const LleidaCivicApp({super.key, required this.locale});
+  const LleidaCivicApp({super.key, required this.locale, required this.incidents});
 
   final LocaleController locale;
+  final IncidentRepository incidents;
 
   @override
   Widget build(BuildContext context) {
@@ -37,13 +46,12 @@ class LleidaCivicApp extends StatelessWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         localeListResolutionCallback: (deviceLocales, _) => LocaleController.resolve(deviceLocales),
-        // Cambiar aquí por el repositorio del backend cuando esté listo.
         home: AppShell(
           pois: CombinedPoiRepository(
             base: OverpassPoiRepository(),
             userStore: LocalUserPoiStore(),
           ),
-          incidents: LocalIncidentRepository(),
+          incidents: incidents,
           locale: locale,
         ),
       ),

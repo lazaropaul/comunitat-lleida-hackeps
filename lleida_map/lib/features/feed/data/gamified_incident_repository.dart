@@ -15,10 +15,11 @@ class GamifiedIncidentRepository implements IncidentRepository {
   Future<List<Incident>> fetchAll() => _inner.fetchAll();
 
   @override
-  Future<void> add(Incident incident) async {
-    await _inner.add(incident);
+  Future<Incident> add(Incident incident) async {
+    final saved = await _inner.add(incident);
     // Les incidències d'exemple del mapa no donen punts.
     if (!incident.isDemo) await onAction(CivicActionType.report);
+    return saved;
   }
 
   @override

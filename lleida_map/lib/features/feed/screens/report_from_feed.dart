@@ -46,14 +46,15 @@ Future<Incident?> reportIncidentFromFeed(
     authorId: userId,
     photo: draft.photo,
   );
+  final Incident saved;
   try {
-    await incidents.add(incident);
+    saved = await incidents.add(incident);
   } catch (_) {
     messenger.showSnackBar(SnackBar(content: Text(l.reportFailed)));
     return null;
   }
   messenger.showSnackBar(SnackBar(content: Text(l.reportSaved)));
-  return incident;
+  return saved;
 }
 
 Future<LatLng?> _locate() async {

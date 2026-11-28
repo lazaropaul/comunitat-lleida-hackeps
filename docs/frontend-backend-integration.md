@@ -54,8 +54,8 @@ All of the app's data goes through **four interfaces**, wired up in `main.dart` 
 - [ ] Settle the decisions listed [at the end](#decisions).
 
 ### Phase 1: plumbing in the app (Flutter)
-- [ ] `lib/config.dart`, reading `API_BASE_URL`, `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID` and `AUTH0_AUDIENCE` from `--dart-define`. The deploy pipeline already passes these.
-- [ ] `ApiClient`, one place that:
+- [x] `lib/core/config.dart`, reading `API_BASE_URL`, `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID` and `AUTH0_AUDIENCE` from `--dart-define`. The deploy pipeline already passes these.
+- [x] `ApiClient` (`lib/data/api/api_client.dart`), one place that:
   - adds the base URL and `Authorization: Bearer`
   - turns the API's error codes into messages (see [api.md](api.md))
   - prefixes relative `/media/…` photo URLs
@@ -63,7 +63,7 @@ All of the app's data goes through **four interfaces**, wired up in `main.dart` 
 - [ ] Auth0 login with `auth0_flutter`, `credentialsManager` and `audience`.
 - [ ] Then `GET /me`. If `needs_onboarding` is true, show the username screen and send `PUT /me`.
 - [ ] Retire `UserIdentity`.
-- [ ] **A switch per repository:** use the API when `API_BASE_URL` is set, local or demo data otherwise. The app keeps working while each piece is connected.
+- [x] **A switch per repository:** use the API when `API_BASE_URL` is set, local or demo data otherwise. The app keeps working while each piece is connected. *Done for incidents in `main.dart`.*
 
 ### Phase 2: incidents on the map, the MVP (backend, then app)
 **Backend**
@@ -74,7 +74,7 @@ All of the app's data goes through **four interfaces**, wired up in `main.dart` 
 - [x] `/reports/map` returns full reports, so the app's `fetchAll` needs a single request.
 
 **App**
-- [ ] `ApiIncidentRepository`:
+- [x] `ApiIncidentRepository` (`lib/data/api/api_incident_repository.dart`). It keeps the list for 10 seconds, because the demo feed asks for it many times when it opens:
 
   | Method | API |
   |---|---|
@@ -83,7 +83,8 @@ All of the app's data goes through **four interfaces**, wired up in `main.dart` 
   | `setVote()` | `PUT /reports/{id}/vote` with `{"vote": "support" \| "no_support" \| null}` |
   | `delete()` | `DELETE /reports/{id}` |
 
-- [ ] Update `Incident` with `photoUrl`, the vote counts, `myVote`, and the `in_progress` status.
+- [x] Update `Incident` with `photoUrl`, the vote counts, `myVote`, and the `in_progress` status (`enCurs`).
+- [ ] Reporting, voting and deleting need the Auth0 login (Phase 1). Until then they get "Cal iniciar sessió".
 
 **Done when** two phones see each other's incidents and votes.
 

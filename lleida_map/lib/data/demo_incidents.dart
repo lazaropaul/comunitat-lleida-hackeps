@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/config.dart';
+
 import '../models/incident.dart';
 import 'incident_repository.dart';
 
@@ -72,7 +74,8 @@ class DemoIncidents {
   /// Carga los ejemplos la primera vez que se abre la app en debug.
   /// Si luego se quitan, no vuelven a aparecer solos.
   static Future<void> seedIfNeeded(IncidentRepository repo) async {
-    if (!kDebugMode) return;
+    // Amb el backend no: els exemples s'hi pujarien com a incidències reals.
+    if (!kDebugMode || AppConfig.useApi) return;
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getBool(_seededKey) ?? false) return;
     await removeAll(repo); // sustituye los de versiones anteriores
