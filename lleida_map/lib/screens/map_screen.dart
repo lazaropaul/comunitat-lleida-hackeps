@@ -5,12 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../data/deixalleries_lleida.dart';
 import '../data/demo_incidents.dart';
 import '../data/incident_repository.dart';
 import '../data/poi_repository.dart';
 import '../data/user_identity.dart';
 import '../location/location_service.dart';
 import '../models/incident.dart';
+import '../models/opening_hours.dart';
 import '../models/poi.dart';
 import 'add_container_sheet.dart';
 import 'incident_card.dart';
@@ -622,7 +624,15 @@ class _MapScreenState extends State<MapScreen> {
             ],
             if (p.fractions.length > 1)
               Text('Accepta: ${p.fractions.map((f) => f.label).join(', ')}'),
+            if (officialHoursFor(p.id) case final hours?) ...[
+              const SizedBox(height: 8),
+              _OpenStatus(hours),
+            ],
+            if (p.tags['addr:full'] != null) Text(p.tags['addr:full']!),
             if (p.tags['opening_hours'] != null) Text('Horari: ${p.tags['opening_hours']}'),
+            if (p.tags['phone'] != null) Text('Telèfon: ${p.tags['phone']}'),
+            if (p.tags['source'] case final source? when source != 'user')
+              Text('Font: $source', style: Theme.of(context).textTheme.bodySmall),
             if (p.tags['route_ref'] != null) Text('Línies: ${p.tags['route_ref']}'),
             if (p.tags['operator'] != null) Text('Operador: ${p.tags['operator']}'),
             if (open.isNotEmpty) ...[
@@ -722,6 +732,27 @@ class _SheetBody extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// "Obert ara · tanca a les 20:00" en verd, o "Tancat · obre…" en vermell.
+class _OpenStatus extends StatelessWidget {
+  const _OpenStatus(this.hours);
+  final OpeningHours hours;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final open = hours.isOpenAt(now);
+    final color = open ? const Color(0xFF2E7D32) : const Color(0xFFC62828);
+    return Row(children: [
+      Icon(open ? Icons.schedule : Icons.do_not_disturb_on_outlined, color: color, size: 18),
+      const SizedBox(width: 6),
+      Expanded(
+        child: Text(hours.statusAt(now),
+            style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+      ),
+    ]);
+  }
 }
 
 class _CountBadge extends StatelessWidget {
