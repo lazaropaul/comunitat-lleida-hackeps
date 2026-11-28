@@ -1,0 +1,199 @@
+import 'package:flutter/foundation.dart';
+
+import '../data/feed_repository.dart';
+import '../gamification/points_engine.dart';
+import '../models/civic_action.dart';
+import '../models/monthly_wrap.dart';
+import '../models/post.dart';
+import '../models/user_profile.dart';
+
+/// Esdeveniment de recompensa que la UI mostra al moment.
+class RewardEvent {
+  const RewardEvent(this.result, {this.levelUp, this.challengeBonus = 0});
+
+  final RewardResult result;
+  final Level? levelUp;
+
+  /// Punts extra per haver completat el repte del dia (0 si no).
+  final int challengeBonus;
+
+  int get total => result.total + challengeBonus;
+}
+
+class FeedController extends ChangeNotifier {
+  FeedController(this._repo, {PointsEngine? engine}) : _engine = engine ?? PointsEngine();
+
+  final FeedRepository _repo;
+  final PointsEngine _engine;
+
+  /// La UI hi escolta per mostrar "+20 punts".
+  final ValueNotifier<RewardEvent?> rewards = ValueNotifier(null);
+
+  bool loading = false;
+  bool loadingMore = false;
+  String? error;
+  UserProfile? user;
+  List<Post> posts = [];
+  String? _cursor;
+  bool hasMore = true;
+  FeedScope scope = FeedScope.explore;
+  DailyChallenge? challenge;
+  List<BarriScore> barriRanking = [];
+  List<NeighbourScore> neighbourRanking = [];
+
+  String? get myId => user?.summary.id;
+  LevelProgress? get level => user == null ? null : Levels.progressFor(user!.points);
+
+  /// La ratxa està en perill si avui encara no s'ha fet cap acció.
+  bool get streakAtRisk => (user?.actionsToday ?? 1) == 0 && (user?.streakDays ?? 0) > 0;
+
+  Future<void> load() async {
+    if (loading) return;
+    loading = true;
+    error = null;
+    notifyListeners();
+    try {
+      final results = await Future.wait([
+        _repo.currentUser(),
+        _repo.fetchFeed(scope: scope),
+        _repo.dailyChallenge(),
+        _repo.barriRanking(),
+        _repo.neighbourRanking(),
+      ]);
+      user = results[0] as UserProfile;
+      final page = results[1] as FeedPage;
+      posts = page.posts;
+      _cursor = page.nextCursor;
+      hasMore = page.hasMore;
+      challenge ??= results[2] as DailyChallenge;
+      barriRanking = results[3] as List<BarriScore>;
+      neighbourRanking = results[4] as List<NeighbourScore>;
+    } catch (e) {
+      error = '$e';
+    }
+    loading = false;
+    notifyListeners();
+  }
+
+  Future<void> loadMore() async {
+    if (loadingMore || !hasMore || loading) return;
+    loadingMore = true;
+    notifyListeners();
+    try {
+      final page = await _repo.fetchFeed(scope: scope, cursor: _cursor);
+      final known = posts.map((p) => p.id).toSet();
+      posts = [...posts, ...page.posts.where((p) => !known.contains(p.id))];
+      _cursor = page.nextCursor;
+      hasMore = page.hasMore;
+    } finally {
+      loadingMore = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> setScope(FeedScope value) async {
+    if (value == scope) return;
+    scope = value;
+    posts = [];
+    hasMore = true;
+    notifyListeners();
+    await load();
+  }
+
+  Future<void> toggleLike(Post post) async {
+    final value = !post.likedByMe;
+    _replace(post.copyWith(likedByMe: value, likeCount: post.likeCount + (value ? 1 : -1)));
+    await _repo.setLike(post.id, value: value);
+  }
+
+  Future<void> confirmReport(Post post) async {
+    final me = myId;
+    if (me == null || post.incident == null) return;
+    if (post.confirmedBy(me) || post.author.id == me) return;
+    final updated = await _repo.setSupport(post, value: true);
+    _replace(post.copyWith(incident: updated));
+    await registerAction(CivicActionType.confirmReport);
+  }
+
+  Future<List<Comment>> comments(Post post) => _repo.comments(post.id);
+
+  Future<Comment> addComment(Post post, String body) async {
+    final c = await _repo.addComment(post.id, body);
+    final current = posts.firstWhere((p) => p.id == post.id, orElse: () => post);
+    _replace(current.copyWith(commentCount: current.commentCount + 1));
+    return c;
+  }
+
+  Future<UserProfile> profileOf(String userId) => _repo.userProfile(userId);
+  Future<List<Post>> postsOf(String userId) => _repo.userPosts(userId);
+
+  Future<void> setFollow(String userId, {required bool value}) async {
+    await _repo.setFollow(userId, value: value);
+    if (scope == FeedScope.following) await load();
+  }
+
+  Future<void> shareStats(ActivityStats stats, {String? text}) async {
+    final post = await _repo.publishStats(stats, text: text);
+    posts = [post, ...posts];
+    notifyListeners();
+    await registerAction(CivicActionType.shareStats);
+  }
+
+  Future<void> shareWrap(MonthlyWrap wrap) async {
+    final post = await _repo.publishWrap(wrap);
+    posts = [post, ...posts];
+    notifyListeners();
+  }
+
+  Future<ActivityStats> weeklyStats() => _repo.weeklyStats();
+  Future<MonthlyWrap> monthlyWrap() => _repo.monthlyWrap();
+
+  /// Suma punts per una acció. El mapa hi arriba a través de
+  /// GamifiedIncidentRepository; reciclar i bus, des del botó "Registra".
+  Future<void> registerAction(CivicActionType action) async {
+    var current = user;
+    if (current == null) {
+      user = await _repo.currentUser();
+      current = user!;
+    }
+
+    final result = _engine.reward(action, streakDays: current.streakDays);
+    var challengeBonus = 0;
+    final c = challenge;
+    if (c != null && !c.completed && c.action == action) {
+      challenge = c.withProgress(c.progress + 1);
+      if (challenge!.completed) challengeBonus = c.rewardPoints;
+    }
+
+    final total = result.total + challengeBonus;
+    final before = current.points;
+    await _repo.registerAction(action, total);
+    user = await _repo.currentUser();
+    neighbourRanking = await _repo.neighbourRanking();
+    barriRanking = await _repo.barriRanking();
+
+    rewards.value = RewardEvent(
+      result,
+      levelUp: Levels.levelUp(before, before + total),
+      challengeBonus: challengeBonus,
+    );
+    notifyListeners();
+  }
+
+  /// Cridat quan el mapa canvia incidències: suma punts i refresca el feed.
+  Future<void> onMapAction(CivicActionType action) async {
+    await registerAction(action);
+    await load();
+  }
+
+  void _replace(Post updated) {
+    posts = [for (final p in posts) p.id == updated.id ? updated : p];
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    rewards.dispose();
+    super.dispose();
+  }
+}

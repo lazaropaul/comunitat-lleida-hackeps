@@ -1,0 +1,214 @@
+import 'package:flutter/material.dart';
+
+import '../../../l10n/l10n.dart';
+import '../../../models/incident.dart';
+import '../data/feed_repository.dart';
+import '../models/post.dart';
+import '../state/feed_controller.dart';
+import '../widgets/daily_challenge_card.dart';
+import '../widgets/post_card.dart';
+import '../widgets/progress_header.dart';
+import '../widgets/rankings_card.dart';
+import 'comments_sheet.dart';
+import 'log_action_sheet.dart';
+import 'profile_screen.dart';
+import 'wrap_screen.dart';
+
+class FeedScreen extends StatefulWidget {
+  const FeedScreen({super.key, required this.controller, this.onOpenMap, this.onOpenMyProfile});
+
+  final FeedController controller;
+
+  /// Salta a la pestanya del mapa.
+  final void Function(Incident incident)? onOpenMap;
+  final VoidCallback? onOpenMyProfile;
+
+  @override
+  State<FeedScreen> createState() => _FeedScreenState();
+}
+
+class _FeedScreenState extends State<FeedScreen> {
+  FeedController get c => widget.controller;
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Scroll infinit: carrega més quan queden ~2 pantalles per arribar al final.
+  void _onScroll() {
+    final pos = _scroll.position;
+    if (pos.pixels > pos.maxScrollExtent - pos.viewportDimension * 2) c.loadMore();
+  }
+
+  void _openUser(String userId) {
+    if (userId == c.myId) {
+      widget.onOpenMyProfile?.call();
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => ProfileScreen(controller: c, userId: userId),
+    ));
+  }
+
+  void _openWrap() {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => WrapScreen(controller: c),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => showLogActionSheet(context, c),
+        icon: const Icon(Icons.add_task),
+        label: Text(l.logAction),
+      ),
+      body: ListenableBuilder(
+        listenable: c,
+        builder: (context, _) {
+          if (c.user == null) {
+            if (c.error != null) {
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(l.feedError),
+                    TextButton(onPressed: c.load, child: Text(l.retry)),
+                  ],
+                ),
+              );
+            }
+            return const Center(child: CircularProgressIndicator());
+          }
+          return RefreshIndicator(
+            onRefresh: c.load,
+            child: CustomScrollView(
+              controller: _scroll,
+              slivers: [
+                SliverAppBar(
+                  floating: true,
+                  title: Text(l.feedTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
+                  actions: [
+                    IconButton(
+                      tooltip: l.yourMonth,
+                      onPressed: _openWrap,
+                      icon: const Icon(Icons.auto_awesome),
+                    ),
+                  ],
+                ),
+                SliverToBoxAdapter(
+                  child: ProgressHeader(user: c.user!, level: c.level!, onTap: widget.onOpenMyProfile),
+                ),
+                if (c.streakAtRisk)
+                  SliverToBoxAdapter(
+                    child: StreakAtRiskBanner(
+                      days: c.user!.streakDays,
+                      onAct: () => showLogActionSheet(context, c),
+                    ),
+                  ),
+                if (c.challenge != null)
+                  SliverToBoxAdapter(child: DailyChallengeCard(challenge: c.challenge!)),
+                SliverToBoxAdapter(child: _ScopeBar(controller: c)),
+                ..._postSlivers(context),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+                    child: Center(
+                      child: c.loadingMore || (c.loading && c.posts.isEmpty)
+                          ? const CircularProgressIndicator()
+                          : (c.posts.isEmpty ? Text(_emptyText(l)) : const SizedBox.shrink()),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  String _emptyText(AppLocalizations l) =>
+      c.scope == FeedScope.following ? l.emptyFollowing : l.emptyFeed;
+
+  /// Posts amb els rànquings intercalats després del tercer.
+  List<Widget> _postSlivers(BuildContext context) {
+    final posts = c.posts;
+    Widget card(Post p) => PostCard(
+          key: ValueKey(p.id),
+          post: p,
+          myId: c.myId!,
+          onLike: () => c.toggleLike(p),
+          onConfirm: () => c.confirmReport(p),
+          onComments: () => showCommentsSheet(context, c, p),
+          onOpenUser: () => _openUser(p.author.id),
+          onOpenMap: widget.onOpenMap,
+        );
+
+    const split = 3;
+    final first = posts.take(split).toList();
+    final rest = posts.skip(split).toList();
+
+    return [
+      SliverList.builder(itemCount: first.length, itemBuilder: (_, i) => card(first[i])),
+      if (posts.length >= split)
+        SliverToBoxAdapter(
+          child: RankingsCard(
+            neighbours: c.neighbourRanking,
+            barris: c.barriRanking,
+            myId: c.myId!,
+            myBarri: c.user!.summary.neighborhood ?? 'Lleida',
+            onOpenUser: _openUser,
+          ),
+        ),
+      SliverList.builder(itemCount: rest.length, itemBuilder: (_, i) => card(rest[i])),
+    ];
+  }
+}
+
+class _ScopeBar extends StatelessWidget {
+  const _ScopeBar({required this.controller});
+
+  final FeedController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final labels = {
+      FeedScope.explore: (l.scopeExplore, Icons.explore_outlined),
+      FeedScope.following: (l.scopeFollowing, Icons.people_outline),
+      FeedScope.neighborhood: (l.scopeNeighborhood, Icons.home_work_outlined),
+    };
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+      child: Row(
+        children: [
+          for (final MapEntry(key: scope, value: (label, icon)) in labels.entries)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                avatar: Icon(icon, size: 18),
+                label: Text(label),
+                selected: controller.scope == scope,
+                showCheckmark: false,
+                onSelected: (_) => controller.setScope(scope),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

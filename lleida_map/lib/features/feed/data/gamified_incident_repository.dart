@@ -1,0 +1,32 @@
+import '../../../data/incident_repository.dart';
+import '../../../models/incident.dart';
+import '../models/civic_action.dart';
+
+/// Embolcalla el repositori d'incidències del mapa i avisa el feed quan
+/// l'usuari reporta o confirma una incidència, per donar-li punts.
+/// Així el mapa no ha de saber res de la gamificació.
+class GamifiedIncidentRepository implements IncidentRepository {
+  GamifiedIncidentRepository(this._inner, {required this.onAction});
+
+  final IncidentRepository _inner;
+  final Future<void> Function(CivicActionType action) onAction;
+
+  @override
+  Future<List<Incident>> fetchAll() => _inner.fetchAll();
+
+  @override
+  Future<void> add(Incident incident) async {
+    await _inner.add(incident);
+    await onAction(CivicActionType.report);
+  }
+
+  @override
+  Future<Incident> setSupport(String incidentId, String userId, {required bool supported}) async {
+    final updated = await _inner.setSupport(incidentId, userId, supported: supported);
+    if (supported) await onAction(CivicActionType.confirmReport);
+    return updated;
+  }
+
+  @override
+  Future<void> delete(String incidentId) => _inner.delete(incidentId);
+}

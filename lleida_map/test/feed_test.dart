@@ -1,0 +1,161 @@
+import 'dart:math';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:lleida_civic/core/locale_controller.dart';
+import 'package:lleida_civic/data/incident_repository.dart';
+import 'package:lleida_civic/features/feed/feed.dart';
+import 'package:lleida_civic/models/incident.dart';
+
+/// Random que sempre retorna el mateix valor, per controlar la sorpresa.
+class _FixedRandom implements Random {
+  _FixedRandom(this.value);
+  final double value;
+
+  @override
+  double nextDouble() => value;
+  @override
+  int nextInt(int max) => 0;
+  @override
+  bool nextBool() => false;
+}
+
+class _MemoryIncidents implements IncidentRepository {
+  final List<Incident> items = [];
+
+  @override
+  Future<List<Incident>> fetchAll() async => List.of(items);
+
+  @override
+  Future<void> add(Incident incident) async => items.add(incident);
+
+  @override
+  Future<Incident> setSupport(String incidentId, String userId, {required bool supported}) async {
+    final i = items.indexWhere((x) => x.id == incidentId);
+    final s = {...items[i].supporters};
+    supported ? s.add(userId) : s.remove(userId);
+    items[i] = items[i].copyWith(supporters: s.toList());
+    return items[i];
+  }
+
+  @override
+  Future<void> delete(String incidentId) async => items.removeWhere((x) => x.id == incidentId);
+}
+
+FeedController _controller(IncidentRepository incidents) => FeedController(
+      DemoFeedRepository(incidents: incidents, userId: Future.value('me')),
+      engine: PointsEngine(random: _FixedRandom(0.99)),
+    );
+
+void main() {
+  group('PointsEngine', () {
+    final noSurprise = PointsEngine(random: _FixedRandom(0.99));
+
+    test('dona els punts base sense ratxa', () {
+      final r = noSurprise.reward(CivicActionType.report, streakDays: 0);
+      expect(r.total, 20);
+    });
+
+    test('la ratxa suma +10% per dia fins a 10 dies', () {
+      final r5 = noSurprise.reward(CivicActionType.recycle, streakDays: 5);
+      final r30 = noSurprise.reward(CivicActionType.recycle, streakDays: 30);
+      expect(r5.streakBonus, 5);
+      expect(r30.streakBonus, 10);
+    });
+
+    test('el bonus sorpresa multiplica la base', () {
+      final r = PointsEngine(random: _FixedRandom(0.0)).reward(CivicActionType.recycle, streakDays: 0);
+      expect(r.isSurprise, isTrue);
+      expect(r.total, 20); // x2
+    });
+  });
+
+  group('Levels', () {
+    test('calcula nivell i progrés', () {
+      final p = Levels.progressFor(200);
+      expect(p.current.index, 2);
+      expect(p.remaining, 100);
+      expect(p.fraction, closeTo(0.5, 0.001));
+    });
+
+    test('detecta la pujada de nivell', () {
+      expect(Levels.levelUp(90, 110)?.index, 2);
+      expect(Levels.levelUp(110, 120), isNull);
+    });
+  });
+
+  group('LocaleController.resolve', () {
+    test('idiomes suportats', () {
+      expect(LocaleController.resolve([const Locale('es', 'ES')]).languageCode, 'es');
+      expect(LocaleController.resolve([const Locale('ca')]).languageCode, 'ca');
+      expect(LocaleController.resolve([const Locale('en', 'US')]).languageCode, 'en');
+    });
+
+    test('altres idiomes en anglès i per defecte català', () {
+      expect(LocaleController.resolve([const Locale('fr')]).languageCode, 'en');
+      expect(LocaleController.resolve(null).languageCode, 'ca');
+      expect(LocaleController.resolve([]).languageCode, 'ca');
+    });
+  });
+
+  group('FeedController', () {
+    test('carrega el feed i en pot carregar més (scroll infinit)', () async {
+      final c = _controller(_MemoryIncidents());
+      await c.load();
+      final first = c.posts.length;
+      expect(first, greaterThan(0));
+      expect(c.hasMore, isTrue);
+      await c.loadMore();
+      expect(c.posts.length, greaterThan(first));
+    });
+
+    test('confirmar una incidència suma punts i avança el repte', () async {
+      final c = _controller(_MemoryIncidents());
+      await c.load();
+      final before = c.user!.points;
+      final report = c.posts.firstWhere((p) => p.kind == PostKind.report && p.author.id != 'me');
+
+      await c.confirmReport(report);
+
+      expect(c.posts.firstWhere((p) => p.id == report.id).confirmedBy('me'), isTrue);
+      expect(c.user!.points, greaterThan(before));
+      expect(c.challenge!.progress, 1);
+      expect(c.rewards.value, isNotNull);
+    });
+
+    test('les incidències del mapa surten al feed i es confirmen al mapa', () async {
+      final incidents = _MemoryIncidents()
+        ..items.add(Incident(
+          id: 'real-1',
+          type: IncidentType.contenidorPle,
+          position: const LatLng(41.61, 0.62),
+          createdAt: DateTime.now(),
+          authorId: 'someone',
+          description: 'Contenidor ple',
+        ));
+      final c = _controller(incidents);
+      await c.load();
+      final post = c.posts.firstWhere((p) => p.id == 'real-1');
+      expect(post.perspectives, isNotEmpty);
+
+      await c.confirmReport(post);
+      expect(incidents.items.single.supporters, contains('me'));
+    });
+
+    test('reportar des del mapa dona punts', () async {
+      final c = _controller(_MemoryIncidents());
+      await c.load();
+      final before = c.user!.points;
+      final repo = GamifiedIncidentRepository(_MemoryIncidents(), onAction: c.registerAction);
+      await repo.add(Incident(
+        id: 'x',
+        type: IncidentType.calcada,
+        position: const LatLng(41.61, 0.62),
+        createdAt: DateTime.now(),
+        authorId: 'me',
+      ));
+      expect(c.user!.points, before + 20 + 20 * 4 ~/ 10);
+    });
+  });
+}

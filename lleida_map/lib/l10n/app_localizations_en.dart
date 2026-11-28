@@ -1,0 +1,547 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Lleida Cívica';
+
+  @override
+  String get navMap => 'Map';
+
+  @override
+  String get navFeed => 'Neighbourhood';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get languageTitle => 'Language';
+
+  @override
+  String get languageSystem => 'Device language';
+
+  @override
+  String get languageCa => 'Català';
+
+  @override
+  String get languageEs => 'Castellano';
+
+  @override
+  String get languageEn => 'English';
+
+  @override
+  String get feedTitle => 'My neighbourhood';
+
+  @override
+  String get scopeExplore => 'Explore';
+
+  @override
+  String get scopeFollowing => 'Following';
+
+  @override
+  String get scopeNeighborhood => 'My neighbourhood';
+
+  @override
+  String get yourMonth => 'Your month';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get feedError => 'Couldn\'t load the feed';
+
+  @override
+  String get emptyFollowing =>
+      'You\'re not following anyone yet. Tap a neighbour\'s name to see their profile and follow them.';
+
+  @override
+  String get emptyFeed => 'Nothing here yet.';
+
+  @override
+  String get logAction => 'Log';
+
+  @override
+  String get logActionTitle => 'What did you do for your neighbourhood today?';
+
+  @override
+  String get logRecycle => 'I recycled';
+
+  @override
+  String get logBus => 'I took the bus';
+
+  @override
+  String get logShareWeek => 'Share my week';
+
+  @override
+  String points(int count) {
+    return '$count points';
+  }
+
+  @override
+  String get levelName1 => 'New neighbour';
+
+  @override
+  String get levelName2 => 'Contributor';
+
+  @override
+  String get levelName3 => 'Neighbourhood guardian';
+
+  @override
+  String get levelName4 => 'Civic leader';
+
+  @override
+  String get levelName5 => 'Lleida legend';
+
+  @override
+  String get levelMax => 'You\'ve reached the top level';
+
+  @override
+  String pointsToNext(int points, String level) {
+    return '$points points to become $level';
+  }
+
+  @override
+  String levelLabel(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String streakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'day streak',
+      one: 'day streak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakFreezeTooltip(int count) {
+    return 'You have $count streak freeze this week';
+  }
+
+  @override
+  String streakAtRisk(int days) {
+    return 'Your $days-day streak ends today! Do something to keep it.';
+  }
+
+  @override
+  String get challengeTitle => 'Daily challenge';
+
+  @override
+  String challengeConfirm(int goal) {
+    return 'Confirm $goal reports';
+  }
+
+  @override
+  String challengeRecycle(int goal) {
+    return 'Recycle $goal times';
+  }
+
+  @override
+  String challengeBus(int goal) {
+    return 'Take $goal bus trips';
+  }
+
+  @override
+  String challengeReport(int goal) {
+    return 'Report $goal issues';
+  }
+
+  @override
+  String challengeDone(int points) {
+    return 'Challenge done! +$points points';
+  }
+
+  @override
+  String challengeProgress(int progress, int goal, int points) {
+    return '$progress/$goal · +$points points';
+  }
+
+  @override
+  String get actionReport => 'Issue reported';
+
+  @override
+  String get actionConfirm => 'Issue confirmed';
+
+  @override
+  String get actionResolved => 'Issue resolved';
+
+  @override
+  String get actionRecycle => 'Recycling';
+
+  @override
+  String get actionBus => 'Bus trip';
+
+  @override
+  String get actionShareStats => 'Week shared';
+
+  @override
+  String rewardPoints(int points) {
+    return '+$points points';
+  }
+
+  @override
+  String rewardSurprise(int multiplier) {
+    return 'Surprise bonus x$multiplier!';
+  }
+
+  @override
+  String rewardStreak(int points) {
+    return 'Streak +$points';
+  }
+
+  @override
+  String rewardChallenge(int points) {
+    return 'Daily challenge +$points';
+  }
+
+  @override
+  String rewardLevelUp(String level) {
+    return 'New level: $level!';
+  }
+
+  @override
+  String get incidentContenidorPle => 'Full bin';
+
+  @override
+  String get incidentContenidorTrencat => 'Broken bin';
+
+  @override
+  String get incidentResidusFora => 'Rubbish outside the bin';
+
+  @override
+  String get incidentParadaMalmesa => 'Damaged shelter or bench';
+
+  @override
+  String get incidentParadaSenseInfo => 'Missing timetable info';
+
+  @override
+  String get incidentCalcada => 'Pothole in road or pavement';
+
+  @override
+  String get incidentEnllumenat => 'Broken street light';
+
+  @override
+  String get incidentAbocament => 'Illegal dumping';
+
+  @override
+  String get incidentAltres => 'Other';
+
+  @override
+  String get statusOpen => 'Open';
+
+  @override
+  String get statusResolved => 'Resolved';
+
+  @override
+  String get viewOnMap => 'View on map';
+
+  @override
+  String get profileNeighbour => 'Residents';
+
+  @override
+  String get profileYouth => 'Young people';
+
+  @override
+  String get profileShopkeeper => 'Shops';
+
+  @override
+  String get profileNightWoman => 'Woman walking at night';
+
+  @override
+  String get profileElderly => 'Elderly and reduced mobility';
+
+  @override
+  String get perspectivesTitle => 'How it affects each person';
+
+  @override
+  String perspectivesHarms(int neg, int total) {
+    return 'Harms $neg of $total profiles';
+  }
+
+  @override
+  String perspectivesMixed(int neg, int pos) {
+    return 'Harms $neg profiles and helps $pos';
+  }
+
+  @override
+  String get like => 'Thanks';
+
+  @override
+  String get confirmAction => 'I\'ve seen it too';
+
+  @override
+  String get confirmed => 'Confirmed';
+
+  @override
+  String confirmations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count neighbours confirmed it',
+      one: '1 neighbour confirmed it',
+      zero: 'No one has confirmed it yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count comments',
+      one: '1 comment',
+      zero: 'Comment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get achievementLabel => 'Achievement';
+
+  @override
+  String get sharedWeek => 'shared their week';
+
+  @override
+  String get sharedWrap => 'shared their month';
+
+  @override
+  String get timeNow => 'now';
+
+  @override
+  String timeMinutes(int n) {
+    return '$n min ago';
+  }
+
+  @override
+  String timeHours(int n) {
+    return '$n h ago';
+  }
+
+  @override
+  String get timeYesterday => 'yesterday';
+
+  @override
+  String timeDays(int n) {
+    return '$n days ago';
+  }
+
+  @override
+  String get statsThisWeek => 'This week';
+
+  @override
+  String get statsBusTrips => 'bus trips';
+
+  @override
+  String get statsRecycledKg => 'kg recycled';
+
+  @override
+  String get statsCo2 => 'kg CO₂ saved';
+
+  @override
+  String get statsReports => 'reports';
+
+  @override
+  String get statsResolved => 'resolved';
+
+  @override
+  String get shareWeekTitle => 'Share your week';
+
+  @override
+  String get shareWeekSubtitle =>
+      'Let your neighbourhood see everything you\'ve done.';
+
+  @override
+  String get shareCommentHint => 'Add a comment (optional)';
+
+  @override
+  String get publishToFeed => 'Post to feed';
+
+  @override
+  String get published => 'Posted';
+
+  @override
+  String get publishedToast => 'Posted to your neighbourhood feed';
+
+  @override
+  String get commentsTitle => 'Comments';
+
+  @override
+  String get commentHint => 'Write a comment...';
+
+  @override
+  String get noComments => 'No comments yet. Be the first!';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get barriLeagueTitle => 'Neighbourhood league';
+
+  @override
+  String barriLeagueSubtitle(String barri) {
+    return 'Every action you take counts for $barri';
+  }
+
+  @override
+  String neighboursCount(int count) {
+    return '$count neighbours';
+  }
+
+  @override
+  String topNeighboursTitle(String barri) {
+    return '$barri ranking';
+  }
+
+  @override
+  String beatNext(int points, String name) {
+    return '$points points to overtake $name';
+  }
+
+  @override
+  String get youAreFirst => 'You\'re number 1 in the neighbourhood!';
+
+  @override
+  String get you => 'You';
+
+  @override
+  String get follow => 'Follow';
+
+  @override
+  String get followingButton => 'Following';
+
+  @override
+  String get followers => 'followers';
+
+  @override
+  String get followingCount => 'following';
+
+  @override
+  String get reportsLabel => 'reports';
+
+  @override
+  String get myActivity => 'My week';
+
+  @override
+  String get openWrap => 'See your month in review';
+
+  @override
+  String get postsTitle => 'Posts';
+
+  @override
+  String get noPosts => 'No posts yet.';
+
+  @override
+  String wrapMyMonth(String month) {
+    return 'My $month in Lleida';
+  }
+
+  @override
+  String wrapTopLine(int percent, String barri, String co2) {
+    return 'Top $percent% in $barri · $co2 kg of CO₂ saved';
+  }
+
+  @override
+  String wrapIntroKicker(String month) {
+    return 'Your $month';
+  }
+
+  @override
+  String get wrapIntroCaption =>
+      'See everything you did for your neighbourhood this month.';
+
+  @override
+  String get wrapBusKicker => 'You left the car at home';
+
+  @override
+  String wrapBusBig(int count) {
+    return '$count trips';
+  }
+
+  @override
+  String wrapBusCaption(String stop) {
+    return 'Your favourite stop: $stop';
+  }
+
+  @override
+  String get wrapRecycleKicker => 'You recycled';
+
+  @override
+  String wrapRecycleCaption(String co2) {
+    return 'Between the bus and recycling, $co2 kg of CO₂ never reached the air.';
+  }
+
+  @override
+  String get wrapReportsKicker => 'You saw what others missed';
+
+  @override
+  String wrapReportsBig(int count) {
+    return '$count reports';
+  }
+
+  @override
+  String wrapReportsCaption(int resolved, String category) {
+    return '$resolved are already fixed. Your most reported: $category.';
+  }
+
+  @override
+  String get wrapKudosKicker => 'Your neighbours gave you';
+
+  @override
+  String wrapKudosBig(int count) {
+    return '$count thanks';
+  }
+
+  @override
+  String wrapKudosCaption(int days) {
+    return 'And you kept a $days-day streak.';
+  }
+
+  @override
+  String wrapRankKicker(String barri) {
+    return 'In $barri you\'re in the';
+  }
+
+  @override
+  String wrapRankBig(int percent) {
+    return 'Top $percent%';
+  }
+
+  @override
+  String get wrapRankCaption =>
+      'of the most active neighbours. You make the neighbourhood.';
+
+  @override
+  String get wrapFinalKicker => 'This month you were...';
+
+  @override
+  String get wrapShare => 'Share to feed';
+
+  @override
+  String get wrapStatBus => 'Bus trips';
+
+  @override
+  String get wrapStatRecycled => 'Kg recycled';
+
+  @override
+  String get wrapStatResolved => 'Reports resolved';
+
+  @override
+  String wrapStatRank(String barri) {
+    return 'Ranking in $barri';
+  }
+
+  @override
+  String wrapFooter(String month) {
+    return 'Lleida Cívica · $month';
+  }
+}
