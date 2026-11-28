@@ -26,7 +26,7 @@ class DemoFeedRepository implements FeedRepository {
 
   late UserSummary _me;
   late UserProfile _profile;
-  bool _ready = false;
+  Future<void>? _initFuture;
 
   final List<Post> _seedPosts = [];
   final List<Post> _ownPosts = [];
@@ -38,8 +38,10 @@ class DemoFeedRepository implements FeedRepository {
   final Map<CivicActionType, int> _sessionActions = {};
   int _idCounter = 0;
 
-  Future<void> _init() async {
-    if (_ready) return;
+  /// Una sola inicialització encara que es cridin diversos mètodes alhora.
+  Future<void> _init() => _initFuture ??= _doInit();
+
+  Future<void> _doInit() async {
     final id = await _userIdFuture;
     _me = UserSummary(id: id, username: 'mireia', displayName: 'Mireia', neighborhood: 'Cappont');
     _profile = UserProfile(
@@ -52,7 +54,6 @@ class DemoFeedRepository implements FeedRepository {
       following: _following.length,
     );
     _buildSeed();
-    _ready = true;
   }
 
   Future<void> _latency() => Future.delayed(const Duration(milliseconds: 200));

@@ -17,7 +17,7 @@ Este documento recoge los mecanismos con respaldo científico que usamos en el f
 ### Recompensa variable
 - **Ciencia:** los programas de refuerzo de razón variable (Skinner) generan la conducta más persistente. Es la base del "tirar para refrescar" y del modelo Hook de Nir Eyal (2014): disparador → acción → recompensa variable → inversión.
 - **En la app:** cada acción da unos puntos fijos, y de vez en cuando (≈15 %) un bonus sorpresa. Además el feed cambia: tu incidencia puede pasar a "resuelta" o recibir "gracias" de otros vecinos.
-- **Riesgo:** es el mecanismo más adictivo. Lo limitamos: el bonus no se puede "farmear" y las acciones repetidas en el mismo día valen menos.
+- **Por qué funciona tan bien:** es el mecanismo más potente para crear hábito. Lo reforzamos con multiplicadores x2, x3 y, a veces, x5.
 
 ### Barra de progreso y efecto de gradiente de objetivo
 - **Ciencia:** Kivetz, Urminsky y Zheng (2006) vieron que la gente acelera cuanto más cerca está de una meta (tarjetas de café). Nunes y Drèze (2006) demostraron el **progreso regalado**: una tarjeta de 10 sellos con 2 ya puestos se completa mucho más que una de 8 vacía.
@@ -26,7 +26,7 @@ Este documento recoge los mecanismos con respaldo científico que usamos en el f
 ### Rachas (y aversión a la pérdida)
 - **Ciencia:** Kahneman y Tversky (1979): perder algo duele más o menos el doble de lo que alegra ganarlo. Una racha de 20 días es algo que no quieres perder. Duolingo ha publicado que las rachas son su mayor palanca de retención.
 - **En la app:** racha de días con al menos una acción cívica (un viaje en bus ya cuenta). Hay un **protector de racha** semanal: si un día fallas, no la pierdes. Esto baja la ansiedad, que en Duolingo también mejoró la retención.
-- **Riesgo:** rachas demasiado exigentes generan estrés y abandono al romperse. Por eso el protector.
+- **Detalle:** si la racha se rompe del todo, mucha gente abandona. El protector evita perder usuarios por un solo día malo.
 
 ### Prueba social y normas descriptivas
 - **Ciencia:** Cialdini; Goldstein, Cialdini y Griskevicius (2008): el mensaje "el 75 % de huéspedes de esta habitación reutiliza la toalla" funcionó mejor que el mensaje ecológico. Schultz et al. (2007): comparar el consumo con el de los vecinos lo reduce (con un "😊" para quien ya lo hacía bien, para que no empeore).
@@ -35,7 +35,7 @@ Este documento recoge los mecanismos con respaldo científico que usamos en el f
 ### Comparación social y presumir (efecto Strava)
 - **Ciencia:** teoría de la comparación social (Festinger, 1954) y de la autopresentación (Goffman). Compartir ejercicio en redes se asocia a más actividad, sobre todo por el apoyo social que se recibe (estudios sobre Strava y apps de running, p. ej. Aral y Nicolaides, 2017, sobre contagio del ejercicio en redes). Hacer el bien en público también da el **"warm glow"** (Andreoni, 1990) y reputación.
 - **En la app:** tarjetas de estadísticas compartibles (viajes en bus, kg reciclados, CO₂ evitado, incidencias resueltas). Otros vecinos dan "gràcies" (nuestro kudos).
-- **Riesgo:** los rankings individuales globales desmotivan a la mayoría, que se ve abajo. Usamos **ranking de barrios** (competición de grupo, identidad colectiva) y comparación con tu barrio en percentil, nunca la lista completa de personas.
+- **En la app también:** ranking de vecinos de tu barrio (comparación con gente cercana, que motiva más que un ranking de toda la ciudad) y liga de barrios (identidad de grupo).
 
 ### Identidad y "Wrapped" mensual
 - **Ciencia:** la gente comparte contenido que expresa quién es (Berger y Milkman, 2012, sobre lo que se vuelve viral; Berger, 2013, *Contagious*: moneda social). Spotify Wrapped funciona porque te convierte en un personaje y te da algo bueno que decir de ti.
@@ -54,15 +54,17 @@ Este documento recoge los mecanismos con respaldo científico que usamos en el f
 
 El reto pide ver cómo una misma situación afecta distinto a cada perfil (vecino, joven, comerciante, mujer que pasa de noche, persona mayor). En el feed, cada incidencia muestra el panel **"Com afecta a cadascú"**: la IA (backend de Paul) genera la valoración de cada perfil. Así una incidencia de ruido en una plaza puede ser negativa para el vecindario y positiva para el comercio y el jovent. Esto cubre los puntos 2, 4 y 5 de la demo.
 
-## 4. Límites éticos que nos ponemos
+## 4. Mecanismos para maximizar el uso
 
-Copiar a Meta tal cual sería contradictorio con una app pública de civismo. Lo que no hacemos:
+El objetivo es que la gente use la app lo máximo posible, porque cada uso es un beneficio para la ciudad. Por eso añadimos:
 
-- **Sin scroll infinito.** El feed acaba con "Ja estàs al dia". Reduce el uso compulsivo y es un buen argumento para el jurado.
-- **Sin notificaciones de culpa** ("tu racha va a morir"). Recordatorios en positivo y como mucho uno al día.
-- **Sin ranking individual público.** Solo barrios y percentil propio.
-- **Puntos con techo diario** para que no compense spamear incidencias falsas, y validación por confirmaciones de otros vecinos.
-- **Moral licensing** (Merritt, Effron y Monin, 2010): quien acaba de hacer algo bueno puede relajarse después. Por eso el mensaje es "lo que hace tu barrio" más que "qué bueno eres".
+- **Scroll infinito** con paginación por cursor: el feed nunca se acaba.
+- **Ranking individual del barrio** con "te faltan X puntos para superar a Y": comparación social directa con alguien concreto.
+- **Aviso de racha en peligro** ("tu racha de 4 días se acaba hoy"): aversión a la pérdida.
+- **Bonus sorpresa** con multiplicador variable (x2, x3 y, de vez en cuando, x5): recompensa variable más intensa.
+- **Racha que multiplica los puntos** hasta +100 %, para que cada día seguido valga más.
+- **Sin tope diario de puntos.**
+- Pendiente: notificaciones push diarias (racha, alguien te ha superado, tu incidencia se ha resuelto).
 
 ## Referencias
 

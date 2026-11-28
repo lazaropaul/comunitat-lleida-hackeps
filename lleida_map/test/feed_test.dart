@@ -108,6 +108,8 @@ void main() {
       expect(c.hasMore, isTrue);
       await c.loadMore();
       expect(c.posts.length, greaterThan(first));
+      final ids = c.posts.map((p) => p.id).toList();
+      expect(ids.toSet().length, ids.length, reason: 'no hi ha posts duplicats');
     });
 
     test('confirmar una incidència suma punts i avança el repte', () async {
