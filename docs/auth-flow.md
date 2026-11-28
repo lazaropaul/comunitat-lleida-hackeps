@@ -36,6 +36,23 @@ Flutter ──login──► Auth0 ──► access token (JWT, signed with Auth
 | Valid token, no profile yet, calling any other protected route | **403** `onboarding_required` |
 | Valid token and a profile | The normal response |
 | Public route (profiles, explore) with no token | The normal response, as an anonymous user |
+| Valid token, but missing a permission the route needs | **403** `missing_permission:<name>` |
+| Auth0's public keys can't be fetched | **503** `auth_unavailable`. Not the user's fault; retry later |
+
+## Permissions (city hall staff)
+
+Some actions, such as changing any report's status, need a permission. They use Auth0 RBAC, and the backend reads the `permissions` claim in the access token.
+
+| Permission | Allows |
+|---|---|
+| `reports:moderate` | Changing any report's status and moderating content |
+
+Setup in the Auth0 dashboard:
+1. **Applications → APIs → (our API) → Settings:** turn on **Enable RBAC** and **Add Permissions in the Access Token**.
+2. **Permissions tab:** add `reports:moderate`. The name must match `app/core/permissions.py` exactly.
+3. **User Management → Roles:** create a role (for example "Ajuntament staff"), give it the permission, and assign it to staff accounts.
+
+`GET /me` returns the caller's `permissions`, so the app can show staff-only buttons. The backend still checks the permission on every request; hiding a button is not security.
 
 ## Configuration
 
