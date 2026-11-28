@@ -11,7 +11,9 @@ import 'incident_repository.dart';
 ///
 /// Los poiId son contenedores y paradas reales de OSM del centro de Lleida.
 class DemoIncidents {
-  static const _seededKey = 'demo_incidents_seeded_v1';
+  // v2: los ejemplos incluyen votos en contra. Al pasar de v1 a v2 se
+  // recargan una vez (se pierden los votos dados a los ejemplos antiguos).
+  static const _seededKey = 'demo_incidents_seeded_v2';
 
   static List<Incident> build(DateTime now) {
     Incident inc(
@@ -24,6 +26,7 @@ class DemoIncidents {
       Duration ago, {
       String? poiId,
       List<String> supporters = const [],
+      List<String> rejecters = const [],
     }) =>
         Incident(
           id: 'demo-inc-$n',
@@ -34,6 +37,7 @@ class DemoIncidents {
           description: description,
           authorId: author,
           supporters: supporters,
+          rejecters: rejecters,
         );
 
     const a = 'demo-veina-1', b = 'demo-veina-2', c = 'demo-veina-3';
@@ -47,19 +51,19 @@ class DemoIncidents {
           poiId: 'osm-node-13314535888', supporters: [a]),
       inc('3', IncidentType.contenidorTrencat, 41.619069, 0.6233124, c,
           'La tapa del contenidor groc no tanca.', const Duration(hours: 5),
-          poiId: 'osm-node-13300047087'),
+          poiId: 'osm-node-13300047087', rejecters: [b]),
       // Paradas de bus
       inc('4', IncidentType.paradaMalmesa, 41.6183196, 0.619586, a,
           'Vidre de la marquesina trencat.', const Duration(days: 3),
           poiId: 'osm-node-6149732248', supporters: [b, c]),
       inc('5', IncidentType.paradaSenseInfo, 41.6164279, 0.6207723, b,
           'La pantalla d\'horaris no funciona.', const Duration(hours: 20),
-          poiId: 'osm-node-2128392799'),
+          poiId: 'osm-node-2128392799', supporters: [c], rejecters: [a]),
       // En la calle
       inc('6', IncidentType.calcada, 41.6170, 0.6188, c,
           'Forat gran al pas de vianants.', const Duration(days: 4), supporters: [a, b]),
       inc('7', IncidentType.enllumenat, 41.6188, 0.6215, a,
-          'Fanal apagat fa una setmana.', const Duration(days: 6)),
+          'Fanal apagat fa una setmana.', const Duration(days: 6), rejecters: [b, c]),
       inc('8', IncidentType.abocament, 41.6157, 0.6196, b,
           'Runes abocades a la vorera.', const Duration(days: 1), supporters: [c]),
     ];
@@ -71,6 +75,7 @@ class DemoIncidents {
     if (!kDebugMode) return;
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getBool(_seededKey) ?? false) return;
+    await removeAll(repo); // sustituye los de versiones anteriores
     await seed(repo);
     await prefs.setBool(_seededKey, true);
   }

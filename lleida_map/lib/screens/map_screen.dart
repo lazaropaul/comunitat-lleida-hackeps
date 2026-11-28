@@ -62,17 +62,21 @@ class _MapScreenState extends State<MapScreen> {
   /// local solo puede ser de este dispositivo.
   bool _isMine(Incident i) => i.authorId.isEmpty || i.authorId == _userId;
 
-  bool _supportedByMe(Incident i) => _userId != null && i.supporters.contains(_userId);
-
-  Future<void> _toggleSupport(Incident i) async {
+  /// Vota la incidencia de otro. Pulsar el mismo voto otra vez lo retira;
+  /// pulsar el contrario lo cambia.
+  Future<void> _vote(Incident i, Vote vote) async {
     final me = _userId;
     if (me == null || _isMine(i)) return;
-    final on = !i.supporters.contains(me);
+    final newVote = i.voteOf(me) == vote ? null : vote;
     try {
-      final updated = await widget.incidents.setSupport(i.id, me, supported: on);
+      final updated = await widget.incidents.setVote(i.id, me, newVote);
       if (!mounted) return;
       setState(() => _incidents = [for (final x in _incidents) x.id == updated.id ? updated : x]);
-      _snack(on ? 'Gràcies pel teu suport!' : 'Has retirat el teu suport');
+      _snack(switch (newVote) {
+        Vote.suport => 'Gràcies pel teu suport!',
+        Vote.noSuport => 'Has indicat que no hi dones suport',
+        null => 'Has retirat el teu vot',
+      });
     } catch (e) {
       if (mounted) _snack('No s\'ha pogut desar: $e');
     }
@@ -86,7 +90,8 @@ class _MapScreenState extends State<MapScreen> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Esborrar la incidència?'),
         content: Text([
-          if (i.supportCount > 0) 'Altres persones hi han donat suport (${i.supportCount}).',
+          if (i.supportCount + i.rejectCount > 0)
+            'Té vots d\'altres persones (${i.supportCount} a favor, ${i.rejectCount} en contra).',
           'Això no es pot desfer.',
         ].join(' ')),
         actions: [
@@ -118,11 +123,11 @@ class _MapScreenState extends State<MapScreen> {
       IncidentCard(
         incident: i,
         isMine: _isMine(i),
-        supportedByMe: _supportedByMe(i),
-        onToggleSupport: _userId == null
+        myVote: i.voteOf(_userId),
+        onVote: _userId == null
             ? null
-            : () async {
-                await _toggleSupport(i);
+            : (vote) async {
+                await _vote(i, vote);
                 onChanged();
               },
         onDelete: () async {
@@ -303,13 +308,14 @@ class _MapScreenState extends State<MapScreen> {
         .firstOrNull;
     if (existing != null) {
       // En lugar de duplicarla, se ofrece apoyar la que ya existe.
-      final canSupport = !_isMine(existing) && !_supportedByMe(existing);
+      final canSupport = !_isMine(existing) && existing.voteOf(_userId) != Vote.suport;
       _snack(
         canSupport
             ? 'Ja està reportada. Pots donar-hi suport.'
             : 'Aquesta incidència ja està reportada. Gràcies!',
         action: canSupport
-            ? SnackBarAction(label: 'Hi dono suport', onPressed: () => _toggleSupport(existing))
+            ? SnackBarAction(
+                label: 'Hi dono suport', onPressed: () => _vote(existing, Vote.suport))
             : null,
       );
       return;
