@@ -1,0 +1,21 @@
+# HTTPS certificates are obtained and renewed automatically for both domains.
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	# Up to 6 photos of 10 MB each, plus some margin.
+	request_body {
+		max_size 70MB
+	}
+	reverse_proxy api:8000
+}
+
+{$APP_DOMAIN} {
+	encode zstd gzip
+	root * /srv
+	# Flutter web is a single-page app: unknown paths load index.html.
+	try_files {path} /index.html
+	file_server
+	# Always check for a new version of the app; hashed assets can be cached.
+	header /index.html Cache-Control "no-cache"
+	header /flutter_service_worker.js Cache-Control "no-cache"
+}

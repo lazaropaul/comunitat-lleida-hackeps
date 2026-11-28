@@ -1,0 +1,86 @@
+# Tests for every pull request and branch. deploy.yml also runs this before deploying.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main] # main is tested by deploy.yml, which calls this workflow
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (lint, migrations, tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      # Same versions as the Tiger Data service: Postgres 18.7, TimescaleDB 2.32.1, PostGIS.
+      # A throwaway database: CI never touches real data.
+      db:
+        image: timescale/timescaledb-ha:pg18.7-ts2.32.1
+        env:
+          POSTGRES_PASSWORD: ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    env:
+      DATABASE_URL: postgresql+asyncpg://postgres:ci@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+          enable-cache: true
+
+      - name: Install dependencies (Python 3.13, as in the Docker image)
+        run: uv sync --frozen --python 3.13
+
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Migrations apply and match the models
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
+
+      - name: Tests
+        run: uv run pytest -q
+
+      - name: Migrations roll back and apply again
+        run: |
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+
+  frontend:
+    name: Flutter app (analyze, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Is the Flutter app in this branch?
+        id: app
+        run: |
+          if [ -f lleida_map/pubspec.yaml ]; then echo "present=true" >> "$GITHUB_OUTPUT"
+          else echo "present=false" >> "$GITHUB_OUTPUT"; echo "No lleida_map/ here: skipping."; fi
+
+      - uses: subosito/flutter-action@v2
+        if: steps.app.outputs.present == 'true'
+        with:
+          channel: stable
+          cache: true
+
+      - name: Analyze and test
+        if: steps.app.outputs.present == 'true'
+        working-directory: lleida_map
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          if [ -d test ]; then flutter test; fi
