@@ -28,6 +28,7 @@ def record_report_event(
             report_id=report.id,
             category=report.category,
             neighborhood=report.neighborhood,
+            status=report.status,
         )
     )
 

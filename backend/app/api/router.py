@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.routes import feed, geo, health, me, reports, social, users
+from app.api.routes import feed, geo, health, me, reports, social, stats, users
 
 api_router = APIRouter()
 api_router.include_router(health.router)
@@ -11,3 +11,4 @@ api_router.include_router(geo.router)
 api_router.include_router(reports.router)
 api_router.include_router(social.router)
 api_router.include_router(feed.router)
+api_router.include_router(stats.router)
