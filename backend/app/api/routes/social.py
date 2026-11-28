@@ -25,13 +25,21 @@ from app.api.pagination import (
 from app.core.permissions import Permission
 from app.core.security import TokenClaims
 from app.models import Comment, Follow, Like, Report, User
-from app.models.enums import EventType
+from app.models.enums import EventType, Vote
 from app.schemas.report import AuthorSummary
-from app.schemas.social import CommentCreate, CommentOut, FollowState, LikeState
+from app.schemas.social import (
+    CommentCreate,
+    CommentOut,
+    FollowState,
+    LikeState,
+    VoteIn,
+    VoteState,
+)
 from app.schemas.user import UserSummary
 from app.services.activity import record_follow_event, record_report_event
 from app.services.reports import get_report_or_404
 from app.services.users import get_user_by_username_or_404
+from app.services.votes import current_vote, set_vote
 
 router = APIRouter(tags=["social"])
 
@@ -96,7 +104,36 @@ async def unfollow_user(username: str, user: CurrentUserDep, session: SessionDep
     return await _follow_state(session, user, target)
 
 
-# --- Likes ---------------------------------------------------------------------------------
+# --- Votes and likes ------------------------------------------------------------------------
+
+
+async def _vote_state(session, report: Report, user: User) -> VoteState:
+    await session.refresh(report)
+    return VoteState(
+        my_vote=await current_vote(session, report.id, user.id),
+        like_count=report.like_count,
+        no_support_count=report.no_support_count,
+    )
+
+
+@router.put(
+    "/reports/{report_id}/vote",
+    response_model=VoteState,
+    responses=REPORT_404 | {422: {"description": "`cannot_vote_own_report`"}},
+)
+async def vote_report(
+    report_id: uuid.UUID, body: VoteIn, user: CurrentUserDep, session: SessionDep
+) -> VoteState:
+    """Your one vote on someone else's report: `support`, `no_support`, or `null` to remove it.
+
+    A new vote replaces the previous one. Safe to repeat.
+    """
+    report = await get_report_or_404(session, report_id)
+    if body.vote is not None and report.author_id == user.id:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail="cannot_vote_own_report")
+    await set_vote(session, report, user.id, body.vote)
+    await session.commit()
+    return await _vote_state(session, report, user)
 
 
 @router.post(
@@ -105,26 +142,12 @@ async def unfollow_user(username: str, user: CurrentUserDep, session: SessionDep
     responses=REPORT_404 | {422: {"description": "`cannot_like_own_report`"}},
 )
 async def like_report(report_id: uuid.UUID, user: CurrentUserDep, session: SessionDep) -> LikeState:
-    """A like means "I've seen this too": it pushes the report up in popular and trending."""
+    """Same as voting `support` ("I've seen this too"). Replaces a no-support vote."""
     report = await get_report_or_404(session, report_id)
     if report.author_id == user.id:
-        # Keeps "popular" honest: a like is someone else confirming the problem.
+        # Keeps "popular" honest: support is someone else confirming the problem.
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail="cannot_like_own_report")
-
-    created = await session.scalar(
-        pg_insert(Like)
-        .values(user_id=user.id, report_id=report.id)
-        .on_conflict_do_nothing()
-        .returning(Like.user_id)
-    )
-    if created:
-        await session.execute(
-            update(Report)
-            .where(Report.id == report.id)
-            .values(like_count=Report.like_count + 1)
-            .execution_options(synchronize_session=False)
-        )
-        record_report_event(session, EventType.LIKED, actor_id=user.id, report=report)
+    await set_vote(session, report, user.id, Vote.SUPPORT)
     await session.commit()
     await session.refresh(report)
     return LikeState(liked=True, like_count=report.like_count)
@@ -134,19 +157,10 @@ async def like_report(report_id: uuid.UUID, user: CurrentUserDep, session: Sessi
 async def unlike_report(
     report_id: uuid.UUID, user: CurrentUserDep, session: SessionDep
 ) -> LikeState:
+    """Removes your support vote. A no-support vote is left as it is."""
     report = await get_report_or_404(session, report_id)
-    removed = await session.scalar(
-        delete(Like)
-        .where(Like.user_id == user.id, Like.report_id == report.id)
-        .returning(Like.user_id)
-    )
-    if removed:
-        await session.execute(
-            update(Report)
-            .where(Report.id == report.id)
-            .values(like_count=func.greatest(Report.like_count - 1, 0))
-            .execution_options(synchronize_session=False)
-        )
+    if await current_vote(session, report.id, user.id) == Vote.SUPPORT:
+        await set_vote(session, report, user.id, None)
     await session.commit()
     await session.refresh(report)
     return LikeState(liked=False, like_count=report.like_count)

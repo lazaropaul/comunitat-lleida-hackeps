@@ -25,9 +25,70 @@ class ReportStatus(StrEnum):
     RESOLVED = "resolved"
 
 
+class IncidentType(StrEnum):
+    """The Flutter app's incident types. Values are the app's enum names, unchanged."""
+
+    CONTENIDOR_PLE = "contenidorPle"
+    CONTENIDOR_TRENCAT = "contenidorTrencat"
+    RESIDUS_FORA = "residusFora"
+    PARADA_MALMESA = "paradaMalmesa"
+    PARADA_SENSE_INFO = "paradaSenseInfo"
+    CALCADA = "calcada"
+    ENLLUMENAT = "enllumenat"
+    ABOCAMENT = "abocament"
+    ALTRES = "altres"
+
+
+# Each app type counts under one statistics category.
+CATEGORY_OF_TYPE: dict[IncidentType, ReportCategory] = {
+    IncidentType.CONTENIDOR_PLE: ReportCategory.BINS,
+    IncidentType.CONTENIDOR_TRENCAT: ReportCategory.BINS,
+    IncidentType.RESIDUS_FORA: ReportCategory.BINS,
+    IncidentType.PARADA_MALMESA: ReportCategory.FURNITURE,
+    IncidentType.PARADA_SENSE_INFO: ReportCategory.OTHER,
+    IncidentType.CALCADA: ReportCategory.POTHOLES,
+    IncidentType.ENLLUMENAT: ReportCategory.LIGHTING,
+    IncidentType.ABOCAMENT: ReportCategory.OTHER,
+    IncidentType.ALTRES: ReportCategory.OTHER,
+}
+
+# For reports created with only a category (older clients, demo data).
+DEFAULT_TYPE_OF_CATEGORY: dict[ReportCategory, IncidentType] = {
+    ReportCategory.BINS: IncidentType.CONTENIDOR_PLE,
+    ReportCategory.LIGHTING: IncidentType.ENLLUMENAT,
+    ReportCategory.POTHOLES: IncidentType.CALCADA,
+    ReportCategory.SIDEWALK: IncidentType.CALCADA,
+}
+
+# The app's labels, used as the title when none is given.
+TYPE_LABEL: dict[IncidentType, str] = {
+    IncidentType.CONTENIDOR_PLE: "Contenidor ple",
+    IncidentType.CONTENIDOR_TRENCAT: "Contenidor trencat",
+    IncidentType.RESIDUS_FORA: "Residus fora del contenidor",
+    IncidentType.PARADA_MALMESA: "Marquesina o banc malmès",
+    IncidentType.PARADA_SENSE_INFO: "Falta informació d'horaris",
+    IncidentType.CALCADA: "Forat a la calçada o vorera",
+    IncidentType.ENLLUMENAT: "Enllumenat espatllat",
+    IncidentType.ABOCAMENT: "Abocament il·legal",
+    IncidentType.ALTRES: "Altres",
+}
+
+
+def default_type_for(category: ReportCategory) -> IncidentType:
+    return DEFAULT_TYPE_OF_CATEGORY.get(category, IncidentType.ALTRES)
+
+
+class Vote(StrEnum):
+    """A user's opinion on someone else's report: "I've seen it too" or "I don't support it"."""
+
+    SUPPORT = "support"
+    NO_SUPPORT = "no_support"
+
+
 class EventType(StrEnum):
     REPORT_CREATED = "report_created"
-    LIKED = "liked"
+    LIKED = "liked"  # a support vote
+    REJECTED = "rejected"  # a no-support vote
     COMMENTED = "commented"
     STATUS_CHANGED = "status_changed"
     FOLLOWED = "followed"

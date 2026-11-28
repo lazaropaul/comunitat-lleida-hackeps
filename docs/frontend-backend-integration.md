@@ -67,19 +67,20 @@ All of the app's data goes through **four interfaces**, wired up in `main.dart` 
 
 ### Phase 2: incidents on the map, the MVP (backend, then app)
 **Backend**
-- [ ] An `incident_type` matching the app's enum, plus `poi_id`. `title` becomes optional.
-- [ ] Votes: support or no support. Replace `like_count` with support and no-support counts, and return `my_vote`.
-- [ ] A `neighborhood` filter on the report lists.
-- [ ] Migration `0004`, tests, and updated demo data.
+- [x] An `incident_type` matching the app's enum, plus `poi_id`. `title` becomes optional.
+- [x] Votes: support or no support with `PUT /reports/{id}/vote`. `like_count` stays as the support count, plus `no_support_count` and `my_vote`.
+- [x] A `neighborhood` filter (and `incident_type`) on `/reports` and `/reports/map`.
+- [x] Migration `0004`, tests, and updated demo data.
+- [x] `/reports/map` returns full reports, so the app's `fetchAll` needs a single request.
 
 **App**
 - [ ] `ApiIncidentRepository`:
 
   | Method | API |
   |---|---|
-  | `fetchAll()` | `GET /reports/map?bbox=…` for the visible area, then `GET /reports/{id}` for detail |
+  | `fetchAll()` | `GET /reports/map?bbox=…`: each pin already has everything an `Incident` needs |
   | `add()` | `POST /reports`, then `POST /reports/{id}/photos` (multipart, field `files`) |
-  | `setVote()` | The new votes endpoint |
+  | `setVote()` | `PUT /reports/{id}/vote` with `{"vote": "support" \| "no_support" \| null}` |
   | `delete()` | `DELETE /reports/{id}` |
 
 - [ ] Update `Incident` with `photoUrl`, the vote counts, `myVote`, and the `in_progress` status.
@@ -144,8 +145,8 @@ All of the app's data goes through **four interfaces**, wired up in `main.dart` 
 
 ## Decisions
 
-- [ ] **1. Incident types.** Store the app's 9 types in the backend and derive the statistics category from them (**recommended**: no lossy mapping), or convert them into today's categories?
-- [ ] **2. The "I don't support this" vote.** Should it have consequences, such as hiding a report or flagging it for city hall review after N votes? Or is it only a counter?
+- [x] **1. Incident types.** *Chosen: store the app's types, derive the category.* Store the app's 9 types in the backend and derive the statistics category from them (**recommended**: no lossy mapping), or convert them into today's categories?
+- [x] **2. The "I don't support this" vote.** *For now: a counter only; one vote per person, not on your own report.* Should it have consequences, such as hiding a report or flagging it for city hall review after N votes? Or is it only a counter?
 - [ ] **3. Where points are calculated.** On the server (**recommended**: client-side points are trivial to cheat), or on the phone for now?
 - [ ] **4. Share posts** (stats, monthly wrap, achievements). Add them to the backend now, or keep the feed to reports at first?
 - [ ] **5. Who does what.** Who does each phase's backend part and its app part?

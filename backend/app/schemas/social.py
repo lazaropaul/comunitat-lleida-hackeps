@@ -4,6 +4,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from app.models.enums import Vote
 from app.schemas.report import AuthorSummary
 
 
@@ -15,6 +16,18 @@ class FollowState(BaseModel):
 class LikeState(BaseModel):
     liked: bool
     like_count: int
+
+
+class VoteIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    vote: Vote | None = Field(description="support, no_support, or null to remove your vote")
+
+
+class VoteState(BaseModel):
+    my_vote: Vote | None
+    like_count: int = Field(description="Support votes")
+    no_support_count: int
 
 
 CommentBody = Annotated[

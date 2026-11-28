@@ -410,8 +410,13 @@
           "map"
         ],
         "summary": "Map Pins",
-        "description": "Markers for the visible part of the map, newest first. Uses the GIST index.",
+        "description": "Reports in the visible part of the map, newest first, in one request.\n\nEach pin has everything the app shows on the map and in the card (type, status,\nvotes, your vote, cover photo, description), so no extra request per marker is\nneeded. Uses the GIST index.",
         "operationId": "map_pins_reports_map_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "bbox",
@@ -463,6 +468,42 @@
                 }
               ],
               "title": "Status"
+            }
+          },
+          {
+            "name": "incident_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IncidentType"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Incident Type"
+            }
+          },
+          {
+            "name": "neighborhood",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Neighborhood"
             }
           },
           {
@@ -680,6 +721,42 @@
                 }
               ],
               "title": "Status"
+            }
+          },
+          {
+            "name": "incident_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IncidentType"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Incident Type"
+            }
+          },
+          {
+            "name": "neighborhood",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Neighborhood"
             }
           },
           {
@@ -1166,13 +1243,68 @@
         }
       }
     },
+    "/reports/{report_id}/vote": {
+      "put": {
+        "tags": [
+          "social"
+        ],
+        "summary": "Vote Report",
+        "description": "Your one vote on someone else's report: `support`, `no_support`, or `null` to remove it.\n\nA new vote replaces the previous one. Safe to repeat.",
+        "operationId": "vote_report_reports__report_id__vote_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoteIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoteState"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`report_not_found`"
+          },
+          "422": {
+            "description": "`cannot_vote_own_report`"
+          }
+        }
+      }
+    },
     "/reports/{report_id}/like": {
       "post": {
         "tags": [
           "social"
         ],
         "summary": "Like Report",
-        "description": "A like means \"I've seen this too\": it pushes the report up in popular and trending.",
+        "description": "Same as voting `support` (\"I've seen this too\"). Replaces a no-support vote.",
         "operationId": "like_report_reports__report_id__like_post",
         "security": [
           {
@@ -1215,6 +1347,7 @@
           "social"
         ],
         "summary": "Unlike Report",
+        "description": "Removes your support vote. A no-support vote is left as it is.",
         "operationId": "unlike_report_reports__report_id__like_delete",
         "security": [
           {
@@ -2229,6 +2362,22 @@
         ],
         "title": "HealthResponse"
       },
+      "IncidentType": {
+        "type": "string",
+        "enum": [
+          "contenidorPle",
+          "contenidorTrencat",
+          "residusFora",
+          "paradaMalmesa",
+          "paradaSenseInfo",
+          "calcada",
+          "enllumenat",
+          "abocament",
+          "altres"
+        ],
+        "title": "IncidentType",
+        "description": "The Flutter app's incident types. Values are the app's enum names, unchanged."
+      },
       "LikeState": {
         "properties": {
           "liked": {
@@ -2258,8 +2407,13 @@
             "type": "string",
             "title": "Title"
           },
+          "incident_type": {
+            "$ref": "#/components/schemas/IncidentType",
+            "description": "The app's incident type"
+          },
           "category": {
-            "$ref": "#/components/schemas/ReportCategory"
+            "$ref": "#/components/schemas/ReportCategory",
+            "description": "Statistics category, derived from the type"
           },
           "status": {
             "$ref": "#/components/schemas/ReportStatus"
@@ -2272,23 +2426,125 @@
             "type": "number",
             "title": "Longitude"
           },
+          "poi_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poi Id",
+            "description": "Container or bus stop id; null = on the street"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "neighborhood": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neighborhood"
+          },
+          "cover_photo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Photo Url"
+          },
           "like_count": {
             "type": "integer",
-            "title": "Like Count"
+            "title": "Like Count",
+            "description": "Support votes (\"I've seen it too\")"
+          },
+          "no_support_count": {
+            "type": "integer",
+            "title": "No Support Count",
+            "description": "No-support votes"
+          },
+          "comment_count": {
+            "type": "integer",
+            "title": "Comment Count"
+          },
+          "liked_by_me": {
+            "type": "boolean",
+            "title": "Liked By Me",
+            "description": "Same as my_vote == support"
+          },
+          "my_vote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Vote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Your vote, or null (also when anonymous)"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "author": {
+            "$ref": "#/components/schemas/AuthorSummary"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
           }
         },
         "type": "object",
         "required": [
           "id",
           "title",
+          "incident_type",
           "category",
           "status",
           "latitude",
           "longitude",
-          "like_count"
+          "poi_id",
+          "address",
+          "neighborhood",
+          "cover_photo_url",
+          "like_count",
+          "no_support_count",
+          "comment_count",
+          "liked_by_me",
+          "my_vote",
+          "created_at",
+          "author",
+          "description"
         ],
         "title": "MapPin",
-        "description": "Just enough to draw a marker. Tap it, then load GET /reports/{id}."
+        "description": "Everything the app's map needs for a marker and its card, in one request."
       },
       "MapResponse": {
         "properties": {
@@ -2354,8 +2610,13 @@
             "type": "string",
             "title": "Title"
           },
+          "incident_type": {
+            "$ref": "#/components/schemas/IncidentType",
+            "description": "The app's incident type"
+          },
           "category": {
-            "$ref": "#/components/schemas/ReportCategory"
+            "$ref": "#/components/schemas/ReportCategory",
+            "description": "Statistics category, derived from the type"
           },
           "status": {
             "$ref": "#/components/schemas/ReportStatus"
@@ -2367,6 +2628,18 @@
           "longitude": {
             "type": "number",
             "title": "Longitude"
+          },
+          "poi_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poi Id",
+            "description": "Container or bus stop id; null = on the street"
           },
           "address": {
             "anyOf": [
@@ -2403,7 +2676,13 @@
           },
           "like_count": {
             "type": "integer",
-            "title": "Like Count"
+            "title": "Like Count",
+            "description": "Support votes (\"I've seen it too\")"
+          },
+          "no_support_count": {
+            "type": "integer",
+            "title": "No Support Count",
+            "description": "No-support votes"
           },
           "comment_count": {
             "type": "integer",
@@ -2411,7 +2690,19 @@
           },
           "liked_by_me": {
             "type": "boolean",
-            "title": "Liked By Me"
+            "title": "Liked By Me",
+            "description": "Same as my_vote == support"
+          },
+          "my_vote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Vote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Your vote, or null (also when anonymous)"
           },
           "created_at": {
             "type": "string",
@@ -2430,16 +2721,20 @@
         "required": [
           "id",
           "title",
+          "incident_type",
           "category",
           "status",
           "latitude",
           "longitude",
+          "poi_id",
           "address",
           "neighborhood",
           "cover_photo_url",
           "like_count",
+          "no_support_count",
           "comment_count",
           "liked_by_me",
+          "my_vote",
           "created_at",
           "author",
           "distance_m"
@@ -2761,10 +3056,37 @@
       },
       "ReportCreate": {
         "properties": {
+          "incident_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IncidentType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "title": {
-            "type": "string",
-            "maxLength": 120,
-            "minLength": 3,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Title"
           },
           "description": {
@@ -2778,9 +3100,6 @@
               }
             ],
             "title": "Description"
-          },
-          "category": {
-            "$ref": "#/components/schemas/ReportCategory"
           },
           "latitude": {
             "type": "number",
@@ -2799,6 +3118,20 @@
             "examples": [
               0.6237
             ]
+          },
+          "poi_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1,
+                "description": "Id of the container or bus stop (as the app's Poi.id)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poi Id"
           },
           "address": {
             "anyOf": [
@@ -2828,12 +3161,11 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "title",
-          "category",
           "latitude",
           "longitude"
         ],
-        "title": "ReportCreate"
+        "title": "ReportCreate",
+        "description": "Send `incident_type` (the app does) or `category` (older clients); at least one.\n\nWith `incident_type`, the category is derived from it. Without `title`, the type's\nlabel is used."
       },
       "ReportDetail": {
         "properties": {
@@ -2846,8 +3178,13 @@
             "type": "string",
             "title": "Title"
           },
+          "incident_type": {
+            "$ref": "#/components/schemas/IncidentType",
+            "description": "The app's incident type"
+          },
           "category": {
-            "$ref": "#/components/schemas/ReportCategory"
+            "$ref": "#/components/schemas/ReportCategory",
+            "description": "Statistics category, derived from the type"
           },
           "status": {
             "$ref": "#/components/schemas/ReportStatus"
@@ -2859,6 +3196,18 @@
           "longitude": {
             "type": "number",
             "title": "Longitude"
+          },
+          "poi_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poi Id",
+            "description": "Container or bus stop id; null = on the street"
           },
           "address": {
             "anyOf": [
@@ -2895,7 +3244,13 @@
           },
           "like_count": {
             "type": "integer",
-            "title": "Like Count"
+            "title": "Like Count",
+            "description": "Support votes (\"I've seen it too\")"
+          },
+          "no_support_count": {
+            "type": "integer",
+            "title": "No Support Count",
+            "description": "No-support votes"
           },
           "comment_count": {
             "type": "integer",
@@ -2903,7 +3258,19 @@
           },
           "liked_by_me": {
             "type": "boolean",
-            "title": "Liked By Me"
+            "title": "Liked By Me",
+            "description": "Same as my_vote == support"
+          },
+          "my_vote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Vote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Your vote, or null (also when anonymous)"
           },
           "created_at": {
             "type": "string",
@@ -2960,16 +3327,20 @@
         "required": [
           "id",
           "title",
+          "incident_type",
           "category",
           "status",
           "latitude",
           "longitude",
+          "poi_id",
           "address",
           "neighborhood",
           "cover_photo_url",
           "like_count",
+          "no_support_count",
           "comment_count",
           "liked_by_me",
+          "my_vote",
           "created_at",
           "author",
           "description",
@@ -3010,8 +3381,13 @@
             "type": "string",
             "title": "Title"
           },
+          "incident_type": {
+            "$ref": "#/components/schemas/IncidentType",
+            "description": "The app's incident type"
+          },
           "category": {
-            "$ref": "#/components/schemas/ReportCategory"
+            "$ref": "#/components/schemas/ReportCategory",
+            "description": "Statistics category, derived from the type"
           },
           "status": {
             "$ref": "#/components/schemas/ReportStatus"
@@ -3023,6 +3399,18 @@
           "longitude": {
             "type": "number",
             "title": "Longitude"
+          },
+          "poi_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poi Id",
+            "description": "Container or bus stop id; null = on the street"
           },
           "address": {
             "anyOf": [
@@ -3059,7 +3447,13 @@
           },
           "like_count": {
             "type": "integer",
-            "title": "Like Count"
+            "title": "Like Count",
+            "description": "Support votes (\"I've seen it too\")"
+          },
+          "no_support_count": {
+            "type": "integer",
+            "title": "No Support Count",
+            "description": "No-support votes"
           },
           "comment_count": {
             "type": "integer",
@@ -3067,7 +3461,19 @@
           },
           "liked_by_me": {
             "type": "boolean",
-            "title": "Liked By Me"
+            "title": "Liked By Me",
+            "description": "Same as my_vote == support"
+          },
+          "my_vote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Vote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Your vote, or null (also when anonymous)"
           },
           "created_at": {
             "type": "string",
@@ -3082,16 +3488,20 @@
         "required": [
           "id",
           "title",
+          "incident_type",
           "category",
           "status",
           "latitude",
           "longitude",
+          "poi_id",
           "address",
           "neighborhood",
           "cover_photo_url",
           "like_count",
+          "no_support_count",
           "comment_count",
           "liked_by_me",
+          "my_vote",
           "created_at",
           "author"
         ],
@@ -3124,6 +3534,16 @@
               }
             ],
             "title": "Description"
+          },
+          "incident_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IncidentType"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "category": {
             "anyOf": [
@@ -3176,6 +3596,20 @@
               }
             ],
             "title": "Longitude"
+          },
+          "poi_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1,
+                "description": "Id of the container or bus stop (as the app's Poi.id)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poi Id"
           },
           "address": {
             "anyOf": [
@@ -3361,8 +3795,13 @@
             "type": "string",
             "title": "Title"
           },
+          "incident_type": {
+            "$ref": "#/components/schemas/IncidentType",
+            "description": "The app's incident type"
+          },
           "category": {
-            "$ref": "#/components/schemas/ReportCategory"
+            "$ref": "#/components/schemas/ReportCategory",
+            "description": "Statistics category, derived from the type"
           },
           "status": {
             "$ref": "#/components/schemas/ReportStatus"
@@ -3374,6 +3813,18 @@
           "longitude": {
             "type": "number",
             "title": "Longitude"
+          },
+          "poi_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poi Id",
+            "description": "Container or bus stop id; null = on the street"
           },
           "address": {
             "anyOf": [
@@ -3410,7 +3861,13 @@
           },
           "like_count": {
             "type": "integer",
-            "title": "Like Count"
+            "title": "Like Count",
+            "description": "Support votes (\"I've seen it too\")"
+          },
+          "no_support_count": {
+            "type": "integer",
+            "title": "No Support Count",
+            "description": "No-support votes"
           },
           "comment_count": {
             "type": "integer",
@@ -3418,7 +3875,19 @@
           },
           "liked_by_me": {
             "type": "boolean",
-            "title": "Liked By Me"
+            "title": "Liked By Me",
+            "description": "Same as my_vote == support"
+          },
+          "my_vote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Vote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Your vote, or null (also when anonymous)"
           },
           "created_at": {
             "type": "string",
@@ -3446,16 +3915,20 @@
         "required": [
           "id",
           "title",
+          "incident_type",
           "category",
           "status",
           "latitude",
           "longitude",
+          "poi_id",
           "address",
           "neighborhood",
           "cover_photo_url",
           "like_count",
+          "no_support_count",
           "comment_count",
           "liked_by_me",
+          "my_vote",
           "created_at",
           "author",
           "trending_score",
@@ -3623,6 +4096,66 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Vote": {
+        "type": "string",
+        "enum": [
+          "support",
+          "no_support"
+        ],
+        "title": "Vote",
+        "description": "A user's opinion on someone else's report: \"I've seen it too\" or \"I don't support it\"."
+      },
+      "VoteIn": {
+        "properties": {
+          "vote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Vote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "support, no_support, or null to remove your vote"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "vote"
+        ],
+        "title": "VoteIn"
+      },
+      "VoteState": {
+        "properties": {
+          "my_vote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Vote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "like_count": {
+            "type": "integer",
+            "title": "Like Count",
+            "description": "Support votes"
+          },
+          "no_support_count": {
+            "type": "integer",
+            "title": "No Support Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "my_vote",
+          "like_count",
+          "no_support_count"
+        ],
+        "title": "VoteState"
       }
     },
     "securitySchemes": {

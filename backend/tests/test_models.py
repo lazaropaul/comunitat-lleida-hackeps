@@ -5,17 +5,32 @@ from pathlib import Path
 import pytest
 
 from app.db.base import Base
-from app.models.enums import EventType, ReportCategory, ReportStatus
+from app.models.enums import (
+    CATEGORY_OF_TYPE,
+    TYPE_LABEL,
+    EventType,
+    IncidentType,
+    ReportCategory,
+    ReportStatus,
+)
 
 VERSIONS_DIR = Path(__file__).resolve().parents[1] / "alembic" / "versions"
 
 
-def _load_migration(revision: str):
-    (path,) = VERSIONS_DIR.glob(f"*-{revision}_*.py")
-    spec = importlib.util.spec_from_file_location(f"migration_{revision}", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def _migrations_newest_first():
+    for path in sorted(VERSIONS_DIR.glob("*.py"), reverse=True):
+        spec = importlib.util.spec_from_file_location(f"migration_{path.stem}", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        yield module
+
+
+def _latest_constant(name: str) -> str:
+    """The newest migration that writes out this list of allowed values."""
+    for module in _migrations_newest_first():
+        if hasattr(module, name):
+            return getattr(module, name)
+    raise AssertionError(f"no migration defines {name}")
 
 
 def _quoted_values(sql_list: str) -> set[str]:
@@ -31,6 +46,7 @@ def test_all_tables_are_registered():
         "report_photos",
         "follows",
         "likes",
+        "rejections",
         "comments",
         "activity_events",
     }
@@ -38,19 +54,27 @@ def test_all_tables_are_registered():
 
 @pytest.mark.parametrize(
     ("enum", "constant"),
-    [(ReportCategory, "CATEGORIES"), (ReportStatus, "STATUSES"), (EventType, "EVENT_TYPES")],
+    [
+        (ReportCategory, "CATEGORIES"),
+        (ReportStatus, "STATUSES"),
+        (EventType, "EVENT_TYPES"),
+        (IncidentType, "INCIDENT_TYPES"),
+    ],
 )
 def test_enums_match_migration_check_constraints(enum, constant):
     """Catch a value added in Python but missing from the database CHECK (or the reverse).
 
     If this fails after changing an enum, write a new migration that updates the CHECK
-    constraint. Don't edit 0002.
+    constraint (and defines the new list). Don't edit old migrations.
     """
-    migration = _load_migration("0002")
-    assert {m.value for m in enum} == _quoted_values(getattr(migration, constant))
+    assert {m.value for m in enum} == _quoted_values(_latest_constant(constant))
 
 
 def test_activity_events_primary_key_includes_time_column():
     """TimescaleDB requires every unique constraint on a hypertable to include its time column."""
     pk_cols = {c.name for c in Base.metadata.tables["activity_events"].primary_key.columns}
     assert "occurred_at" in pk_cols
+
+
+def test_every_incident_type_has_a_category_and_label():
+    assert set(CATEGORY_OF_TYPE) == set(IncidentType) == set(TYPE_LABEL)

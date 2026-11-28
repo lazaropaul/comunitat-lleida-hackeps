@@ -34,6 +34,7 @@ from app.models import (  # noqa: E402
     Comment,
     Follow,
     Like,
+    Rejection,
     Report,
     ReportPhoto,
     User,
@@ -166,6 +167,19 @@ CATEGORIES = {
         ["Excrements de gos a la plaça", "Cotxe abandonat", "Embornal embussat"],
         ["Fa setmanes que hi és.", "Quan plou s'inunda."],
     ),
+}
+
+# The app's incident types that fit each demo category (see app/models/enums.py).
+APP_TYPES = {
+    "bins": ["contenidorPle", "contenidorPle", "contenidorTrencat", "residusFora"],
+    "lighting": ["enllumenat"],
+    "potholes": ["calcada"],
+    "sidewalk": ["calcada"],
+    "furniture": ["paradaMalmesa", "altres"],
+    "other": ["abocament", "altres"],
+    "graffiti": ["altres"],
+    "trees": ["altres"],
+    "noise": ["altres"],
 }
 
 CATEGORY_COLORS = {
@@ -307,7 +321,7 @@ async def seed(storage: LocalPhotoStorage, with_photos: bool) -> None:
         cat_weights = [CATEGORIES[c][0] for c in cat_names]
         reporters = [u for u in users if u.username != "equip.manteniment"]
         staff = next(u for u in users if u.username == "equip.manteniment")
-        totals = {"likes": 0, "comments": 0, "photos": 0, "resolved": 0}
+        totals = {"likes": 0, "rejections": 0, "comments": 0, "photos": 0, "resolved": 0}
 
         for _ in range(REPORT_COUNT):
             hood, lat, lng, _, streets = weighted(NEIGHBORHOODS, hood_weights)
@@ -323,6 +337,7 @@ async def seed(storage: LocalPhotoStorage, with_photos: bool) -> None:
                 title=title,
                 description=rng.choice(descriptions),
                 category=category,
+                incident_type=rng.choice(APP_TYPES[category]),
                 location=make_point(lat + rng.gauss(0, 0.0018), lng + rng.gauss(0, 0.0022)),
                 address=f"{rng.choice(streets)}, {rng.randint(1, 80)}",
                 neighborhood=hood,
@@ -408,6 +423,25 @@ async def seed(storage: LocalPhotoStorage, with_photos: bool) -> None:
             report.like_count = len(likers)
             totals["likes"] += len(likers)
 
+            # A few "I don't support this" votes, from people who didn't support it.
+            doubters = [u for u in others if u not in likers]
+            for doubter in rng.sample(doubters, min(len(doubters), int(rng.expovariate(1.5)))):
+                when = at(created + timedelta(hours=rng.uniform(0.5, 72)), now)
+                session.add(Rejection(user_id=doubter.id, report_id=report.id, created_at=when))
+                events.append(
+                    ActivityEvent(
+                        event_type="rejected",
+                        actor_id=doubter.id,
+                        report_id=report.id,
+                        category=category,
+                        neighborhood=hood,
+                        status=report.status,
+                        occurred_at=when,
+                    )
+                )
+                report.no_support_count += 1
+                totals["rejections"] += 1
+
             for _ in range(int(rng.expovariate(0.8))):
                 commenter = rng.choice(others)
                 when = at(created + timedelta(hours=rng.uniform(0.5, 120)), now)
@@ -447,7 +481,8 @@ async def seed(storage: LocalPhotoStorage, with_photos: bool) -> None:
 
     print(
         f"Added {len(users)} users, {follow_count} follows, {REPORT_COUNT} reports "
-        f"({totals['resolved']} resolved), {totals['likes']} likes, "
+        f"({totals['resolved']} resolved), {totals['likes']} support votes, "
+        f"{totals['rejections']} no-support votes, "
         f"{totals['comments']} comments, {totals['photos']} photos, {len(events)} events."
     )
 

@@ -5,10 +5,11 @@ import uuid
 from fastapi import HTTPException, status
 from geoalchemy2 import Geography, Geometry
 from geoalchemy2.elements import WKTElement
-from sqlalchemy import Row, Select, cast, exists, false, func, select
+from sqlalchemy import Row, Select, case, cast, exists, false, func, literal, null, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Like, Report, ReportPhoto, User
+from app.models import Like, Rejection, Report, ReportPhoto, User
+from app.models.enums import Vote
 from app.schemas.report import AuthorSummary, PhotoOut, ReportDetail, ReportSummary
 
 
@@ -20,7 +21,7 @@ def make_point(lat: float, lng: float) -> WKTElement:
 def report_summary_select(viewer_id: uuid.UUID | None) -> Select:
     """One row per report with everything a list item needs, in one query.
 
-    Add your own WHERE / ORDER BY / LIMIT. `viewer_id` fills in `liked_by_me`.
+    Add your own WHERE / ORDER BY / LIMIT. `viewer_id` fills in `liked_by_me` and `my_vote`.
     """
     cover_photo = (
         select(ReportPhoto.url)
@@ -29,26 +30,37 @@ def report_summary_select(viewer_id: uuid.UUID | None) -> Select:
         .limit(1)
         .scalar_subquery()
     )
-    liked_by_me = (
-        exists().where(Like.report_id == Report.id, Like.user_id == viewer_id)
-        if viewer_id is not None
-        else false()
-    )
+    if viewer_id is not None:
+        liked_by_me = exists().where(Like.report_id == Report.id, Like.user_id == viewer_id)
+        rejected_by_me = exists().where(
+            Rejection.report_id == Report.id, Rejection.user_id == viewer_id
+        )
+        my_vote = case(
+            (liked_by_me, literal(Vote.SUPPORT.value)),
+            (rejected_by_me, literal(Vote.NO_SUPPORT.value)),
+            else_=null(),
+        )
+    else:
+        liked_by_me, my_vote = false(), null()
     point = cast(Report.location, Geometry)
 
     return select(
         Report.id,
         Report.title,
+        Report.incident_type,
         Report.category,
         Report.status,
         func.ST_Y(point).label("latitude"),
         func.ST_X(point).label("longitude"),
+        Report.poi_id,
         Report.address,
         Report.neighborhood,
         cover_photo.label("cover_photo_url"),
         Report.like_count,
+        Report.no_support_count,
         Report.comment_count,
         liked_by_me.label("liked_by_me"),
+        my_vote.label("my_vote"),
         Report.created_at,
         User.id.label("author_id"),
         User.username.label("author_username"),
@@ -61,16 +73,20 @@ def to_report_summary(row: Row) -> ReportSummary:
     return ReportSummary(
         id=row.id,
         title=row.title,
+        incident_type=row.incident_type,
         category=row.category,
         status=row.status,
         latitude=row.latitude,
         longitude=row.longitude,
+        poi_id=row.poi_id,
         address=row.address,
         neighborhood=row.neighborhood,
         cover_photo_url=row.cover_photo_url,
         like_count=row.like_count,
+        no_support_count=row.no_support_count,
         comment_count=row.comment_count,
         liked_by_me=row.liked_by_me,
+        my_vote=row.my_vote,
         created_at=row.created_at,
         author=AuthorSummary(
             id=row.author_id,

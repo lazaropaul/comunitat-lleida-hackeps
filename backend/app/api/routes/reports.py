@@ -21,7 +21,7 @@ from app.core.config import get_settings
 from app.core.permissions import Permission
 from app.core.security import TokenClaims
 from app.models import Report, ReportPhoto
-from app.models.enums import EventType, ReportCategory, ReportStatus
+from app.models.enums import EventType, IncidentType, ReportCategory, ReportStatus
 from app.schemas.report import PhotoOut, ReportCreate, ReportDetail, ReportSummary, ReportUpdate
 from app.services.activity import record_report_event
 from app.services.reports import (
@@ -61,6 +61,8 @@ async def list_reports(
     viewer: OptionalUserDep,
     category: Annotated[list[ReportCategory] | None, Query()] = None,
     status_: Annotated[list[ReportStatus] | None, Query(alias="status")] = None,
+    incident_type: Annotated[list[IncidentType] | None, Query()] = None,
+    neighborhood: Annotated[str | None, Query(max_length=80)] = None,
     sort: ReportSort = ReportSort.RECENT,
     cursor: CursorQuery = None,
     limit: LimitQuery = DEFAULT_LIMIT,
@@ -75,6 +77,10 @@ async def list_reports(
         query = query.where(Report.category.in_([c.value for c in category]))
     if status_:
         query = query.where(Report.status.in_([s.value for s in status_]))
+    if incident_type:
+        query = query.where(Report.incident_type.in_([t.value for t in incident_type]))
+    if neighborhood:
+        query = query.where(Report.neighborhood == neighborhood)
 
     if sort is ReportSort.POPULAR:
         after = decode_cursor(cursor, (int, *TIME_ID))
