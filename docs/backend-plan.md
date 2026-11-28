@@ -4,6 +4,8 @@ A social app where people report problems they find in Lleida (damaged sidewalks
 
 This document covers the backend: **Python (FastAPI) + Auth0 + Tiger Data**.
 
+> **Status (2026-11-28): all steps (0–10) are implemented and tested.** The API guide for the app is [api.md](api.md). Still to do outside the code: create the Auth0 tenant and API ([auth0-ideas.md](auth0-ideas.md), Phase 1) and choose where to deploy.
+
 ---
 
 ## Architecture
@@ -174,8 +176,9 @@ This step is a strong demo for the judges.
 2. **Strong demo:** step 7 (explore and trending) and step 8 (map).
 3. **Extra points:** step 9 (Timescale analytics), plus moderation features such as flagging reports.
 
-## Decisions still open
+## Decisions
 
-- [ ] **Photo storage:** which provider? Local disk is fine for a demo but not for deployment.
-- [ ] **Who can change a report's status:** only the author, or community votes (for example, "this is fixed" ×3)?
-- [ ] **Comments in the MVP:** include them now, or ship likes and follows first?
+- [x] **Photo storage:** local disk for now (`backend/media`, served at `/media`). Moving to S3/R2 means writing one class in `app/services/storage.py`.
+- [x] **Who can change a report's status:** the author, or city hall staff with the Auth0 permission `reports:moderate`. Staff can change only the status, not the content.
+- [x] **Comments in the MVP:** included.
+- [x] **Likes:** "I've seen it too". You can't like your own report, so popularity reflects other people confirming the problem.
