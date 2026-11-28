@@ -6,9 +6,10 @@ import 'data/poi_repository.dart';
 import 'data/user_identity.dart';
 import 'features/feed/feed.dart';
 import 'l10n/l10n.dart';
+import 'features/feed/screens/report_from_feed.dart';
 import 'screens/map_screen.dart';
 
-/// Navegació principal: Mapa · Barri (feed) · Perfil.
+/// Navegació principal: Mapa · Comunitat (feed) · Perfil.
 class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
@@ -30,6 +31,10 @@ class _AppShellState extends State<AppShell> {
   late final IncidentRepository _mapIncidents;
   int _tab = 1;
 
+  /// Canvia quan es reporta des del feed, perquè el mapa torni a llegir
+  /// les incidències (els punts d'interès queden en memòria cau).
+  int _mapVersion = 0;
+
   @override
   void initState() {
     super.initState();
@@ -39,7 +44,15 @@ class _AppShellState extends State<AppShell> {
     // El mapa reporta i confirma a través d'aquest embolcall: així suma punts.
     _mapIncidents = GamifiedIncidentRepository(widget.incidents, onAction: _feed.onMapAction);
     _feed.rewards.addListener(_onReward);
+    _feed.loadSettings();
     _feed.load();
+  }
+
+  Future<void> _reportFromFeed() async {
+    final me = _feed.myId;
+    if (me == null) return;
+    final incident = await reportIncidentFromFeed(context, incidents: _mapIncidents, userId: me);
+    if (incident != null && mounted) setState(() => _mapVersion++);
   }
 
   @override
@@ -64,6 +77,7 @@ class _AppShellState extends State<AppShell> {
         index: _tab,
         children: [
           MapScreen(
+            key: ValueKey(_mapVersion),
             repository: widget.pois,
             incidents: _mapIncidents,
           ),
@@ -71,6 +85,7 @@ class _AppShellState extends State<AppShell> {
             controller: _feed,
             onOpenMap: (_) => _goTo(0),
             onOpenMyProfile: () => _goTo(2),
+            onReportIncident: _reportFromFeed,
           ),
           ListenableBuilder(
             listenable: _feed,

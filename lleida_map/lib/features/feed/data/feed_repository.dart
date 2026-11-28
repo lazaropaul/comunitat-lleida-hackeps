@@ -22,6 +22,10 @@ abstract class FeedRepository {
   Future<List<Comment>> comments(String postId);
   Future<Comment> addComment(String postId, String body);
 
+  /// Només es poden editar i esborrar els comentaris propis.
+  Future<Comment> editComment(String postId, String commentId, String body);
+  Future<void> deleteComment(String postId, String commentId);
+
   Future<UserProfile> userProfile(String userId);
   Future<List<Post>> userPosts(String userId);
   Future<void> setFollow(String userId, {required bool value});
@@ -38,6 +42,7 @@ abstract class FeedRepository {
   Future<MonthlyWrap> monthlyWrap();
 
   Future<List<BarriScore>> barriRanking();
-  Future<List<NeighbourScore>> neighbourRanking();
+  /// Rànquing individual: del barri o, amb [cityWide], de tota Lleida.
+  Future<List<NeighbourScore>> neighbourRanking({bool cityWide = false});
   Future<DailyChallenge> dailyChallenge();
 }

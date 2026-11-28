@@ -115,7 +115,7 @@ abstract class AppLocalizations {
   /// No description provided for @navFeed.
   ///
   /// In ca, this message translates to:
-  /// **'Barri'**
+  /// **'Comunitat'**
   String get navFeed;
 
   /// No description provided for @navProfile.
@@ -157,7 +157,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedTitle.
   ///
   /// In ca, this message translates to:
-  /// **'El meu barri'**
+  /// **'Comunitat'**
   String get feedTitle;
 
   /// No description provided for @scopeExplore.
@@ -217,7 +217,7 @@ abstract class AppLocalizations {
   /// No description provided for @logActionTitle.
   ///
   /// In ca, this message translates to:
-  /// **'Què has fet avui pel barri?'**
+  /// **'Què has fet avui per Lleida?'**
   String get logActionTitle;
 
   /// No description provided for @logRecycle.
@@ -957,6 +957,144 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Lleida Cívica · {month}'**
   String wrapFooter(String month);
+
+  /// No description provided for @logReportIncident.
+  ///
+  /// In ca, this message translates to:
+  /// **'Reportar una incidència'**
+  String get logReportIncident;
+
+  /// No description provided for @logReportIncidentSubtitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Al carrer, on ets ara'**
+  String get logReportIncidentSubtitle;
+
+  /// No description provided for @reportLocating.
+  ///
+  /// In ca, this message translates to:
+  /// **'Buscant la teva ubicació…'**
+  String get reportLocating;
+
+  /// No description provided for @reportNoLocation.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha pogut obtenir la ubicació. Activa-la per reportar.'**
+  String get reportNoLocation;
+
+  /// No description provided for @reportSaved.
+  ///
+  /// In ca, this message translates to:
+  /// **'Incidència reportada. Gràcies!'**
+  String get reportSaved;
+
+  /// No description provided for @reportFailed.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha pogut desar la incidència'**
+  String get reportFailed;
+
+  /// No description provided for @commentEdit.
+  ///
+  /// In ca, this message translates to:
+  /// **'Editar'**
+  String get commentEdit;
+
+  /// No description provided for @commentDelete.
+  ///
+  /// In ca, this message translates to:
+  /// **'Esborrar'**
+  String get commentDelete;
+
+  /// No description provided for @commentEdited.
+  ///
+  /// In ca, this message translates to:
+  /// **'editat'**
+  String get commentEdited;
+
+  /// No description provided for @commentDeleted.
+  ///
+  /// In ca, this message translates to:
+  /// **'Comentari esborrat'**
+  String get commentDeleted;
+
+  /// No description provided for @commentDeleteConfirm.
+  ///
+  /// In ca, this message translates to:
+  /// **'Vols esborrar aquest comentari?'**
+  String get commentDeleteConfirm;
+
+  /// No description provided for @save.
+  ///
+  /// In ca, this message translates to:
+  /// **'Desar'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cancel·lar'**
+  String get cancel;
+
+  /// No description provided for @rankingCity.
+  ///
+  /// In ca, this message translates to:
+  /// **'Lleida'**
+  String get rankingCity;
+
+  /// No description provided for @rankingBarri.
+  ///
+  /// In ca, this message translates to:
+  /// **'El meu barri'**
+  String get rankingBarri;
+
+  /// No description provided for @rankingLeague.
+  ///
+  /// In ca, this message translates to:
+  /// **'Barris'**
+  String get rankingLeague;
+
+  /// No description provided for @beatNextCity.
+  ///
+  /// In ca, this message translates to:
+  /// **'Et falten {points} punts per superar {name} a Lleida'**
+  String beatNextCity(int points, String name);
+
+  /// No description provided for @youAreFirstCity.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ets el número 1 de Lleida!'**
+  String get youAreFirstCity;
+
+  /// No description provided for @competitiveMode.
+  ///
+  /// In ca, this message translates to:
+  /// **'Mode competició'**
+  String get competitiveMode;
+
+  /// No description provided for @competitiveModeSubtitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Rànquings i avisos de qui t\'avança. Desactiva-ho si et genera estrès.'**
+  String get competitiveModeSubtitle;
+
+  /// No description provided for @rankCity.
+  ///
+  /// In ca, this message translates to:
+  /// **'#{position} a Lleida'**
+  String rankCity(int position);
+
+  /// No description provided for @rankBarri.
+  ///
+  /// In ca, this message translates to:
+  /// **'#{position} a {barri}'**
+  String rankBarri(int position, String barri);
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Preferències'**
+  String get settingsTitle;
 }
 
 class _AppLocalizationsDelegate

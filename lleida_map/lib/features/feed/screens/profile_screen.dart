@@ -133,6 +133,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                     ),
                   ProgressHeader(user: p, level: Levels.progressFor(p.points)),
+                  if (_isMe && c.competitive) _RankChips(controller: c),
                   if (p.weekStats != null)
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -149,6 +150,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         )),
                         icon: const Icon(Icons.auto_awesome),
                         label: Text(l.openWrap),
+                      ),
+                    ),
+                  if (_isMe)
+                    ListenableBuilder(
+                      listenable: c,
+                      builder: (context, _) => Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                        child: Card(
+                          elevation: 0,
+                          color: theme.colorScheme.surfaceContainerLow,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                          child: SwitchListTile(
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                            secondary: const Icon(Icons.emoji_events_outlined),
+                            title: Text(l.competitiveMode, style: const TextStyle(fontWeight: FontWeight.w600)),
+                            subtitle: Text(l.competitiveModeSubtitle),
+                            value: c.competitive,
+                            onChanged: (v) {
+                              c.setCompetitive(v);
+                              setState(() {});
+                            },
+                          ),
+                        ),
                       ),
                     ),
                   Padding(
@@ -179,6 +203,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
             ),
+    );
+  }
+}
+
+/// Posició pròpia a Lleida i al barri.
+class _RankChips extends StatelessWidget {
+  const _RankChips({required this.controller});
+
+  final FeedController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final city = controller.cityPosition;
+    final barri = controller.barriPosition;
+    final name = controller.user?.summary.neighborhood ?? 'Lleida';
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Wrap(
+        spacing: 8,
+        children: [
+          if (city != null)
+            Chip(avatar: const Icon(Icons.location_city, size: 18), label: Text(l.rankCity(city))),
+          if (barri != null)
+            Chip(avatar: const Icon(Icons.home_work_outlined, size: 18), label: Text(l.rankBarri(barri, name))),
+        ],
+      ),
     );
   }
 }

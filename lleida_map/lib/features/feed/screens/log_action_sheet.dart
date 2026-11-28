@@ -6,10 +6,14 @@ import '../models/civic_action.dart';
 import '../state/feed_controller.dart';
 import 'share_stats_sheet.dart';
 
-/// Accions ràpides: reciclar, agafar el bus o compartir la setmana.
+/// Accions ràpides: reportar una incidència, reciclar, agafar el bus o compartir la setmana.
 /// Quan el mapa tingui "he reciclat aquí" / "he agafat el bus aquí",
 /// cridaran el mateix FeedController.registerAction.
-Future<void> showLogActionSheet(BuildContext context, FeedController controller) {
+Future<void> showLogActionSheet(
+  BuildContext context,
+  FeedController controller, {
+  VoidCallback? onReportIncident,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
@@ -17,10 +21,12 @@ Future<void> showLogActionSheet(BuildContext context, FeedController controller)
       final l = sheetContext.l10n;
       final theme = Theme.of(sheetContext);
 
-      Widget option(IconData icon, Color color, String label, int? points, VoidCallback onTap) {
+      Widget option(IconData icon, Color color, String label, int? points, VoidCallback onTap,
+          {String? subtitle}) {
         return ListTile(
           leading: CircleAvatar(backgroundColor: color.withAlpha(36), child: Icon(icon, color: color)),
           title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: subtitle == null ? null : Text(subtitle),
           trailing: points == null
               ? const Icon(Icons.chevron_right)
               : Text(l.rewardPoints(points),
@@ -40,6 +46,12 @@ Future<void> showLogActionSheet(BuildContext context, FeedController controller)
                 child: Text(l.logActionTitle,
                     style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
               ),
+              if (onReportIncident != null)
+                option(Icons.report_outlined, const Color(0xFFEF6C00), l.logReportIncident,
+                    PointsEngine.basePoints[CivicActionType.report], () {
+                  Navigator.pop(sheetContext);
+                  onReportIncident();
+                }, subtitle: l.logReportIncidentSubtitle),
               option(Icons.recycling, const Color(0xFF2E7D32), l.logRecycle,
                   PointsEngine.basePoints[CivicActionType.recycle], () {
                 Navigator.pop(sheetContext);

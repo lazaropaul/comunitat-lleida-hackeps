@@ -4,10 +4,11 @@ import '../../../l10n/l10n.dart';
 import '../models/monthly_wrap.dart';
 import 'user_avatar.dart';
 
-/// Rànquing de veïns del barri + lliga de barris, en pestanyes.
+/// Rànquing individual de Lleida i del barri, i lliga de barris, en pestanyes.
 class RankingsCard extends StatefulWidget {
   const RankingsCard({
     super.key,
+    required this.city,
     required this.neighbours,
     required this.barris,
     required this.myId,
@@ -15,6 +16,7 @@ class RankingsCard extends StatefulWidget {
     this.onOpenUser,
   });
 
+  final List<NeighbourScore> city;
   final List<NeighbourScore> neighbours;
   final List<BarriScore> barris;
   final String myId;
@@ -46,8 +48,9 @@ class _RankingsCardState extends State<RankingsCard> {
             SegmentedButton<int>(
               showSelectedIcon: false,
               segments: [
-                ButtonSegment(value: 0, label: Text(l.topNeighboursTitle(widget.myBarri))),
-                ButtonSegment(value: 1, label: Text(l.barriLeagueTitle)),
+                ButtonSegment(value: 0, icon: const Icon(Icons.location_city, size: 18), label: Text(l.rankingCity)),
+                ButtonSegment(value: 1, icon: const Icon(Icons.home_work_outlined, size: 18), label: Text(l.rankingBarri)),
+                ButtonSegment(value: 2, icon: const Icon(Icons.flag_outlined, size: 18), label: Text(l.rankingLeague)),
               ],
               selected: {_tab},
               onSelectionChanged: (s) => setState(() => _tab = s.first),
@@ -55,7 +58,11 @@ class _RankingsCardState extends State<RankingsCard> {
             const SizedBox(height: 12),
             AnimatedSize(
               duration: const Duration(milliseconds: 250),
-              child: _tab == 0 ? _neighbours(context) : _barris(context),
+              child: switch (_tab) {
+                0 => _people(context, widget.city, city: true),
+                1 => _people(context, widget.neighbours, city: false),
+                _ => _barris(context),
+              },
             ),
           ],
         ),
@@ -63,19 +70,30 @@ class _RankingsCardState extends State<RankingsCard> {
     );
   }
 
-  Widget _neighbours(BuildContext context) {
+  Widget _people(BuildContext context, List<NeighbourScore> list, {required bool city}) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    final list = widget.neighbours;
     final meIdx = list.indexWhere((n) => n.user.id == widget.myId);
-    final hint = meIdx <= 0
-        ? l.youAreFirst
-        : l.beatNext(list[meIdx - 1].points - list[meIdx].points + 1, list[meIdx - 1].user.name);
+    final String hint;
+    if (meIdx <= 0) {
+      hint = city ? l.youAreFirstCity : l.youAreFirst;
+    } else {
+      final gap = list[meIdx - 1].points - list[meIdx].points + 1;
+      final name = list[meIdx - 1].user.name;
+      hint = city ? l.beatNextCity(gap, name) : l.beatNext(gap, name);
+    }
+    // Top 3 i, si no hi ets, també la teva posició i la de qui tens just davant.
+    final visible = <NeighbourScore>[
+      ...list.take(3),
+      if (meIdx > 3) list[meIdx - 1],
+      if (meIdx >= 3) list[meIdx],
+    ];
 
     return Column(
+      key: ValueKey(city),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final n in list.take(5))
+        for (final n in visible)
           _RankRow(
             position: n.position,
             leading: UserAvatar(user: n.user, radius: 14),

@@ -79,12 +79,26 @@ class Post {
 }
 
 class Comment {
-  const Comment({required this.id, required this.author, required this.body, required this.createdAt});
+  const Comment({
+    required this.id,
+    required this.author,
+    required this.body,
+    required this.createdAt,
+    this.editedAt,
+  });
 
   final String id;
   final UserSummary author;
   final String body;
   final DateTime createdAt;
+
+  /// Data de l'última edició (null si no s'ha editat mai).
+  final DateTime? editedAt;
+
+  bool get edited => editedAt != null;
+
+  Comment edit(String newBody) =>
+      Comment(id: id, author: author, body: newBody, createdAt: createdAt, editedAt: DateTime.now());
 }
 
 /// Pàgina del feed amb paginació per cursor (com el backend).

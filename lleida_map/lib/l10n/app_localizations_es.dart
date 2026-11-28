@@ -15,7 +15,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navMap => 'Mapa';
 
   @override
-  String get navFeed => 'Barrio';
+  String get navFeed => 'Comunidad';
 
   @override
   String get navProfile => 'Perfil';
@@ -36,7 +36,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get languageEn => 'English';
 
   @override
-  String get feedTitle => 'Mi barrio';
+  String get feedTitle => 'Comunidad';
 
   @override
   String get scopeExplore => 'Explora';
@@ -67,7 +67,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get logAction => 'Registrar';
 
   @override
-  String get logActionTitle => '¿Qué has hecho hoy por el barrio?';
+  String get logActionTitle => '¿Qué has hecho hoy por Lleida?';
 
   @override
   String get logRecycle => 'He reciclado';
@@ -543,4 +543,81 @@ class AppLocalizationsEs extends AppLocalizations {
   String wrapFooter(String month) {
     return 'Lleida Cívica · $month';
   }
+
+  @override
+  String get logReportIncident => 'Reportar una incidencia';
+
+  @override
+  String get logReportIncidentSubtitle => 'En la calle, donde estás ahora';
+
+  @override
+  String get reportLocating => 'Buscando tu ubicación…';
+
+  @override
+  String get reportNoLocation =>
+      'No se ha podido obtener la ubicación. Actívala para reportar.';
+
+  @override
+  String get reportSaved => 'Incidencia reportada. ¡Gracias!';
+
+  @override
+  String get reportFailed => 'No se ha podido guardar la incidencia';
+
+  @override
+  String get commentEdit => 'Editar';
+
+  @override
+  String get commentDelete => 'Borrar';
+
+  @override
+  String get commentEdited => 'editado';
+
+  @override
+  String get commentDeleted => 'Comentario borrado';
+
+  @override
+  String get commentDeleteConfirm => '¿Quieres borrar este comentario?';
+
+  @override
+  String get save => 'Guardar';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get rankingCity => 'Lleida';
+
+  @override
+  String get rankingBarri => 'Mi barrio';
+
+  @override
+  String get rankingLeague => 'Barrios';
+
+  @override
+  String beatNextCity(int points, String name) {
+    return 'Te faltan $points puntos para superar a $name en Lleida';
+  }
+
+  @override
+  String get youAreFirstCity => '¡Eres el número 1 de Lleida!';
+
+  @override
+  String get competitiveMode => 'Modo competición';
+
+  @override
+  String get competitiveModeSubtitle =>
+      'Rankings y avisos de quién te adelanta. Desactívalo si te genera estrés.';
+
+  @override
+  String rankCity(int position) {
+    return '#$position en Lleida';
+  }
+
+  @override
+  String rankBarri(int position, String barri) {
+    return '#$position en $barri';
+  }
+
+  @override
+  String get settingsTitle => 'Preferencias';
 }

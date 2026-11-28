@@ -59,6 +59,59 @@ class _CommentsSheetState extends State<_CommentsSheet> {
     });
   }
 
+  Future<void> _edit(Comment comment) async {
+    final l = context.l10n;
+    final field = TextEditingController(text: comment.body);
+    final body = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l.commentEdit),
+        content: TextField(
+          controller: field,
+          autofocus: true,
+          minLines: 1,
+          maxLines: 5,
+          decoration: InputDecoration(hintText: l.commentHint),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l.cancel)),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, field.text.trim()),
+            child: Text(l.save),
+          ),
+        ],
+      ),
+    );
+    field.dispose();
+    if (body == null || body.isEmpty || body == comment.body) return;
+    final updated = await widget.controller.editComment(widget.post, comment, body);
+    if (!mounted) return;
+    setState(() => _comments = [for (final c in _comments!) c.id == updated.id ? updated : c]);
+  }
+
+  Future<void> _delete(Comment comment) async {
+    final l = context.l10n;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        content: Text(l.commentDeleteConfirm),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l.cancel)),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(dialogContext).colorScheme.error),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l.commentDelete),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await widget.controller.deleteComment(widget.post, comment);
+    if (!mounted) return;
+    setState(() => _comments = _comments!.where((c) => c.id != comment.id).toList());
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.commentDeleted)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -82,6 +135,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                           itemCount: comments.length,
                           itemBuilder: (_, i) {
                             final c = comments[i];
+                            final mine = c.author.id == widget.controller.myId;
                             return ListTile(
                               leading: UserAvatar(user: c.author, radius: 16),
                               title: Text.rich(TextSpan(children: [
@@ -89,9 +143,34 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                                     text: '${c.author.name}  ',
                                     style: const TextStyle(fontWeight: FontWeight.w700)),
                                 TextSpan(
-                                    text: timeAgo(l, c.createdAt), style: theme.textTheme.bodySmall),
+                                    text: timeAgo(l, c.createdAt) +
+                                        (c.edited ? ' · ${l.commentEdited}' : ''),
+                                    style: theme.textTheme.bodySmall),
                               ])),
                               subtitle: Text(c.body, style: theme.textTheme.bodyMedium),
+                              trailing: mine
+                                  ? PopupMenuButton<bool>(
+                                      icon: const Icon(Icons.more_vert, size: 20),
+                                      onSelected: (edit) => edit ? _edit(c) : _delete(c),
+                                      itemBuilder: (_) => [
+                                        PopupMenuItem(
+                                          value: true,
+                                          child: ListTile(
+                                            leading: const Icon(Icons.edit_outlined),
+                                            title: Text(l.commentEdit),
+                                          ),
+                                        ),
+                                        PopupMenuItem(
+                                          value: false,
+                                          child: ListTile(
+                                            leading: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+                                            title: Text(l.commentDelete,
+                                                style: TextStyle(color: theme.colorScheme.error)),
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  : null,
                             );
                           },
                         ),

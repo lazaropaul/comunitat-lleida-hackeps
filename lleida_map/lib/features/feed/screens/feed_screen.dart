@@ -15,13 +15,22 @@ import 'profile_screen.dart';
 import 'wrap_screen.dart';
 
 class FeedScreen extends StatefulWidget {
-  const FeedScreen({super.key, required this.controller, this.onOpenMap, this.onOpenMyProfile});
+  const FeedScreen({
+    super.key,
+    required this.controller,
+    this.onOpenMap,
+    this.onOpenMyProfile,
+    this.onReportIncident,
+  });
 
   final FeedController controller;
 
   /// Salta a la pestanya del mapa.
   final void Function(Incident incident)? onOpenMap;
   final VoidCallback? onOpenMyProfile;
+
+  /// Obre el formulari d'incidència (el posa l'AppShell, que té el repositori del mapa).
+  final VoidCallback? onReportIncident;
 
   @override
   State<FeedScreen> createState() => _FeedScreenState();
@@ -71,7 +80,7 @@ class _FeedScreenState extends State<FeedScreen> {
     final l = context.l10n;
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showLogActionSheet(context, c),
+        onPressed: () => showLogActionSheet(context, c, onReportIncident: widget.onReportIncident),
         icon: const Icon(Icons.add_task),
         label: Text(l.logAction),
       ),
@@ -115,7 +124,7 @@ class _FeedScreenState extends State<FeedScreen> {
                   SliverToBoxAdapter(
                     child: StreakAtRiskBanner(
                       days: c.user!.streakDays,
-                      onAct: () => showLogActionSheet(context, c),
+                      onAct: () => showLogActionSheet(context, c, onReportIncident: widget.onReportIncident),
                     ),
                   ),
                 if (c.challenge != null)
@@ -163,9 +172,10 @@ class _FeedScreenState extends State<FeedScreen> {
 
     return [
       SliverList.builder(itemCount: first.length, itemBuilder: (_, i) => card(first[i])),
-      if (posts.length >= split)
+      if (posts.length >= split && c.competitive)
         SliverToBoxAdapter(
           child: RankingsCard(
+            city: c.cityRanking,
             neighbours: c.neighbourRanking,
             barris: c.barriRanking,
             myId: c.myId!,

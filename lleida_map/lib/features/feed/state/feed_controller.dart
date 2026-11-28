@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/feed_repository.dart';
 import '../gamification/points_engine.dart';
@@ -40,6 +41,39 @@ class FeedController extends ChangeNotifier {
   DailyChallenge? challenge;
   List<BarriScore> barriRanking = [];
   List<NeighbourScore> neighbourRanking = [];
+  List<NeighbourScore> cityRanking = [];
+
+  /// Mode competició: rànquings i "et falten X punts per superar…".
+  /// Activat per defecte; es pot desactivar al perfil si genera ansietat.
+  bool competitive = true;
+  static const _competitiveKey = 'feed_competitive';
+
+  Future<void> loadSettings() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      competitive = prefs.getBool(_competitiveKey) ?? true;
+      notifyListeners();
+    } catch (_) {
+      // Sense preferències (p. ex. als tests): es queda el valor per defecte.
+    }
+  }
+
+  Future<void> setCompetitive(bool value) async {
+    competitive = value;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_competitiveKey, value);
+    } catch (_) {}
+  }
+
+  /// Posició a la ciutat i al barri (null si encara no s'ha carregat).
+  int? get cityPosition => _positionIn(cityRanking);
+  int? get barriPosition => _positionIn(neighbourRanking);
+  int? _positionIn(List<NeighbourScore> list) {
+    final i = list.indexWhere((n) => n.user.id == myId);
+    return i < 0 ? null : list[i].position;
+  }
 
   String? get myId => user?.summary.id;
   LevelProgress? get level => user == null ? null : Levels.progressFor(user!.points);
@@ -59,6 +93,7 @@ class FeedController extends ChangeNotifier {
         _repo.dailyChallenge(),
         _repo.barriRanking(),
         _repo.neighbourRanking(),
+        _repo.neighbourRanking(cityWide: true),
       ]);
       user = results[0] as UserProfile;
       final page = results[1] as FeedPage;
@@ -68,6 +103,7 @@ class FeedController extends ChangeNotifier {
       challenge ??= results[2] as DailyChallenge;
       barriRanking = results[3] as List<BarriScore>;
       neighbourRanking = results[4] as List<NeighbourScore>;
+      cityRanking = results[5] as List<NeighbourScore>;
     } catch (e) {
       error = '$e';
     }
@@ -124,6 +160,15 @@ class FeedController extends ChangeNotifier {
     return c;
   }
 
+  Future<Comment> editComment(Post post, Comment comment, String body) =>
+      _repo.editComment(post.id, comment.id, body);
+
+  Future<void> deleteComment(Post post, Comment comment) async {
+    await _repo.deleteComment(post.id, comment.id);
+    final current = posts.firstWhere((p) => p.id == post.id, orElse: () => post);
+    if (current.commentCount > 0) _replace(current.copyWith(commentCount: current.commentCount - 1));
+  }
+
   Future<UserProfile> profileOf(String userId) => _repo.userProfile(userId);
   Future<List<Post>> postsOf(String userId) => _repo.userPosts(userId);
 
@@ -170,6 +215,7 @@ class FeedController extends ChangeNotifier {
     await _repo.registerAction(action, total);
     user = await _repo.currentUser();
     neighbourRanking = await _repo.neighbourRanking();
+    cityRanking = await _repo.neighbourRanking(cityWide: true);
     barriRanking = await _repo.barriRanking();
 
     rewards.value = RewardEvent(

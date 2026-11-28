@@ -159,5 +159,29 @@ void main() {
       ));
       expect(c.user!.points, before + 20 + 20 * 4 ~/ 10);
     });
+
+    test('es poden editar i esborrar els comentaris propis', () async {
+      final c = _controller(_MemoryIncidents());
+      await c.load();
+      final post = c.posts.first;
+      final before = c.posts.first.commentCount;
+      final mine = await c.addComment(post, 'Hola');
+      final edited = await c.editComment(post, mine, 'Hola, veïns');
+      expect(edited.body, 'Hola, veïns');
+      expect(edited.edited, isTrue);
+
+      await c.deleteComment(post, mine);
+      final list = await c.comments(post);
+      expect(list.any((x) => x.id == mine.id), isFalse);
+      expect(c.posts.first.commentCount, before);
+    });
+
+    test('rànquing individual de tota Lleida', () async {
+      final c = _controller(_MemoryIncidents());
+      await c.load();
+      expect(c.cityRanking.length, greaterThan(c.neighbourRanking.length));
+      expect(c.cityPosition, isNotNull);
+      expect(c.competitive, isTrue, reason: 'el mode competició ve activat per defecte');
+    });
   });
 }

@@ -185,6 +185,22 @@ class DemoFeedRepository implements FeedRepository {
     return c;
   }
 
+  @override
+  Future<Comment> editComment(String postId, String commentId, String body) async {
+    final list = _comments[postId] ?? const <Comment>[];
+    final i = list.indexWhere((c) => c.id == commentId && c.author.id == _me.id);
+    if (i < 0) throw StateError('Comentari no trobat');
+    final updated = list[i].edit(body);
+    _comments[postId] = [...list]..[i] = updated;
+    return updated;
+  }
+
+  @override
+  Future<void> deleteComment(String postId, String commentId) async {
+    final list = _comments[postId] ?? const <Comment>[];
+    _comments[postId] = list.where((c) => !(c.id == commentId && c.author.id == _me.id)).toList();
+  }
+
   List<Comment> _fakeComments(String postId, int count) {
     const bodies = [
       'Jo també hi passo cada dia, a veure si ho arreglen aviat.',
@@ -348,11 +364,11 @@ class DemoFeedRepository implements FeedRepository {
   }
 
   @override
-  Future<List<NeighbourScore>> neighbourRanking() async {
+  Future<List<NeighbourScore>> neighbourRanking({bool cityWide = false}) async {
     await _init();
     final entries = [
       (_me, _profile.points),
-      for (final u in _neighbours.where((u) => u.neighborhood == _me.neighborhood))
+      for (final u in _neighbours.where((u) => cityWide || u.neighborhood == _me.neighborhood))
         (u, _neighbourPoints[u.id] ?? 0),
     ]..sort((a, b) => b.$2.compareTo(a.$2));
     return [
