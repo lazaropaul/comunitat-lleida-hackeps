@@ -40,6 +40,24 @@ class Like(Base):
     created_at: Mapped[datetime] = created_at_column()
 
 
+class Rejection(Base):
+    """A "no support" vote: "this doesn't exist, it's already fixed, or it's exaggerated".
+
+    A user has at most one vote per report: a like (support) or a rejection, never both.
+    """
+
+    __tablename__ = "rejections"
+    __table_args__ = (Index("ix_rejections_report_id", "report_id"),)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    report_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("reports.id", ondelete="CASCADE"), primary_key=True
+    )
+    created_at: Mapped[datetime] = created_at_column()
+
+
 class Comment(Base):
     __tablename__ = "comments"
     __table_args__ = (

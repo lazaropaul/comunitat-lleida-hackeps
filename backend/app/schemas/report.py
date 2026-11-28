@@ -5,7 +5,15 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.core.config import get_settings
-from app.models.enums import ReportCategory, ReportStatus
+from app.models.enums import (
+    CATEGORY_OF_TYPE,
+    TYPE_LABEL,
+    IncidentType,
+    ReportCategory,
+    ReportStatus,
+    Vote,
+    default_type_for,
+)
 
 
 class AuthorSummary(BaseModel):
@@ -20,16 +28,20 @@ class ReportSummary(BaseModel):
 
     id: uuid.UUID
     title: str
-    category: ReportCategory
+    incident_type: IncidentType = Field(description="The app's incident type")
+    category: ReportCategory = Field(description="Statistics category, derived from the type")
     status: ReportStatus
     latitude: float
     longitude: float
+    poi_id: str | None = Field(description="Container or bus stop id; null = on the street")
     address: str | None
     neighborhood: str | None
     cover_photo_url: str | None
-    like_count: int
+    like_count: int = Field(description='Support votes ("I\'ve seen it too")')
+    no_support_count: int = Field(description="No-support votes")
     comment_count: int
-    liked_by_me: bool
+    liked_by_me: bool = Field(description="Same as my_vote == support")
+    my_vote: Vote | None = Field(description="Your vote, or null (also when anonymous)")
     created_at: datetime
     author: AuthorSummary
 
@@ -40,6 +52,11 @@ Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, ma
 Description = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
 Address = Annotated[str, StringConstraints(strip_whitespace=True, max_length=255)]
 Neighborhood = Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)]
+PoiId = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=100),
+    Field(description="Id of the container or bus stop (as the app's Poi.id)"),
+]
 Latitude = Annotated[float, Field(ge=-90, le=90, examples=[41.6146])]
 Longitude = Annotated[float, Field(ge=-180, le=180, examples=[0.6237])]
 
@@ -52,19 +69,38 @@ def _check_inside_city(lat: float | None, lng: float | None) -> None:
 
 
 class ReportCreate(BaseModel):
+    """Send `incident_type` (the app does) or `category` (older clients); at least one.
+
+    With `incident_type`, the category is derived from it. Without `title`, the type's
+    label is used.
+    """
+
     model_config = ConfigDict(extra="forbid")
 
-    title: Title
+    incident_type: IncidentType | None = None
+    category: ReportCategory | None = None
+    title: Title | None = None
     description: Description | None = None
-    category: ReportCategory
     latitude: Latitude
     longitude: Longitude
+    poi_id: PoiId | None = None
     address: Address | None = None
     neighborhood: Neighborhood | None = None
 
     @model_validator(mode="after")
-    def _inside_city(self) -> "ReportCreate":
+    def _derive(self) -> "ReportCreate":
         _check_inside_city(self.latitude, self.longitude)
+        if self.incident_type is not None:
+            derived = CATEGORY_OF_TYPE[self.incident_type]
+            if self.category is not None and self.category != derived:
+                raise ValueError("category_conflicts_with_incident_type")
+            self.category = derived
+        elif self.category is not None:
+            self.incident_type = default_type_for(self.category)
+        else:
+            raise ValueError("incident_type_required")
+        if self.title is None:
+            self.title = TYPE_LABEL[self.incident_type]
         return self
 
 
@@ -78,19 +114,30 @@ class ReportUpdate(BaseModel):
 
     title: Title | None = None
     description: Description | None = None
+    incident_type: IncidentType | None = None
     category: ReportCategory | None = None
     status: ReportStatus | None = None
     latitude: Latitude | None = None
     longitude: Longitude | None = None
+    poi_id: PoiId | None = None
     address: Address | None = None
     neighborhood: Neighborhood | None = None
 
     @model_validator(mode="after")
     def _check(self) -> "ReportUpdate":
-        for required in ("title", "category", "status", "latitude", "longitude"):
-            if required in self.model_fields_set and getattr(self, required) is None:
-                raise ValueError(f"{required} cannot be null")
+        required = ("title", "incident_type", "category", "status", "latitude", "longitude")
+        for name in required:
+            if name in self.model_fields_set and getattr(self, name) is None:
+                raise ValueError(f"{name} cannot be null")
         _check_inside_city(self.latitude, self.longitude)
+        # Keep type and category consistent, whichever one is sent.
+        if self.incident_type is not None:
+            derived = CATEGORY_OF_TYPE[self.incident_type]
+            if "category" in self.model_fields_set and self.category != derived:
+                raise ValueError("category_conflicts_with_incident_type")
+            self.category = derived
+        elif self.category is not None:
+            self.incident_type = default_type_for(self.category)
         return self
 
 
@@ -125,16 +172,10 @@ class NearbyReport(ReportSummary):
     distance_m: float
 
 
-class MapPin(BaseModel):
-    """Just enough to draw a marker. Tap it, then load GET /reports/{id}."""
+class MapPin(ReportSummary):
+    """Everything the app's map needs for a marker and its card, in one request."""
 
-    id: uuid.UUID
-    title: str
-    category: ReportCategory
-    status: ReportStatus
-    latitude: float
-    longitude: float
-    like_count: int
+    description: str | None
 
 
 class MapResponse(BaseModel):

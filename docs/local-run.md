@@ -43,13 +43,20 @@ uv run fastapi dev app/main.py --host 127.0.0.1 --port 8000 --proxy-headers --fo
 
 ## 5. Use it from the Flutter app
 
+In a browser on this computer (no tunnel needed):
+```bash
+cd lleida_map
+flutter run -d web-server --web-hostname 127.0.0.1 --web-port 5000 --dart-define=API_BASE_URL=http://127.0.0.1:8000
+```
+Then open http://127.0.0.1:5000. Without `API_BASE_URL`, the app uses only the data on the device.
+
+On a phone, through the tunnel:
 ```bash
 flutter run --dart-define=API_BASE_URL=https://<forwarded-address> \
   --dart-define=AUTH0_DOMAIN=dev-zuvgx0pwv2roerjg.us.auth0.com \
   --dart-define=AUTH0_CLIENT_ID=<client id> --dart-define=AUTH0_AUDIENCE=<audience>
 ```
-- **Flutter web only:** public dev tunnels show a warning page to browsers. Send the header `X-Tunnel-Skip-AntiPhishing-Page: true` on every API request, or the requests fail.
-- Photo URLs come back relative (`/media/…`), so put `API_BASE_URL` in front.
+- The app's `ApiClient` already sends the header that skips the dev tunnel's warning page, and completes the relative photo URLs (`/media/…`).
 
 ## Good to know
 
@@ -63,4 +70,4 @@ flutter run --dart-define=API_BASE_URL=https://<forwarded-address> \
 | The tunnel shows 502 or "connection refused" | The backend isn't running, or isn't on port 8000 |
 | The app gets 401 | Missing token, or the token's audience isn't `AUTH0_AUDIENCE` |
 | 503 `auth_unavailable` | `AUTH0_DOMAIN` is wrong (check the region) or there's no internet |
-| The browser gets a warning page or CORS errors | Add the `X-Tunnel-Skip-AntiPhishing-Page` header (section 5) |
+| The browser gets CORS errors | Set `CORS_ORIGINS=*` (or the app's address) in `backend/.env` |

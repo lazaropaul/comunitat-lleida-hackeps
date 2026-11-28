@@ -7,13 +7,13 @@ otherwise /reports/{report_id} would catch "map" and "nearby" and fail with 422.
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, status
-from geoalchemy2 import Geography, Geometry
-from sqlalchemy import cast, func, select
+from geoalchemy2 import Geography
+from sqlalchemy import cast, func
 
 from app.api.deps import OptionalUserDep, SessionDep
 from app.api.pagination import MAX_LIMIT
 from app.models import Report
-from app.models.enums import ReportCategory, ReportStatus
+from app.models.enums import IncidentType, ReportCategory, ReportStatus
 from app.schemas.report import MapPin, MapResponse, NearbyReport
 from app.services.reports import geog_point, report_summary_select, to_report_summary
 
@@ -24,6 +24,8 @@ MAX_BBOX_DEGREES = 1.0  # roughly 110 km: much more than the whole municipality
 
 CategoryFilter = Annotated[list[ReportCategory] | None, Query()]
 StatusFilter = Annotated[list[ReportStatus] | None, Query(alias="status")]
+TypeFilter = Annotated[list[IncidentType] | None, Query()]
+NeighborhoodFilter = Annotated[str | None, Query(max_length=80)]
 
 
 def _parse_bbox(bbox: str) -> tuple[float, float, float, float]:
@@ -45,17 +47,22 @@ def _parse_bbox(bbox: str) -> tuple[float, float, float, float]:
     return min_lng, min_lat, max_lng, max_lat
 
 
-def _filters(query, category, status_):
+def _filters(query, category, status_, incident_type=None, neighborhood=None):
     if category:
         query = query.where(Report.category.in_([c.value for c in category]))
     if status_:
         query = query.where(Report.status.in_([s.value for s in status_]))
+    if incident_type:
+        query = query.where(Report.incident_type.in_([t.value for t in incident_type]))
+    if neighborhood:
+        query = query.where(Report.neighborhood == neighborhood)
     return query
 
 
 @router.get("/map", response_model=MapResponse, responses={422: {"description": "`invalid_bbox`"}})
 async def map_pins(
     session: SessionDep,
+    viewer: OptionalUserDep,
     bbox: Annotated[
         str,
         Query(
@@ -65,29 +72,32 @@ async def map_pins(
     ],
     category: CategoryFilter = None,
     status_: StatusFilter = None,
+    incident_type: TypeFilter = None,
+    neighborhood: NeighborhoodFilter = None,
     limit: Annotated[int, Query(ge=1, le=MAX_PINS)] = 500,
 ) -> MapResponse:
-    """Markers for the visible part of the map, newest first. Uses the GIST index."""
+    """Reports in the visible part of the map, newest first, in one request.
+
+    Each pin has everything the app shows on the map and in the card (type, status,
+    votes, your vote, cover photo, description), so no extra request per marker is
+    needed. Uses the GIST index.
+    """
     min_lng, min_lat, max_lng, max_lat = _parse_bbox(bbox)
     envelope = cast(func.ST_MakeEnvelope(min_lng, min_lat, max_lng, max_lat, 4326), Geography)
-    point = cast(Report.location, Geometry)
     query = (
-        select(
-            Report.id,
-            Report.title,
-            Report.category,
-            Report.status,
-            func.ST_Y(point).label("latitude"),
-            func.ST_X(point).label("longitude"),
-            Report.like_count,
-        )
+        report_summary_select(viewer.id if viewer else None)
+        .add_columns(Report.description)
         .where(func.ST_Intersects(Report.location, envelope))
-        .order_by(Report.created_at.desc())
+        .order_by(Report.created_at.desc(), Report.id.desc())
         .limit(limit + 1)
     )
-    rows = (await session.execute(_filters(query, category, status_))).all()
+    query = _filters(query, category, status_, incident_type, neighborhood)
+    rows = (await session.execute(query)).all()
     return MapResponse(
-        pins=[MapPin.model_validate(r, from_attributes=True) for r in rows[:limit]],
+        pins=[
+            MapPin(**to_report_summary(r).model_dump(), description=r.description)
+            for r in rows[:limit]
+        ],
         truncated=len(rows) > limit,
     )
 

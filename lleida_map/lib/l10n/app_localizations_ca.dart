@@ -1,0 +1,848 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Catalan Valencian (`ca`).
+class AppLocalizationsCa extends AppLocalizations {
+  AppLocalizationsCa([String locale = 'ca']) : super(locale);
+
+  @override
+  String get appTitle => 'Lleida Cívica';
+
+  @override
+  String get navMap => 'Mapa';
+
+  @override
+  String get navFeed => 'Comunitat';
+
+  @override
+  String get navProfile => 'Perfil';
+
+  @override
+  String get languageTitle => 'Idioma';
+
+  @override
+  String get languageSystem => 'Idioma del dispositiu';
+
+  @override
+  String get languageCa => 'Català';
+
+  @override
+  String get languageEs => 'Castellano';
+
+  @override
+  String get languageEn => 'English';
+
+  @override
+  String get feedTitle => 'Comunitat';
+
+  @override
+  String get scopeExplore => 'Explora';
+
+  @override
+  String get scopeFollowing => 'Seguint';
+
+  @override
+  String get scopeNeighborhood => 'El meu barri';
+
+  @override
+  String get yourMonth => 'El teu mes';
+
+  @override
+  String get retry => 'Torna-ho a provar';
+
+  @override
+  String get feedError => 'No s\'ha pogut carregar el feed';
+
+  @override
+  String get emptyFollowing =>
+      'Encara no segueixes ningú. Toca el nom d\'un veí per veure el seu perfil i seguir-lo.';
+
+  @override
+  String get emptyFeed => 'Encara no hi ha res per aquí.';
+
+  @override
+  String get logAction => 'Registra';
+
+  @override
+  String get logActionTitle => 'Què has fet avui per Lleida?';
+
+  @override
+  String get logRecycle => 'He reciclat';
+
+  @override
+  String get logBus => 'He agafat el bus';
+
+  @override
+  String get logShareWeek => 'Comparteix la meva setmana';
+
+  @override
+  String points(int count) {
+    return '$count punts';
+  }
+
+  @override
+  String get levelName1 => 'Veí nou';
+
+  @override
+  String get levelName2 => 'Col·laborador';
+
+  @override
+  String get levelName3 => 'Guardià del barri';
+
+  @override
+  String get levelName4 => 'Referent cívic';
+
+  @override
+  String get levelName5 => 'Llegenda de Lleida';
+
+  @override
+  String get levelMax => 'Has arribat al nivell màxim';
+
+  @override
+  String pointsToNext(int points, String level) {
+    return 'Et falten $points punts per ser $level';
+  }
+
+  @override
+  String levelLabel(int level) {
+    return 'Nivell $level';
+  }
+
+  @override
+  String streakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'dies de ratxa',
+      one: 'dia de ratxa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakFreezeTooltip(int count) {
+    return 'Tens $count protector de ratxa aquesta setmana';
+  }
+
+  @override
+  String streakAtRisk(int days) {
+    return 'La teva ratxa de $days dies s\'acaba avui! Fes una acció per no perdre-la.';
+  }
+
+  @override
+  String get challengeTitle => 'Repte del dia';
+
+  @override
+  String challengeConfirm(int goal) {
+    return 'Confirma $goal incidències';
+  }
+
+  @override
+  String challengeRecycle(int goal) {
+    return 'Recicla $goal vegades';
+  }
+
+  @override
+  String challengeBus(int goal) {
+    return 'Fes $goal viatges en bus';
+  }
+
+  @override
+  String challengeReport(int goal) {
+    return 'Reporta $goal incidències';
+  }
+
+  @override
+  String challengeDone(int points) {
+    return 'Repte completat! +$points punts';
+  }
+
+  @override
+  String challengeProgress(int progress, int goal, int points) {
+    return '$progress/$goal · +$points punts';
+  }
+
+  @override
+  String get actionReport => 'Incidència reportada';
+
+  @override
+  String get actionConfirm => 'Incidència confirmada';
+
+  @override
+  String get actionResolved => 'Incidència resolta';
+
+  @override
+  String get actionRecycle => 'Reciclatge';
+
+  @override
+  String get actionBus => 'Viatge en bus';
+
+  @override
+  String get actionShareStats => 'Setmana compartida';
+
+  @override
+  String rewardPoints(int points) {
+    return '+$points punts';
+  }
+
+  @override
+  String rewardSurprise(int multiplier) {
+    return 'Bonus sorpresa x$multiplier!';
+  }
+
+  @override
+  String rewardStreak(int points) {
+    return 'Ratxa +$points';
+  }
+
+  @override
+  String rewardChallenge(int points) {
+    return 'Repte del dia +$points';
+  }
+
+  @override
+  String rewardLevelUp(String level) {
+    return 'Nou nivell: $level!';
+  }
+
+  @override
+  String get incidentContenidorPle => 'Contenidor ple';
+
+  @override
+  String get incidentContenidorTrencat => 'Contenidor trencat';
+
+  @override
+  String get incidentResidusFora => 'Residus fora del contenidor';
+
+  @override
+  String get incidentParadaMalmesa => 'Marquesina o banc malmès';
+
+  @override
+  String get incidentParadaSenseInfo => 'Falta informació d\'horaris';
+
+  @override
+  String get incidentCalcada => 'Forat a la calçada o vorera';
+
+  @override
+  String get incidentEnllumenat => 'Enllumenat espatllat';
+
+  @override
+  String get incidentAbocament => 'Abocament il·legal';
+
+  @override
+  String get incidentAltres => 'Altres';
+
+  @override
+  String get statusOpen => 'Oberta';
+
+  @override
+  String get statusResolved => 'Resolta';
+
+  @override
+  String get viewOnMap => 'Veure al mapa';
+
+  @override
+  String get profileNeighbour => 'Veïnat';
+
+  @override
+  String get profileYouth => 'Jovent';
+
+  @override
+  String get profileShopkeeper => 'Comerç';
+
+  @override
+  String get profileNightWoman => 'Dona que hi passa de nit';
+
+  @override
+  String get profileElderly => 'Gent gran i mobilitat reduïda';
+
+  @override
+  String get perspectivesTitle => 'Com afecta a cadascú';
+
+  @override
+  String perspectivesHarms(int neg, int total) {
+    return 'Perjudica $neg de $total perfils';
+  }
+
+  @override
+  String perspectivesMixed(int neg, int pos) {
+    return 'Perjudica $neg perfils i n\'afavoreix $pos';
+  }
+
+  @override
+  String get like => 'Gràcies';
+
+  @override
+  String get confirmAction => 'Jo també ho he vist';
+
+  @override
+  String get confirmed => 'Confirmada';
+
+  @override
+  String confirmations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count veïns ho han confirmat',
+      one: '1 veí ho ha confirmat',
+      zero: 'Ningú ho ha confirmat encara',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count comentaris',
+      one: '1 comentari',
+      zero: 'Comenta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get achievementLabel => 'Fita';
+
+  @override
+  String get sharedWeek => 'ha compartit la seva setmana';
+
+  @override
+  String get sharedWrap => 'ha compartit el seu mes';
+
+  @override
+  String get timeNow => 'ara';
+
+  @override
+  String timeMinutes(int n) {
+    return 'fa $n min';
+  }
+
+  @override
+  String timeHours(int n) {
+    return 'fa $n h';
+  }
+
+  @override
+  String get timeYesterday => 'ahir';
+
+  @override
+  String timeDays(int n) {
+    return 'fa $n dies';
+  }
+
+  @override
+  String get statsThisWeek => 'Aquesta setmana';
+
+  @override
+  String get statsBusTrips => 'viatges en bus';
+
+  @override
+  String get statsRecycledKg => 'kg reciclats';
+
+  @override
+  String get statsCo2 => 'kg CO₂ evitats';
+
+  @override
+  String get statsReports => 'incidències';
+
+  @override
+  String get statsResolved => 'resoltes';
+
+  @override
+  String get shareWeekTitle => 'Comparteix la teva setmana';
+
+  @override
+  String get shareWeekSubtitle => 'Que el barri vegi tot el que has aportat.';
+
+  @override
+  String get shareCommentHint => 'Afegeix un comentari (opcional)';
+
+  @override
+  String get publishToFeed => 'Publica al feed';
+
+  @override
+  String get published => 'Publicat';
+
+  @override
+  String get publishedToast => 'Publicat al feed del teu barri';
+
+  @override
+  String get commentsTitle => 'Comentaris';
+
+  @override
+  String get commentHint => 'Escriu un comentari...';
+
+  @override
+  String get noComments => 'Encara no hi ha comentaris. Sigues el primer!';
+
+  @override
+  String get send => 'Envia';
+
+  @override
+  String get barriLeagueTitle => 'Lliga de barris';
+
+  @override
+  String barriLeagueSubtitle(String barri) {
+    return 'Cada acció teva suma per a $barri';
+  }
+
+  @override
+  String neighboursCount(int count) {
+    return '$count veïns';
+  }
+
+  @override
+  String topNeighboursTitle(String barri) {
+    return 'Rànquing de $barri';
+  }
+
+  @override
+  String beatNext(int points, String name) {
+    return 'Et falten $points punts per superar $name';
+  }
+
+  @override
+  String get youAreFirst => 'Ets el número 1 del barri!';
+
+  @override
+  String get you => 'Tu';
+
+  @override
+  String get follow => 'Segueix';
+
+  @override
+  String get followingButton => 'Seguint';
+
+  @override
+  String get followers => 'seguidors';
+
+  @override
+  String get followingCount => 'seguits';
+
+  @override
+  String get reportsLabel => 'incidències';
+
+  @override
+  String get myActivity => 'La meva setmana';
+
+  @override
+  String get openWrap => 'Mira el resum del teu mes';
+
+  @override
+  String get postsTitle => 'Publicacions';
+
+  @override
+  String get noPosts => 'Encara no ha publicat res.';
+
+  @override
+  String wrapMyMonth(String month) {
+    return 'El meu $month a Lleida';
+  }
+
+  @override
+  String wrapTopLine(int percent, String barri, String co2) {
+    return 'Top $percent% de $barri · $co2 kg de CO₂ evitats';
+  }
+
+  @override
+  String wrapIntroKicker(String month) {
+    return 'El teu $month';
+  }
+
+  @override
+  String get wrapIntroCaption =>
+      'Mira tot el que has fet pel teu barri aquest mes.';
+
+  @override
+  String get wrapBusKicker => 'Has deixat el cotxe a casa';
+
+  @override
+  String wrapBusBig(int count) {
+    return '$count viatges';
+  }
+
+  @override
+  String wrapBusCaption(String stop) {
+    return 'La teva parada preferida: $stop';
+  }
+
+  @override
+  String get wrapRecycleKicker => 'Has reciclat';
+
+  @override
+  String wrapRecycleCaption(String co2) {
+    return 'Entre bus i reciclatge, $co2 kg de CO₂ que no han arribat a l\'aire.';
+  }
+
+  @override
+  String get wrapReportsKicker => 'Has vist el que altres no veien';
+
+  @override
+  String wrapReportsBig(int count) {
+    return '$count incidències';
+  }
+
+  @override
+  String wrapReportsCaption(int resolved, String category) {
+    return '$resolved ja estan resoltes. La que més reportes: $category.';
+  }
+
+  @override
+  String get wrapKudosKicker => 'Els teus veïns t\'han donat';
+
+  @override
+  String wrapKudosBig(int count) {
+    return '$count gràcies';
+  }
+
+  @override
+  String wrapKudosCaption(int days) {
+    return 'I has mantingut una ratxa de $days dies seguits.';
+  }
+
+  @override
+  String wrapRankKicker(String barri) {
+    return 'A $barri ets dins del';
+  }
+
+  @override
+  String wrapRankBig(int percent) {
+    return 'Top $percent%';
+  }
+
+  @override
+  String get wrapRankCaption =>
+      'dels veïns més actius. Ets dels que fan barri.';
+
+  @override
+  String get wrapFinalKicker => 'Aquest mes has estat...';
+
+  @override
+  String get wrapShare => 'Comparteix al feed';
+
+  @override
+  String get wrapStatBus => 'Viatges en bus';
+
+  @override
+  String get wrapStatRecycled => 'Kg reciclats';
+
+  @override
+  String get wrapStatResolved => 'Incidències resoltes';
+
+  @override
+  String wrapStatRank(String barri) {
+    return 'Rànquing a $barri';
+  }
+
+  @override
+  String wrapFooter(String month) {
+    return 'Lleida Cívica · $month';
+  }
+
+  @override
+  String get logReportIncident => 'Reportar una incidència';
+
+  @override
+  String get logReportIncidentSubtitle => 'Al carrer, on ets ara';
+
+  @override
+  String get reportLocating => 'Buscant la teva ubicació…';
+
+  @override
+  String get reportNoLocation =>
+      'No s\'ha pogut obtenir la ubicació. Activa-la per reportar.';
+
+  @override
+  String get reportSaved => 'Incidència reportada. Gràcies!';
+
+  @override
+  String get reportFailed => 'No s\'ha pogut desar la incidència';
+
+  @override
+  String get commentEdit => 'Editar';
+
+  @override
+  String get commentDelete => 'Esborrar';
+
+  @override
+  String get commentEdited => 'editat';
+
+  @override
+  String get commentDeleted => 'Comentari esborrat';
+
+  @override
+  String get commentDeleteConfirm => 'Vols esborrar aquest comentari?';
+
+  @override
+  String get save => 'Desar';
+
+  @override
+  String get cancel => 'Cancel·lar';
+
+  @override
+  String get rankingCity => 'Lleida';
+
+  @override
+  String get rankingBarri => 'El meu barri';
+
+  @override
+  String get rankingLeague => 'Barris';
+
+  @override
+  String beatNextCity(int points, String name) {
+    return 'Et falten $points punts per superar $name a Lleida';
+  }
+
+  @override
+  String get youAreFirstCity => 'Ets el número 1 de Lleida!';
+
+  @override
+  String get competitiveMode => 'Mode competició';
+
+  @override
+  String get competitiveModeSubtitle =>
+      'Rànquings i avisos de qui t\'avança. Desactiva-ho si et genera estrès.';
+
+  @override
+  String rankCity(int position) {
+    return '#$position a Lleida';
+  }
+
+  @override
+  String rankBarri(int position, String barri) {
+    return '#$position a $barri';
+  }
+
+  @override
+  String get settingsTitle => 'Preferències';
+
+  @override
+  String greeting(String name) {
+    return 'Hola, $name';
+  }
+
+  @override
+  String get ticketReceived => 'Rebuda';
+
+  @override
+  String get ticketInProgress => 'En curs';
+
+  @override
+  String get ticketResolved => 'Resolta';
+
+  @override
+  String get officialReply => 'Resposta oficial';
+
+  @override
+  String get officialBadge => 'Oficial';
+
+  @override
+  String get pinned => 'Fixat';
+
+  @override
+  String get actionWalk => 'Caminar 2.000 passos';
+
+  @override
+  String get stepsTitle => 'Passos d\'avui';
+
+  @override
+  String stepsGoal(String goal) {
+    return 'Següent fita: $goal';
+  }
+
+  @override
+  String stepsCount(String count) {
+    return '$count passos';
+  }
+
+  @override
+  String get stepsSavedIntro =>
+      'Si haguessis fet aquest camí en cotxe, hauries gastat:';
+
+  @override
+  String stepsMonth(String count) {
+    return 'Aquest mes: $count passos';
+  }
+
+  @override
+  String get stepsKm => 'caminats';
+
+  @override
+  String get stepsCo2 => 'CO₂ estalviat';
+
+  @override
+  String get stepsEuros => 'de gasolina';
+
+  @override
+  String get stepsDemo =>
+      'Dades d\'exemple. Al mòbil es compten els teus passos reals.';
+
+  @override
+  String get stepsNoPermission =>
+      'Activa el permís d\'activitat física per comptar els teus passos.';
+
+  @override
+  String get actionShop => 'Compra al comerç del barri';
+
+  @override
+  String get logShop => 'He comprat al comerç del barri';
+
+  @override
+  String get logQrSubtitle => 'Escaneja el QR i guanya el doble de punts';
+
+  @override
+  String get qrTitleBus => 'Verifica el viatge';
+
+  @override
+  String get qrTitleShop => 'Verifica la compra';
+
+  @override
+  String get qrHintBus => 'Escaneja el QR de la parada o del bus';
+
+  @override
+  String get qrHintShop => 'Escaneja el QR del taulell de la botiga';
+
+  @override
+  String qrDoublePoints(int double, int base) {
+    return 'Amb QR guanyes $double punts en lloc de $base.';
+  }
+
+  @override
+  String get qrSimulate => 'Simula l\'escaneig (demo)';
+
+  @override
+  String qrSkip(int points) {
+    return 'Registra sense QR (+$points)';
+  }
+
+  @override
+  String get qrNoCamera =>
+      'No es pot obrir la càmera. Dona permís o fes servir la simulació.';
+
+  @override
+  String get qrWrongCode => 'Aquest QR no correspon a aquesta acció.';
+
+  @override
+  String qrVerifiedAt(String place) {
+    return 'Verificat a $place';
+  }
+
+  @override
+  String rewardVerified(int points) {
+    return 'Verificat amb QR +$points';
+  }
+
+  @override
+  String get rewardsTitle => 'Premis del barri';
+
+  @override
+  String rewardsOpen(int points) {
+    return 'Bescanvia punts als comerços ($points)';
+  }
+
+  @override
+  String rewardsBalance(int points) {
+    return '$points punts';
+  }
+
+  @override
+  String get rewardsSubtitle => 'per gastar als comerços de Lleida';
+
+  @override
+  String get rewardsMine => 'Els meus vals';
+
+  @override
+  String get rewardsAvailable => 'Premis disponibles';
+
+  @override
+  String rewardCost(int points) {
+    return '$points pts';
+  }
+
+  @override
+  String rewardMissing(int points) {
+    return 'Et falten $points punts';
+  }
+
+  @override
+  String get rewardRedeem => 'Bescanvia';
+
+  @override
+  String rewardConfirmTitle(int points) {
+    return 'Gastar $points punts?';
+  }
+
+  @override
+  String rewardConfirmBody(int points) {
+    return 'Et quedaran $points punts. El teu nivell no baixa.';
+  }
+
+  @override
+  String get voucherHint =>
+      'Ensenya aquest codi a la botiga perquè te l\'escanegin.';
+
+  @override
+  String voucherExpires(String date) {
+    return 'Vàlid fins al $date';
+  }
+
+  @override
+  String get adminMode => 'Mode Ajuntament (demo)';
+
+  @override
+  String get adminModeSubtitle =>
+      'Respon les incidències com ho faria l\'equip municipal.';
+
+  @override
+  String get adminOpen => 'Obre el panell de l\'Ajuntament';
+
+  @override
+  String get adminTitle => 'Panell de l\'Ajuntament';
+
+  @override
+  String get adminEmpty => 'No hi ha incidències en aquesta fase.';
+
+  @override
+  String get adminRespond => 'Respon';
+
+  @override
+  String adminSupports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count suports',
+      one: '1 suport',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminRespondTitle => 'Resposta oficial';
+
+  @override
+  String get adminMessageHint => 'Escriu el missatge per al veí o la veïna';
+
+  @override
+  String get adminPublish => 'Publica la resposta';
+
+  @override
+  String get adminTemplateReceived =>
+      'Hem rebut l\'avís. El revisarem en menys de 48 hores.';
+
+  @override
+  String get adminTemplateProgress1 => 'Una brigada hi anirà aquesta setmana.';
+
+  @override
+  String get adminTemplateProgress2 => 'Ho hem passat al servei de neteja.';
+
+  @override
+  String get adminTemplateResolved1 => 'Ja està arreglat. Gràcies per avisar!';
+
+  @override
+  String get adminTemplateResolved2 => 'Resolt. Si torna a passar, avisa\'ns.';
+}

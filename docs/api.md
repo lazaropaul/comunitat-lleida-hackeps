@@ -47,8 +47,8 @@ Lists return `{"items": [...], "next_cursor": "..."}`. To load more, call the sa
 ### Reports
 | Method | Path | Auth | Notes |
 |---|---|---|---|
-| GET | `/reports` | Optional | Filters: `category`, `status` (repeat for several values); `sort=recent\|popular`; paginated |
-| POST | `/reports` | Profile | `{title, category, latitude, longitude, description?, address?, neighborhood?}`. Must be inside Lleida |
+| GET | `/reports` | Optional | Filters: `incident_type`, `category`, `status` (repeat for several values), `neighborhood`; `sort=recent\|popular`; paginated |
+| POST | `/reports` | Profile | The app sends `{incident_type, latitude, longitude, poi_id?, description?, address?, neighborhood?}`. `title` defaults to the type's label and `category` is derived. Older clients can send `category` instead of `incident_type`. Must be inside Lleida |
 | GET | `/reports/{id}` | Optional | Detail with `photos` and the flags `can_edit`, `can_change_status` and `can_delete` |
 | PATCH | `/reports/{id}` | Profile | The author can change anything. Staff (`reports:moderate`) can change only `status` |
 | DELETE | `/reports/{id}` | Profile | Author or staff |
@@ -62,7 +62,8 @@ Lists return `{"items": [...], "next_cursor": "..."}`. To load more, call the sa
 ### Likes and comments
 | Method | Path | Auth | Notes |
 |---|---|---|---|
-| POST · DELETE | `/reports/{id}/like` | Profile | Like means "I've seen it too". Safe to repeat. Not allowed on your own report |
+| PUT | `/reports/{id}/vote` | Profile | `{"vote": "support" \| "no_support" \| null}`. **One vote per person**: a new vote replaces the old one, and `null` removes it. Safe to repeat. Not on your own report. Returns `{my_vote, like_count, no_support_count}` |
+| POST · DELETE | `/reports/{id}/like` | Profile | Older shortcut for voting `support` and removing it. Same vote as above |
 | GET | `/reports/{id}/likes` | Optional | Who liked it, paginated |
 | GET | `/reports/{id}/comments` | Optional | Oldest first, paginated, with `can_delete` on each comment |
 | POST | `/reports/{id}/comments` | Profile | `{body}`, 1–2000 characters |
@@ -73,7 +74,7 @@ Lists return `{"items": [...], "next_cursor": "..."}`. To load more, call the sa
 |---|---|---|---|
 | GET | `/feed` | Profile | Reports from people you follow, plus your own. Empty means "follow people", so show explore |
 | GET | `/explore` | Optional | Trending: `window=24h\|7d\|30d`, plus `category` and `status` filters |
-| GET | `/reports/map` | Optional | `bbox=minLng,minLat,maxLng,maxLat` for the visible area. If `truncated` is `true`, more reports exist: zoom in |
+| GET | `/reports/map` | Optional | `bbox=minLng,minLat,maxLng,maxLat` for the visible area, plus the same filters as `/reports`. **Each pin is a full report** (type, `poi_id`, status, description, cover photo, author, votes, `my_vote`), so the map and its cards need only this request. If `truncated` is `true`, more reports exist: zoom in |
 | GET | `/reports/nearby` | Optional | `lat`, `lng`, `radius_m` (10–5000). Closest first, with `distance_m` |
 
 ### City statistics (public)
@@ -87,7 +88,10 @@ Lists return `{"items": [...], "next_cursor": "..."}`. To load more, call the sa
 
 ## Values
 
-- **category:** `sidewalk`, `bins`, `furniture`, `lighting`, `graffiti`, `trees`, `noise`, `potholes`, `other`
+- **incident_type** (the app's `IncidentType` names): `contenidorPle`, `contenidorTrencat`, `residusFora`, `paradaMalmesa`, `paradaSenseInfo`, `calcada`, `enllumenat`, `abocament`, `altres`
+- **category** (for statistics, derived from the type): `sidewalk`, `bins`, `furniture`, `lighting`, `graffiti`, `trees`, `noise`, `potholes`, `other`
+- **vote:** `support` ("I've seen it too"; counted in `like_count`), `no_support` (counted in `no_support_count`)
+- **poi_id:** the app's `Poi.id`, for example `osm-node-123456`. `null` means the incident is on the street
 - **status:** `open` → `in_progress` → `resolved`
 
 ## Error codes
@@ -103,7 +107,8 @@ Lists return `{"items": [...], "next_cursor": "..."}`. To load more, call the sa
 | 413 | `photo_too_large` | Max 10 MB |
 | 415 | `unsupported_image` | Only JPEG, PNG and WebP are accepted |
 | 422 | `location_outside_lleida` | The pin must be inside the municipality |
-| 422 | `cannot_follow_yourself`, `cannot_like_own_report`, `too_many_photos (max 6)` | Hide or disable that action |
+| 422 | `cannot_follow_yourself`, `cannot_like_own_report`, `cannot_vote_own_report`, `too_many_photos (max 6)` | Hide or disable that action |
+| 422 | `incident_type_required`, `category_conflicts_with_incident_type` | A bug in the app: send `incident_type` (and no conflicting `category`) |
 | 422 | Field errors | FastAPI's standard list: `detail[].loc` names the field |
 | 400 | `invalid_cursor` | Reload the list from the start |
 | 503 | `auth_unavailable` | Auth0 is unreachable: retry later. Don't log the user out |
