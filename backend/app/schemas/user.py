@@ -65,3 +65,24 @@ class MeResponse(BaseModel):
     permissions: list[str] = Field(
         default_factory=list, description="Auth0 permissions in your token"
     )
+
+
+class UserSummary(BaseModel):
+    """A user as shown in follower/following lists."""
+
+    id: uuid.UUID
+    username: str
+    display_name: str | None
+    avatar_url: str | None
+    is_following: bool = Field(description="Whether you follow this user (false if anonymous)")
+
+
+class ProfileResponse(UserProfile):
+    """A public profile, as seen by the caller."""
+
+    report_count: int
+    follower_count: int
+    following_count: int
+    is_me: bool
+    is_following: bool = Field(description="You follow them")
+    follows_you: bool = Field(description="They follow you")
