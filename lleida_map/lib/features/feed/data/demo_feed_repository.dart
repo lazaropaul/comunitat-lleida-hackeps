@@ -71,7 +71,13 @@ class DemoFeedRepository implements FeedRepository {
   ];
 
   static const _neighbourPoints = {
-    'u1': 342, 'u2': 520, 'u3': 610, 'u4': 128, 'u5': 275, 'u6': 96, 'u7': 410,
+    'u1': 342,
+    'u2': 520,
+    'u3': 610,
+    'u4': 128,
+    'u5': 275,
+    'u6': 96,
+    'u7': 410,
   };
 
   /// Les veïnes d'exemple del mapa (DemoIncidents) es mostren com a veïns del feed.
@@ -82,7 +88,8 @@ class DemoFeedRepository implements FeedRepository {
     final alias = _mapDemoAuthors[id] ?? id;
     return _neighbours.firstWhere(
       (u) => u.id == alias,
-      orElse: () => UserSummary(id: id, username: 'vei', displayName: 'Veí de Lleida', neighborhood: 'Lleida'),
+      orElse: () =>
+          UserSummary(id: id, username: 'vei', displayName: 'Veí de Lleida', neighborhood: 'Lleida'),
     );
   }
 
@@ -106,8 +113,7 @@ class DemoFeedRepository implements FeedRepository {
         .where((p) => switch (scope) {
               FeedScope.explore => true,
               FeedScope.following => _following.contains(p.author.id),
-              FeedScope.neighborhood =>
-                p.author.id == _me.id || p.author.neighborhood == _me.neighborhood,
+              FeedScope.neighborhood => p.author.id == _me.id || p.author.neighborhood == _me.neighborhood,
             })
         .toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -344,8 +350,7 @@ class DemoFeedRepository implements FeedRepository {
       neighborhood: _me.neighborhood ?? 'Lleida',
       topPercent: 8,
       archetype: 'Guardiana de Cappont',
-      archetypeDescription:
-          'Detectes els problemes abans que ningú i no pares fins que es resolen. '
+      archetypeDescription: 'Detectes els problemes abans que ningú i no pares fins que es resolen. '
           'Aquest mes, 5 de les teves incidències ja estan arreglades.',
     );
   }
@@ -392,8 +397,9 @@ class DemoFeedRepository implements FeedRepository {
 
   static const _lleida = LatLng(41.6176, 0.6200);
 
-  Incident _seedIncident(String id, IncidentType type, LatLng pos, Duration ago, String author,
-      String text, int supporters, {IncidentStatus status = IncidentStatus.oberta}) {
+  Incident _seedIncident(
+      String id, IncidentType type, LatLng pos, Duration ago, String author, String text, int supporters,
+      {IncidentStatus status = IncidentStatus.oberta}) {
     final incident = Incident(
       id: id,
       type: type,
@@ -416,16 +422,22 @@ class DemoFeedRepository implements FeedRepository {
     final now = DateTime.now();
 
     _addSeedReport(
-      _seedIncident('seed-1', IncidentType.contenidorPle, const LatLng(41.6106, 0.6331),
-          const Duration(minutes: 25), 'u1',
-          'Contenidor de rebuig desbordat des de diumenge. Hi ha bosses a terra.', 6),
-      likes: 11, comments: 3,
+      _seedIncident(
+          'seed-1',
+          IncidentType.contenidorPle,
+          const LatLng(41.6106, 0.6331),
+          const Duration(minutes: 25),
+          'u1',
+          'Contenidor de rebuig desbordat des de diumenge. Hi ha bosses a terra.',
+          6),
+      likes: 11,
+      comments: 3,
     );
     _addSeedReport(
-      _seedIncident('seed-2', IncidentType.altres, const LatLng(41.6152, 0.6265),
-          const Duration(hours: 2), 'u2',
-          'Cada divendres i dissabte hi ha música alta fins a les 3 a la plaça.', 14),
-      likes: 9, comments: 12,
+      _seedIncident('seed-2', IncidentType.altres, const LatLng(41.6152, 0.6265), const Duration(hours: 2),
+          'u2', 'Cada divendres i dissabte hi ha música alta fins a les 3 a la plaça.', 14),
+      likes: 9,
+      comments: 12,
     );
     _seedPosts.add(Post(
       id: 'seed-3',
@@ -438,25 +450,32 @@ class DemoFeedRepository implements FeedRepository {
       commentCount: 4,
     ));
     _addSeedReport(
-      _seedIncident('seed-4', IncidentType.enllumenat, const LatLng(41.6235, 0.6189),
-          const Duration(hours: 7), 'u5',
-          'Tres fanals apagats al camí del parc. De nit no s\'hi veu res.', 3),
-      likes: 15, comments: 2,
+      _seedIncident(
+          'seed-4',
+          IncidentType.enllumenat,
+          const LatLng(41.6235, 0.6189),
+          const Duration(hours: 7),
+          'u5',
+          'Tres fanals apagats al camí del parc. De nit no s\'hi veu res.',
+          3),
+      likes: 15,
+      comments: 2,
     );
     _seedPosts.add(Post(
       id: 'seed-5',
       author: _neighbours[3],
       kind: PostKind.achievement,
       createdAt: now.subtract(const Duration(hours: 20)),
-      text: 'La marquesina de la parada de Rambla Ferran ja està arreglada. Gràcies als 9 veïns que la vau confirmar!',
+      text:
+          'La marquesina de la parada de Rambla Ferran ja està arreglada. Gràcies als 9 veïns que la vau confirmar!',
       likeCount: 31,
       commentCount: 5,
     ));
     _addSeedReport(
-      _seedIncident('seed-6', IncidentType.calcada, const LatLng(41.6140, 0.6290),
-          const Duration(hours: 26), 'u6',
-          'Forat a la vorera just davant de l\'escola. Algú ja ha ensopegat.', 8),
-      likes: 19, comments: 6,
+      _seedIncident('seed-6', IncidentType.calcada, const LatLng(41.6140, 0.6290), const Duration(hours: 26),
+          'u6', 'Forat a la vorera just davant de l\'escola. Algú ja ha ensopegat.', 8),
+      likes: 19,
+      comments: 6,
     );
     _seedPosts.add(Post(
       id: 'seed-7',

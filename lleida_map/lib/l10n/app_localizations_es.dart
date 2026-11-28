@@ -620,4 +620,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsTitle => 'Preferencias';
+
+  @override
+  String greeting(String name) {
+    return 'Hola, $name';
+  }
 }

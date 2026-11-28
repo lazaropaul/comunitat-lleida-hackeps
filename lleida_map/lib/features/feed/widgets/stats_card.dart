@@ -77,9 +77,7 @@ class _Metric extends StatelessWidget {
           const SizedBox(height: 4),
           Text(value,
               style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
-          Text(label,
-              maxLines: 2,
-              style: theme.textTheme.labelSmall?.copyWith(color: Colors.white70)),
+          Text(label, maxLines: 2, style: theme.textTheme.labelSmall?.copyWith(color: Colors.white70)),
         ],
       ),
     );

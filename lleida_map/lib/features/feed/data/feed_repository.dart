@@ -42,6 +42,7 @@ abstract class FeedRepository {
   Future<MonthlyWrap> monthlyWrap();
 
   Future<List<BarriScore>> barriRanking();
+
   /// Rànquing individual: del barri o, amb [cityWide], de tota Lleida.
   Future<List<NeighbourScore>> neighbourRanking({bool cityWide = false});
   Future<DailyChallenge> dailyChallenge();

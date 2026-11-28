@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/l10n.dart';
+import '../feed_style.dart';
 import '../l10n_labels.dart';
 import '../models/monthly_wrap.dart';
 
@@ -21,10 +22,7 @@ class DailyChallengeCard extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 400),
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: done ? scheme.primaryContainer : scheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(20),
-        ),
+        decoration: FeedStyle.card(color: done ? scheme.primaryContainer : Colors.white, radius: 20),
         child: Row(
           children: [
             SizedBox(

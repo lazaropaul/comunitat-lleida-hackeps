@@ -165,5 +165,6 @@
   "competitiveModeSubtitle": "Rankings and alerts when someone overtakes you. Turn it off if it stresses you.",
   "rankCity": "#{position} in Lleida",
   "rankBarri": "#{position} in {barri}",
-  "settingsTitle": "Settings"
+  "settingsTitle": "Settings",
+  "greeting": "Hi, {name}"
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../models/incident.dart';
+import '../feed_style.dart';
 import '../l10n_labels.dart';
 import '../models/post.dart';
 import 'perspectives_panel.dart';
@@ -30,18 +31,12 @@ class PostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      elevation: 0,
-      color: theme.colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: theme.colorScheme.outlineVariant.withAlpha(120)),
-      ),
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: FeedStyle.card(),
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -77,7 +72,8 @@ class PostCard extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: accent.withAlpha(30), borderRadius: BorderRadius.circular(12)),
+                decoration:
+                    BoxDecoration(color: accent.withAlpha(30), borderRadius: BorderRadius.circular(12)),
                 child: Icon(incident.type.icon, color: accent, size: 22),
               ),
               const SizedBox(width: 10),
@@ -87,7 +83,8 @@ class PostCard extends StatelessWidget {
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(color: accent.withAlpha(30), borderRadius: BorderRadius.circular(20)),
+                decoration:
+                    BoxDecoration(color: accent.withAlpha(30), borderRadius: BorderRadius.circular(20)),
                 child: Text(resolved ? l.statusResolved : l.statusOpen,
                     style: theme.textTheme.labelMedium?.copyWith(color: accent, fontWeight: FontWeight.w700)),
               ),
@@ -151,7 +148,8 @@ class PostCard extends StatelessWidget {
                         ?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),
                 Text(
-                  l.wrapTopLine(wrap.topPercent, wrap.neighborhood, decimal(l, wrap.stats.co2SavedKg, digits: 0)),
+                  l.wrapTopLine(
+                      wrap.topPercent, wrap.neighborhood, decimal(l, wrap.stats.co2SavedKg, digits: 0)),
                   style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white),
                 ),
               ],
@@ -252,9 +250,7 @@ class _Actions extends StatelessWidget {
     final theme = Theme.of(context);
     final incident = post.incident;
     final confirmed = post.confirmedBy(myId);
-    final canConfirm = incident != null &&
-        incident.status == IncidentStatus.oberta &&
-        post.author.id != myId;
+    final canConfirm = incident != null && incident.status == IncidentStatus.oberta && post.author.id != myId;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

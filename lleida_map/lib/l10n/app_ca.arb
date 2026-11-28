@@ -513,5 +513,13 @@
       }
     }
   },
-  "settingsTitle": "Preferències"
+  "settingsTitle": "Preferències",
+  "greeting": "Hola, {name}",
+  "@greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

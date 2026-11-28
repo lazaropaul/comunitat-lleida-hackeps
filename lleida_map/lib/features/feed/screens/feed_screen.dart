@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/incident.dart';
 import '../data/feed_repository.dart';
+import '../feed_style.dart';
 import '../models/post.dart';
 import '../state/feed_controller.dart';
 import '../widgets/daily_challenge_card.dart';
 import '../widgets/post_card.dart';
 import '../widgets/progress_header.dart';
 import '../widgets/rankings_card.dart';
+import '../widgets/stories_row.dart';
 import 'comments_sheet.dart';
 import 'log_action_sheet.dart';
 import 'profile_screen.dart';
@@ -75,14 +77,19 @@ class _FeedScreenState extends State<FeedScreen> {
     ));
   }
 
+  void _logAction() => showLogActionSheet(context, c, onReportIncident: widget.onReportIncident);
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FeedTheme(child: Builder(builder: _build));
+
+  Widget _build(BuildContext context) {
     final l = context.l10n;
+    final theme = Theme.of(context);
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showLogActionSheet(context, c, onReportIncident: widget.onReportIncident),
-        icon: const Icon(Icons.add_task),
-        label: Text(l.logAction),
+      floatingActionButton: GradientPillButton(
+        icon: Icons.add_rounded,
+        label: l.logAction,
+        onPressed: _logAction,
       ),
       body: ListenableBuilder(
         listenable: c,
@@ -108,14 +115,40 @@ class _FeedScreenState extends State<FeedScreen> {
               slivers: [
                 SliverAppBar(
                   floating: true,
-                  title: Text(l.feedTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
+                  toolbarHeight: 72,
+                  titleSpacing: 20,
+                  title: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l.greeting(c.user!.summary.name.split(' ').first),
+                          style: theme.textTheme.bodyMedium
+                              ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                      Text(l.feedTitle, style: theme.textTheme.headlineSmall),
+                    ],
+                  ),
                   actions: [
-                    IconButton(
-                      tooltip: l.yourMonth,
-                      onPressed: _openWrap,
-                      icon: const Icon(Icons.auto_awesome),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 16),
+                      child: GradientPillButton(
+                        compact: true,
+                        icon: Icons.auto_awesome,
+                        label: l.yourMonth,
+                        onPressed: _openWrap,
+                        gradient: const LinearGradient(colors: [Color(0xFF6A3DE8), FeedStyle.accent]),
+                      ),
                     ),
                   ],
+                ),
+                SliverToBoxAdapter(
+                  child: StoriesRow(
+                    me: c.user!.summary,
+                    people: [
+                      for (final n in c.cityRanking)
+                        if (n.user.id != c.myId) n.user,
+                    ],
+                    onAdd: _logAction,
+                    onOpenUser: _openUser,
+                  ),
                 ),
                 SliverToBoxAdapter(
                   child: ProgressHeader(user: c.user!, level: c.level!, onTap: widget.onOpenMyProfile),
@@ -124,7 +157,7 @@ class _FeedScreenState extends State<FeedScreen> {
                   SliverToBoxAdapter(
                     child: StreakAtRiskBanner(
                       days: c.user!.streakDays,
-                      onAct: () => showLogActionSheet(context, c, onReportIncident: widget.onReportIncident),
+                      onAct: _logAction,
                     ),
                   ),
                 if (c.challenge != null)
@@ -149,8 +182,7 @@ class _FeedScreenState extends State<FeedScreen> {
     );
   }
 
-  String _emptyText(AppLocalizations l) =>
-      c.scope == FeedScope.following ? l.emptyFollowing : l.emptyFeed;
+  String _emptyText(AppLocalizations l) => c.scope == FeedScope.following ? l.emptyFollowing : l.emptyFeed;
 
   /// Posts amb els rànquings intercalats després del tercer.
   List<Widget> _postSlivers(BuildContext context) {
@@ -209,15 +241,55 @@ class _ScopeBar extends StatelessWidget {
           for (final MapEntry(key: scope, value: (label, icon)) in labels.entries)
             Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: ChoiceChip(
-                avatar: Icon(icon, size: 18),
-                label: Text(label),
+              child: _Pill(
+                icon: icon,
+                label: label,
                 selected: controller.scope == scope,
-                showCheckmark: false,
-                onSelected: (_) => controller.setScope(scope),
+                onTap: () => controller.setScope(scope),
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.icon, required this.label, required this.selected, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? Colors.white : FeedStyle.ink;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
+      decoration: BoxDecoration(
+        color: selected ? FeedStyle.ink : Colors.white,
+        borderRadius: BorderRadius.circular(40),
+        boxShadow: selected ? null : FeedStyle.shadow(0.6),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(40),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 18, color: fg),
+                const SizedBox(width: 6),
+                Text(label, style: TextStyle(color: fg, fontWeight: FontWeight.w600)),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

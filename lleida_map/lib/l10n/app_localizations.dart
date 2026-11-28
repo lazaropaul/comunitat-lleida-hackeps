@@ -1095,6 +1095,12 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Preferències'**
   String get settingsTitle;
+
+  /// No description provided for @greeting.
+  ///
+  /// In ca, this message translates to:
+  /// **'Hola, {name}'**
+  String greeting(String name);
 }
 
 class _AppLocalizationsDelegate

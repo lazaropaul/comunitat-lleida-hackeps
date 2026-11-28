@@ -621,4 +621,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTitle => 'Settings';
+
+  @override
+  String greeting(String name) {
+    return 'Hi, $name';
+  }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/l10n.dart';
 import '../models/monthly_wrap.dart';
+import '../feed_style.dart';
 import 'user_avatar.dart';
 
 /// Rànquing individual de Lleida i del barri, i lliga de barris, en pestanyes.
@@ -33,24 +34,26 @@ class _RankingsCardState extends State<RankingsCard> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final theme = Theme.of(context);
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      elevation: 0,
-      color: theme.colorScheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      decoration: FeedStyle.card(),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SegmentedButton<int>(
               showSelectedIcon: false,
               segments: [
-                ButtonSegment(value: 0, icon: const Icon(Icons.location_city, size: 18), label: Text(l.rankingCity)),
-                ButtonSegment(value: 1, icon: const Icon(Icons.home_work_outlined, size: 18), label: Text(l.rankingBarri)),
-                ButtonSegment(value: 2, icon: const Icon(Icons.flag_outlined, size: 18), label: Text(l.rankingLeague)),
+                ButtonSegment(
+                    value: 0, icon: const Icon(Icons.location_city, size: 18), label: Text(l.rankingCity)),
+                ButtonSegment(
+                    value: 1,
+                    icon: const Icon(Icons.home_work_outlined, size: 18),
+                    label: Text(l.rankingBarri)),
+                ButtonSegment(
+                    value: 2, icon: const Icon(Icons.flag_outlined, size: 18), label: Text(l.rankingLeague)),
               ],
               selected: {_tab},
               onSelectionChanged: (s) => setState(() => _tab = s.first),
@@ -109,8 +112,8 @@ class _RankingsCardState extends State<RankingsCard> {
             const SizedBox(width: 6),
             Expanded(
               child: Text(hint,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.primary, fontWeight: FontWeight.w600)),
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w600)),
             ),
           ],
         ),

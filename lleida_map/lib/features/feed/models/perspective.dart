@@ -14,8 +14,7 @@ enum CitizenProfile {
 
   static CitizenProfile fromApi(String value) => switch (value) {
         'night_woman' => CitizenProfile.nightWoman,
-        _ => CitizenProfile.values.firstWhere((p) => p.name == value,
-            orElse: () => CitizenProfile.neighbour),
+        _ => CitizenProfile.values.firstWhere((p) => p.name == value, orElse: () => CitizenProfile.neighbour),
       };
 }
 

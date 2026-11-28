@@ -101,6 +101,12 @@ class _AppShellState extends State<AppShell> {
         ],
       ),
       bottomNavigationBar: NavigationBar(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 8,
+        shadowColor: Colors.black26,
+        indicatorColor: const Color(0xFFD8F5E7),
+        height: 68,
         selectedIndex: _tab,
         onDestinationSelected: _goTo,
         destinations: [

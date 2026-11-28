@@ -165,5 +165,6 @@
   "competitiveModeSubtitle": "Rankings y avisos de quién te adelanta. Desactívalo si te genera estrés.",
   "rankCity": "#{position} en Lleida",
   "rankBarri": "#{position} en {barri}",
-  "settingsTitle": "Preferencias"
+  "settingsTitle": "Preferencias",
+  "greeting": "Hola, {name}"
 }

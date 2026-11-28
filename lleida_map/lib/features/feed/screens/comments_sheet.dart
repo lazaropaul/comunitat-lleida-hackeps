@@ -143,8 +143,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                                     text: '${c.author.name}  ',
                                     style: const TextStyle(fontWeight: FontWeight.w700)),
                                 TextSpan(
-                                    text: timeAgo(l, c.createdAt) +
-                                        (c.edited ? ' · ${l.commentEdited}' : ''),
+                                    text: timeAgo(l, c.createdAt) + (c.edited ? ' · ${l.commentEdited}' : ''),
                                     style: theme.textTheme.bodySmall),
                               ])),
                               subtitle: Text(c.body, style: theme.textTheme.bodyMedium),
@@ -163,7 +162,8 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                                         PopupMenuItem(
                                           value: false,
                                           child: ListTile(
-                                            leading: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+                                            leading:
+                                                Icon(Icons.delete_outline, color: theme.colorScheme.error),
                                             title: Text(l.commentDelete,
                                                 style: TextStyle(color: theme.colorScheme.error)),
                                           ),

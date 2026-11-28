@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/locale_controller.dart';
 import '../../../l10n/l10n.dart';
+import '../feed_style.dart';
 import '../gamification/points_engine.dart';
 import '../models/post.dart';
 import '../models/user_profile.dart';
@@ -76,7 +77,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FeedTheme(child: Builder(builder: _build));
+
+  Widget _build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
     final p = _profile;
@@ -111,8 +114,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       _Count(value: p.reportsCount, label: l.reportsLabel),
-                      _Count(value: p.followers + (_following && !p.isFollowedByMe ? 1 : 0)
-                          - (!_following && p.isFollowedByMe ? 1 : 0), label: l.followers),
+                      _Count(
+                          value: p.followers +
+                              (_following && !p.isFollowedByMe ? 1 : 0) -
+                              (!_following && p.isFollowedByMe ? 1 : 0),
+                          label: l.followers),
                       _Count(value: p.following, label: l.followingCount),
                     ],
                   ),
@@ -164,7 +170,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           child: SwitchListTile(
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                             secondary: const Icon(Icons.emoji_events_outlined),
-                            title: Text(l.competitiveMode, style: const TextStyle(fontWeight: FontWeight.w600)),
+                            title:
+                                Text(l.competitiveMode, style: const TextStyle(fontWeight: FontWeight.w600)),
                             subtitle: Text(l.competitiveModeSubtitle),
                             value: c.competitive,
                             onChanged: (v) {
@@ -227,7 +234,9 @@ class _RankChips extends StatelessWidget {
           if (city != null)
             Chip(avatar: const Icon(Icons.location_city, size: 18), label: Text(l.rankCity(city))),
           if (barri != null)
-            Chip(avatar: const Icon(Icons.home_work_outlined, size: 18), label: Text(l.rankBarri(barri, name))),
+            Chip(
+                avatar: const Icon(Icons.home_work_outlined, size: 18),
+                label: Text(l.rankBarri(barri, name))),
         ],
       ),
     );

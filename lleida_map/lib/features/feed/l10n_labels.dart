@@ -72,8 +72,7 @@ String timeAgo(AppLocalizations l, DateTime date) {
 }
 
 /// "novembre", "noviembre", "November" segons l'idioma.
-String monthName(AppLocalizations l, DateTime month) =>
-    DateFormat.MMMM(l.localeName).format(month);
+String monthName(AppLocalizations l, DateTime month) => DateFormat.MMMM(l.localeName).format(month);
 
 String decimal(AppLocalizations l, double value, {int digits = 1}) =>
     NumberFormat.decimalPatternDigits(locale: l.localeName, decimalDigits: digits).format(value);

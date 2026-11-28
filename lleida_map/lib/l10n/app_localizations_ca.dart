@@ -620,4 +620,9 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get settingsTitle => 'Preferències';
+
+  @override
+  String greeting(String name) {
+    return 'Hola, $name';
+  }
 }
