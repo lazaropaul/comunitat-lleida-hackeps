@@ -57,7 +57,8 @@ The image runs `alembic upgrade head` and then starts the server, on `$PORT` if 
 
 ## Tests
 
-- Database tests run against the real `DATABASE_URL` (Tiger). Every test runs inside a transaction that is rolled back, so nothing is left behind. Without a database they are skipped.
+- Database tests run against `DATABASE_URL`: Tiger by default, or a local TimescaleDB container for ~5-second runs (see [docs/deployment.md](../docs/deployment.md), section 4). CI does the same automatically.
+- Every test runs inside a transaction that is rolled back, so nothing is left behind. Without a database they are skipped.
 - Auth0 is never called: the tests sign their own tokens with a test RSA key.
 - Demo data can stay in the database. Tests only check their own rows, which are dated 2099 and use unique names and places.
 

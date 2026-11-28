@@ -1,0 +1,48 @@
+# Production stack on the server (/opt/lleida). The deploy workflow copies this file there.
+#
+#   edge: Caddy. HTTPS for both domains, serves the Flutter web app, proxies the API.
+#   api:  FastAPI backend. Not reachable from outside except through edge.
+#
+# Variables come from /opt/lleida/.env, which the deploy workflow writes:
+#   IMAGE_TAG, IMAGE_PREFIX, API_DOMAIN, APP_DOMAIN
+# The backend's own settings (DATABASE_URL, AUTH0_...) are in /opt/lleida/api.env.
+name: lleida
+
+services:
+  api:
+    image: ${IMAGE_PREFIX}/comunitat-api:${IMAGE_TAG}
+    env_file: api.env
+    volumes:
+      - ./media:/app/media # uploaded photos; back up this folder
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 40s
+
+  edge:
+    image: ${IMAGE_PREFIX}/comunitat-edge:${IMAGE_TAG}
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+      APP_DOMAIN: ${APP_DOMAIN}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp" # HTTP/3
+    volumes:
+      - caddy_data:/data # certificates: keep them, or Let's Encrypt rate limits apply
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
