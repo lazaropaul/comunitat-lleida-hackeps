@@ -255,7 +255,8 @@ class _MapScreenState extends State<MapScreen> {
             ListTile(
               leading: const Icon(Icons.report_outlined, color: incidentColor),
               title: const Text('Reportar incidència aquí'),
-              subtitle: const Text('Forats, enllumenat, abocaments…'),
+              subtitle: const Text(
+                  'A la teva ubicació. Per triar un altre lloc, mantén premut el mapa.'),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _reportIncident(null);
@@ -267,18 +268,14 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  static const _maxReportDistanceMeters = 100.0;
   static const _streetDuplicateRadiusMeters = 20.0;
 
-  /// Reporta sobre [poi], o en la calle (posición del usuario) si es null.
-  /// Para un contenedor o parada hay que estar a menos de 100 m.
-  Future<void> _reportIncident(Poi? poi) async {
-    final me = await _currentPosition();
-    if (me == null || !mounted) return;
-    if (poi != null && _distance(me, poi.position) > _maxReportDistanceMeters) {
-      _snack('Has d\'estar a menys de 100 m per reportar-ho');
-      return;
-    }
+  /// Reporta sobre [poi], o en la calle si es null: en el punto [at] elegido
+  /// en el mapa o, si no hay, en la posición GPS del usuario.
+  /// Sin límite de distancia: se puede reportar desde cualquier lugar.
+  Future<void> _reportIncident(Poi? poi, {LatLng? at}) async {
+    final position = poi?.position ?? at ?? await _currentPosition();
+    if (position == null || !mounted) return;
 
     final target = poi == null
         ? IncidentTarget.street
@@ -288,11 +285,13 @@ class _MapScreenState extends State<MapScreen> {
     final draft = await showModalBottomSheet<IncidentDraft>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => ReportIncidentSheet(target: target, placeName: poi?.title),
+      builder: (_) => ReportIncidentSheet(
+        target: target,
+        placeName: poi?.title ?? (at != null ? 'Al punt triat al mapa' : null),
+      ),
     );
     if (draft == null || !mounted) return;
 
-    final position = poi?.position ?? me;
     final existing = _incidents
         .where((i) =>
             i.isOpen &&
@@ -446,6 +445,8 @@ class _MapScreenState extends State<MapScreen> {
               initialZoom: _zoom,
               minZoom: 12,
               maxZoom: 19,
+              // Mantener pulsado (o clic largo) = incidencia en ese punto.
+              onLongPress: (_, point) => _reportIncident(null, at: point),
               onPositionChanged: (camera, _) {
                 // Repinta los marcadores al mover/hacer zoom.
                 setState(() {

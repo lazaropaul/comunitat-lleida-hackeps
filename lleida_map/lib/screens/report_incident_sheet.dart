@@ -1,9 +1,9 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../models/incident.dart';
+import 'camera_capture_screen.dart';
 
 /// Lo que el usuario rellena al reportar.
 class IncidentDraft {
@@ -36,6 +36,15 @@ class _ReportIncidentSheetState extends State<ReportIncidentSheet> {
   /// Reduce la foto (≈100–200 KB) para que quepa en el dispositivo y
   /// se envíe rápido al backend.
   Future<void> _pickPhoto(ImageSource source) async {
+    // En web, image_picker con la cámara solo abre un selector de archivos:
+    // usamos nuestra pantalla con la webcam en directo.
+    if (kIsWeb && source == ImageSource.camera) {
+      final bytes = await Navigator.of(context).push<Uint8List>(
+        MaterialPageRoute(fullscreenDialog: true, builder: (_) => const CameraCaptureScreen()),
+      );
+      if (bytes != null && mounted) setState(() => _photo = bytes);
+      return;
+    }
     try {
       final file = await _picker.pickImage(
         source: source,
