@@ -17,15 +17,18 @@ enum TicketStage {
 /// Resposta oficial de l'Ajuntament a una incidència. Es mostra fixada i amb
 /// un color propi durant uns dies, perquè qui reporta vegi que se l'escolta.
 class OfficialUpdate {
-  const OfficialUpdate({required this.stage, required this.message, required this.at});
+  const OfficialUpdate({required this.stage, required this.message, required this.at, this.automatic = false});
 
   final TicketStage stage;
   final String message;
   final DateTime at;
 
+  /// Acús de rebuda automàtic: es mostra, però no es fixa.
+  final bool automatic;
+
   static const pinDuration = Duration(days: 3);
 
-  bool get pinned => DateTime.now().difference(at) < pinDuration;
+  bool get pinned => !automatic && DateTime.now().difference(at) < pinDuration;
 }
 
 /// Compte oficial de l'Ajuntament.

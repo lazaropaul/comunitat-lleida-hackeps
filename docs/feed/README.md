@@ -2,7 +2,7 @@
 
 El feed es la parte de red social de la app: incidencias del barrio, estadísticas compartidas estilo Strava, resumen mensual estilo Wrapped y toda la gamificación (puntos, niveles, rachas, retos, rankings). Por qué cada mecanismo: [psicologia-engagement.md](psicologia-engagement.md).
 
-Vive dentro de la app de Miriam (`lleida_map/`). Una sola app Flutter con tres pestañas: **Mapa · Barri · Perfil**.
+Vive dentro de la app de Miriam (`lleida_map/`). Una sola app Flutter con tres pestañas: **Mapa · Comunitat · Perfil**.
 
 ## Cómo arrancarlo
 
@@ -51,6 +51,13 @@ lleida_map/test/feed_test.dart
 - Ideas para el mapa: botones "He reciclado aquí" en un contenedor y "He cogido el bus aquí" en una parada que llamen a `feedController.registerAction(CivicActionType.recycle / publicTransport)`. Ahora mismo se hace desde el botón "Registra" del feed.
 - "Ver en el mapa" cambia a la pestaña del mapa. Si el mapa expone una forma de centrarse en un punto, se puede conectar en `app_shell.dart`.
 
+## Respuestas del Ajuntament (tiquets)
+
+- Cada incidencia lleva un seguimiento **Rebuda → En curs → Resolta** (`TicketStage`, igual que `ReportStatus` del backend: `open`, `in_progress`, `resolved`).
+- Al reportar llega un acuse automático de "rebuda" (no se fija).
+- Las respuestas escritas por el Ajuntament (`OfficialUpdate`) y sus comentarios (`Comment.official`) salen en azul, con la etiqueta "Fixat", y arriba del feed y de los comentarios durante 3 días.
+- Ahora son datos de ejemplo en `DemoFeedRepository`. El futuro panel de administración escribirá estas respuestas.
+
 ## Integración con Paul (backend)
 
 - `FeedRepository` es la interfaz: implementarla con HTTP y cambiar `DemoFeedRepository` en `app_shell.dart`.
@@ -59,5 +66,6 @@ lleida_map/test/feed_test.dart
   1. **Puntos, racha, nivel y reto del día.** Se pueden calcular desde `activity_events` (añadir eventos `recycled`, `bus_trip`, `supported`).
   2. **Perspectivas por perfil (IA).** Para cada incidencia, lista de `{profile, score -2..2, comment}` con los perfiles `neighbour`, `youth`, `shopkeeper`, `night_woman` y `elderly`. Que respete el idioma (`Accept-Language`).
   3. **Wrap mensual (IA):** estadísticas del mes, `archetype` y `archetype_description`.
-  4. **Rankings:** de vecinos del barrio y de barrios.
+  4. **Rankings:** individual de Lleida, de vecinos del barrio y de barrios.
+  5. **Respuestas oficiales:** lista de `{stage, message, at}` por incidencia y comentarios con `official: true`. También un rol de administrador del Ajuntament en Auth0.
 - Ojo: las categorías de incidencia del backend (`sidewalk`, `bins`...) no coinciden con los tipos del mapa (`contenidorPle`, `paradaMalmesa`...). Hay que acordar una sola lista.

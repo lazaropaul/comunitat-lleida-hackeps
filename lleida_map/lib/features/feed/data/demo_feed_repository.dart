@@ -160,6 +160,7 @@ class DemoFeedRepository implements FeedRepository {
                 ? 'Incidència resolta. Gràcies per avisar!'
                 : "Hem rebut la incidència. L'equip municipal la revisarà en menys de 48 hores.",
             at: incident.createdAt.add(const Duration(minutes: 2)),
+            automatic: true,
           ),
         ];
     return p.copyWith(updates: list);
