@@ -17,7 +17,8 @@ class GamifiedIncidentRepository implements IncidentRepository {
   @override
   Future<void> add(Incident incident) async {
     await _inner.add(incident);
-    await onAction(CivicActionType.report);
+    // Les incidències d'exemple del mapa no donen punts.
+    if (!incident.isDemo) await onAction(CivicActionType.report);
   }
 
   @override

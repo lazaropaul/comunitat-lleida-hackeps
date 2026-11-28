@@ -74,10 +74,14 @@ class DemoFeedRepository implements FeedRepository {
     'u1': 342, 'u2': 520, 'u3': 610, 'u4': 128, 'u5': 275, 'u6': 96, 'u7': 410,
   };
 
+  /// Les veïnes d'exemple del mapa (DemoIncidents) es mostren com a veïns del feed.
+  static const _mapDemoAuthors = {'demo-veina-1': 'u1', 'demo-veina-2': 'u3', 'demo-veina-3': 'u5'};
+
   UserSummary _user(String id) {
     if (id == _me.id || id.isEmpty) return _me;
+    final alias = _mapDemoAuthors[id] ?? id;
     return _neighbours.firstWhere(
-      (u) => u.id == id,
+      (u) => u.id == alias,
       orElse: () => UserSummary(id: id, username: 'vei', displayName: 'Veí de Lleida', neighborhood: 'Lleida'),
     );
   }
