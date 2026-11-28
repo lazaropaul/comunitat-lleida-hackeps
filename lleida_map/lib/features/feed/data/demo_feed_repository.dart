@@ -5,6 +5,7 @@ import '../../../models/incident.dart';
 import '../gamification/points_engine.dart';
 import '../models/civic_action.dart';
 import '../models/monthly_wrap.dart';
+import '../models/official_update.dart';
 import '../models/post.dart';
 import '../models/user_profile.dart';
 import 'feed_repository.dart';
@@ -34,6 +35,9 @@ class DemoFeedRepository implements FeedRepository {
   final Map<String, int> _likes = {};
   final Set<String> _likedByMe = {};
   final Map<String, List<Comment>> _comments = {};
+
+  /// Respostes de l'Ajuntament per incidència (les escriurà el panell d'administració).
+  final Map<String, List<OfficialUpdate>> _updates = {};
   final Set<String> _following = {'u1', 'u4'};
   final Map<CivicActionType, int> _sessionActions = {};
   int _idCounter = 0;
@@ -118,6 +122,12 @@ class DemoFeedRepository implements FeedRepository {
         .toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
+    // Les incidències amb resposta recent de l'Ajuntament surten fixades a dalt.
+    final withUpdates = [for (final p in all) _withUpdates(p)];
+    all
+      ..clear()
+      ..addAll([...withUpdates.where((p) => p.pinned), ...withUpdates.where((p) => !p.pinned)]);
+
     final start = int.tryParse(cursor ?? '0') ?? 0;
     final end = (start + _pageSize).clamp(0, all.length).toInt();
     final page = all.sublist(start.clamp(0, all.length).toInt(), end);
@@ -136,6 +146,24 @@ class DemoFeedRepository implements FeedRepository {
         incident: i,
         perspectives: mockPerspectives(i.type),
       );
+
+  /// Resposta automàtica de "rebuda" per a qualsevol incidència nova: qui
+  /// reporta veu de seguida que algú l'ha llegit.
+  Post _withUpdates(Post p) {
+    final incident = p.incident;
+    if (p.kind != PostKind.report || incident == null) return p;
+    final list = _updates[p.id] ??
+        [
+          OfficialUpdate(
+            stage: incident.status == IncidentStatus.resolta ? TicketStage.resolved : TicketStage.received,
+            message: incident.status == IncidentStatus.resolta
+                ? 'Incidència resolta. Gràcies per avisar!'
+                : "Hem rebut la incidència. L'equip municipal la revisarà en menys de 48 hores.",
+            at: incident.createdAt.add(const Duration(minutes: 2)),
+          ),
+        ];
+    return p.copyWith(updates: list);
+  }
 
   Post _withSocial(Post p) => p.copyWith(
         likeCount: _likes[p.id] ?? p.likeCount,
@@ -177,17 +205,24 @@ class DemoFeedRepository implements FeedRepository {
   @override
   Future<List<Comment>> comments(String postId) async {
     await _latency();
-    return List.unmodifiable(_comments[postId] ?? const <Comment>[]);
+    return List.unmodifiable(_ensureComments(postId));
   }
+
+  final Map<String, List<Comment>> _officialComments = {};
+
+  /// La primera vegada crea els comentaris d'exemple perquè la xifra del post quadri,
+  /// amb els de l'Ajuntament inclosos.
+  List<Comment> _ensureComments(String postId) => _comments.putIfAbsent(postId, () {
+        final official = _officialComments[postId] ?? const <Comment>[];
+        final base = _findPost(postId)?.commentCount ?? 0;
+        final fake = (base - official.length).clamp(0, 50).toInt();
+        return [...official, ..._fakeComments(postId, fake)];
+      });
 
   @override
   Future<Comment> addComment(String postId, String body) async {
     final c = Comment(id: 'c${_idCounter++}', author: _me, body: body, createdAt: DateTime.now());
-    final existing = _comments[postId] ?? <Comment>[];
-    final base = _findPost(postId)?.commentCount ?? 0;
-    // Si el post tenia comentaris "de mostra", en creem uns quants perquè la xifra quadri.
-    if (existing.isEmpty && base > 0) existing.addAll(_fakeComments(postId, base));
-    _comments[postId] = [...existing, c];
+    _comments[postId] = [..._ensureComments(postId), c];
     return c;
   }
 
@@ -418,8 +453,55 @@ class DemoFeedRepository implements FeedRepository {
     _seedPosts.add(_postFromIncident(i).copyWith(likeCount: likes, commentCount: comments));
   }
 
+  void _seedTickets(DateTime now) {
+    _updates['seed-1'] = [
+      OfficialUpdate(
+        stage: TicketStage.received,
+        message: "Hem rebut la incidència. L'equip municipal la revisarà en menys de 48 hores.",
+        at: now.subtract(const Duration(minutes: 23)),
+      ),
+      OfficialUpdate(
+        stage: TicketStage.inProgress,
+        message: "L'equip de neteja hi passarà demà a primera hora per buidar-lo i recollir les bosses.",
+        at: now.subtract(const Duration(minutes: 10)),
+      ),
+    ];
+    _officialComments['seed-1'] = [
+      Comment(
+        id: 'seed-1-official',
+        author: cityHall,
+        body: "Gràcies, Laia, i als 6 veïns que ho heu confirmat. Hem afegit aquest punt a la ruta de demà.",
+        createdAt: now.subtract(const Duration(minutes: 9)),
+        official: true,
+      ),
+    ];
+    _updates['seed-2'] = [
+      OfficialUpdate(
+        stage: TicketStage.received,
+        message: "Hem rebut la queixa i l'hem passada a la Guàrdia Urbana.",
+        at: now.subtract(const Duration(hours: 1, minutes: 50)),
+      ),
+      OfficialUpdate(
+        stage: TicketStage.inProgress,
+        message: 'La Guàrdia Urbana farà controls de soroll aquest cap de setmana a la plaça.',
+        at: now.subtract(const Duration(hours: 1)),
+      ),
+    ];
+    _officialComments['seed-2'] = [
+      Comment(
+        id: 'seed-2-official',
+        author: cityHall,
+        body: 'Recordem que a partir de les 23 h cal respectar el descans dels veïns. '
+            'Divendres hi haurà controls a la plaça.',
+        createdAt: now.subtract(const Duration(minutes: 55)),
+        official: true,
+      ),
+    ];
+  }
+
   void _buildSeed() {
     final now = DateTime.now();
+    _seedTickets(now);
 
     _addSeedReport(
       _seedIncident(

@@ -4,6 +4,7 @@ import '../../../l10n/l10n.dart';
 import '../l10n_labels.dart';
 import '../models/post.dart';
 import '../state/feed_controller.dart';
+import '../widgets/ticket_tracker.dart';
 import '../widgets/user_avatar.dart';
 
 Future<void> showCommentsSheet(BuildContext context, FeedController controller, Post post) {
@@ -35,9 +36,12 @@ class _CommentsSheetState extends State<_CommentsSheet> {
   void initState() {
     super.initState();
     widget.controller.comments(widget.post).then((list) {
-      if (mounted) setState(() => _comments = [...list]);
+      if (mounted) setState(() => _comments = _pinnedFirst(list));
     });
   }
+
+  static List<Comment> _pinnedFirst(List<Comment> list) =>
+      [...list.where((c) => c.pinned), ...list.where((c) => !c.pinned)];
 
   @override
   void dispose() {
@@ -54,7 +58,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
     if (!mounted) return;
     _text.clear();
     setState(() {
-      _comments = [...list];
+      _comments = _pinnedFirst(list);
       _sending = false;
     });
   }
@@ -135,6 +139,12 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                           itemCount: comments.length,
                           itemBuilder: (_, i) {
                             final c = comments[i];
+                            if (c.official) {
+                              return Padding(
+                                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                                child: OfficialReplyBox(message: c.body, at: c.createdAt, pinned: c.pinned),
+                              );
+                            }
                             final mine = c.author.id == widget.controller.myId;
                             return ListTile(
                               leading: UserAvatar(user: c.author, radius: 16),

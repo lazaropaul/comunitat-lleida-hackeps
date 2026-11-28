@@ -8,6 +8,7 @@ export 'data/gamified_incident_repository.dart';
 export 'gamification/points_engine.dart';
 export 'models/civic_action.dart';
 export 'models/monthly_wrap.dart';
+export 'models/official_update.dart';
 export 'models/perspective.dart';
 export 'models/post.dart';
 export 'models/user_profile.dart';

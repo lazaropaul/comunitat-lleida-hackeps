@@ -166,5 +166,11 @@
   "rankCity": "#{position} en Lleida",
   "rankBarri": "#{position} en {barri}",
   "settingsTitle": "Preferencias",
-  "greeting": "Hola, {name}"
+  "greeting": "Hola, {name}",
+  "ticketReceived": "Recibida",
+  "ticketInProgress": "En curso",
+  "ticketResolved": "Resuelta",
+  "officialReply": "Respuesta oficial",
+  "officialBadge": "Oficial",
+  "pinned": "Fijado"
 }

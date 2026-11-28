@@ -1101,6 +1101,42 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Hola, {name}'**
   String greeting(String name);
+
+  /// No description provided for @ticketReceived.
+  ///
+  /// In ca, this message translates to:
+  /// **'Rebuda'**
+  String get ticketReceived;
+
+  /// No description provided for @ticketInProgress.
+  ///
+  /// In ca, this message translates to:
+  /// **'En curs'**
+  String get ticketInProgress;
+
+  /// No description provided for @ticketResolved.
+  ///
+  /// In ca, this message translates to:
+  /// **'Resolta'**
+  String get ticketResolved;
+
+  /// No description provided for @officialReply.
+  ///
+  /// In ca, this message translates to:
+  /// **'Resposta oficial'**
+  String get officialReply;
+
+  /// No description provided for @officialBadge.
+  ///
+  /// In ca, this message translates to:
+  /// **'Oficial'**
+  String get officialBadge;
+
+  /// No description provided for @pinned.
+  ///
+  /// In ca, this message translates to:
+  /// **'Fixat'**
+  String get pinned;
 }
 
 class _AppLocalizationsDelegate

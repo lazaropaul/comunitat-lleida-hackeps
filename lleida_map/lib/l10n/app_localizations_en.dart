@@ -626,4 +626,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String greeting(String name) {
     return 'Hi, $name';
   }
+
+  @override
+  String get ticketReceived => 'Received';
+
+  @override
+  String get ticketInProgress => 'In progress';
+
+  @override
+  String get ticketResolved => 'Resolved';
+
+  @override
+  String get officialReply => 'Official reply';
+
+  @override
+  String get officialBadge => 'Official';
+
+  @override
+  String get pinned => 'Pinned';
 }

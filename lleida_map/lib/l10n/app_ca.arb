@@ -521,5 +521,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "ticketReceived": "Rebuda",
+  "ticketInProgress": "En curs",
+  "ticketResolved": "Resolta",
+  "officialReply": "Resposta oficial",
+  "officialBadge": "Oficial",
+  "pinned": "Fixat"
 }

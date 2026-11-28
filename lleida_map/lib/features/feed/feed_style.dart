@@ -10,6 +10,10 @@ class FeedStyle {
   static const background = Color(0xFFF3F5F2);
   static const ink = Color(0xFF14211B);
 
+  /// Color propi de l'Ajuntament: les respostes oficials es reconeixen d'un cop d'ull.
+  static const official = Color(0xFF1F4FA0);
+  static const officialLight = Color(0xFFE9F0FC);
+
   static const brandGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,

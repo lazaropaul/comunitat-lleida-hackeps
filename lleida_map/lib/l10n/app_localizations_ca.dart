@@ -625,4 +625,22 @@ class AppLocalizationsCa extends AppLocalizations {
   String greeting(String name) {
     return 'Hola, $name';
   }
+
+  @override
+  String get ticketReceived => 'Rebuda';
+
+  @override
+  String get ticketInProgress => 'En curs';
+
+  @override
+  String get ticketResolved => 'Resolta';
+
+  @override
+  String get officialReply => 'Resposta oficial';
+
+  @override
+  String get officialBadge => 'Oficial';
+
+  @override
+  String get pinned => 'Fixat';
 }

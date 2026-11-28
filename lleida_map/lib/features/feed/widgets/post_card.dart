@@ -7,6 +7,7 @@ import '../l10n_labels.dart';
 import '../models/post.dart';
 import 'perspectives_panel.dart';
 import 'stats_card.dart';
+import 'ticket_tracker.dart';
 import 'user_avatar.dart';
 
 class PostCard extends StatelessWidget {
@@ -67,6 +68,9 @@ class PostCard extends StatelessWidget {
         final incident = post.incident!;
         final resolved = incident.status == IncidentStatus.resolta;
         final accent = resolved ? const Color(0xFF2E7D32) : incidentColor;
+        final stage = post.stage;
+        final pillColor = stage?.color ?? accent;
+        final pillText = stage?.label(l) ?? (resolved ? l.statusResolved : l.statusOpen);
         return [
           Row(
             children: [
@@ -84,9 +88,10 @@ class PostCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration:
-                    BoxDecoration(color: accent.withAlpha(30), borderRadius: BorderRadius.circular(20)),
-                child: Text(resolved ? l.statusResolved : l.statusOpen,
-                    style: theme.textTheme.labelMedium?.copyWith(color: accent, fontWeight: FontWeight.w700)),
+                    BoxDecoration(color: pillColor.withAlpha(30), borderRadius: BorderRadius.circular(20)),
+                child: Text(pillText,
+                    style:
+                        theme.textTheme.labelMedium?.copyWith(color: pillColor, fontWeight: FontWeight.w700)),
               ),
             ],
           ),
@@ -112,6 +117,8 @@ class PostCard extends StatelessWidget {
                 label: Text(l.viewOnMap),
               ),
             ),
+          TicketTracker(updates: post.updates),
+          const SizedBox(height: 4),
           PerspectivesPanel(impacts: post.perspectives),
         ];
       case PostKind.statsShare:
@@ -223,6 +230,24 @@ class _Header extends StatelessWidget {
               ],
             ),
           ),
+          if (post.pinned)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: FeedStyle.officialLight,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.push_pin, size: 13, color: FeedStyle.official),
+                  const SizedBox(width: 3),
+                  Text(l.pinned,
+                      style: theme.textTheme.labelSmall
+                          ?.copyWith(color: FeedStyle.official, fontWeight: FontWeight.w700)),
+                ],
+              ),
+            ),
         ],
       ),
     );

@@ -1,6 +1,7 @@
 import '../../../models/incident.dart';
 import 'civic_action.dart';
 import 'monthly_wrap.dart';
+import 'official_update.dart';
 import 'perspective.dart';
 import 'user_profile.dart';
 
@@ -32,6 +33,7 @@ class Post {
     this.likeCount = 0,
     this.likedByMe = false,
     this.commentCount = 0,
+    this.updates = const [],
   });
 
   final String id;
@@ -53,6 +55,17 @@ class Post {
   final bool likedByMe;
   final int commentCount;
 
+  /// Respostes de l'Ajuntament, de la més antiga a la més nova.
+  final List<OfficialUpdate> updates;
+
+  OfficialUpdate? get latestUpdate => updates.isEmpty ? null : updates.last;
+
+  /// Fase actual del tiquet (null si no és una incidència o encara no hi ha resposta).
+  TicketStage? get stage => latestUpdate?.stage;
+
+  /// La resposta oficial es mostra fixada uns dies.
+  bool get pinned => latestUpdate?.pinned ?? false;
+
   int get confirmations => incident?.supportCount ?? 0;
   bool confirmedBy(String userId) => incident?.supporters.contains(userId) ?? false;
 
@@ -61,6 +74,7 @@ class Post {
     int? likeCount,
     bool? likedByMe,
     int? commentCount,
+    List<OfficialUpdate>? updates,
   }) =>
       Post(
         id: id,
@@ -75,6 +89,7 @@ class Post {
         likeCount: likeCount ?? this.likeCount,
         likedByMe: likedByMe ?? this.likedByMe,
         commentCount: commentCount ?? this.commentCount,
+        updates: updates ?? this.updates,
       );
 }
 
@@ -85,6 +100,7 @@ class Comment {
     required this.body,
     required this.createdAt,
     this.editedAt,
+    this.official = false,
   });
 
   final String id;
@@ -95,10 +111,20 @@ class Comment {
   /// Data de l'última edició (null si no s'ha editat mai).
   final DateTime? editedAt;
 
-  bool get edited => editedAt != null;
+  /// Comentari de l'Ajuntament: es fixa a dalt i es pinta diferent uns dies.
+  final bool official;
 
-  Comment edit(String newBody) =>
-      Comment(id: id, author: author, body: newBody, createdAt: createdAt, editedAt: DateTime.now());
+  bool get edited => editedAt != null;
+  bool get pinned => official && DateTime.now().difference(createdAt) < OfficialUpdate.pinDuration;
+
+  Comment edit(String newBody) => Comment(
+        id: id,
+        author: author,
+        body: newBody,
+        createdAt: createdAt,
+        editedAt: DateTime.now(),
+        official: official,
+      );
 }
 
 /// Pàgina del feed amb paginació per cursor (com el backend).

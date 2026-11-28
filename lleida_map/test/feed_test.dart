@@ -176,6 +176,27 @@ void main() {
       expect(c.posts.first.commentCount, before);
     });
 
+    test("les incidències tenen resposta de l'Ajuntament i les recents surten fixades", () async {
+      final incidents = _MemoryIncidents()
+        ..items.add(Incident(
+          id: 'mine-1',
+          type: IncidentType.enllumenat,
+          position: const LatLng(41.61, 0.62),
+          createdAt: DateTime.now(),
+          authorId: 'me',
+        ));
+      final c = _controller(incidents);
+      await c.load();
+      final mine = c.posts.firstWhere((p) => p.id == 'mine-1');
+      expect(mine.stage, TicketStage.received, reason: 'resposta automàtica de rebuda');
+      expect(c.posts.first.pinned, isTrue);
+      final pinnedIdx = c.posts.lastIndexWhere((p) => p.pinned);
+      expect(c.posts.take(pinnedIdx + 1).every((p) => p.pinned), isTrue);
+
+      final official = await c.comments(c.posts.firstWhere((p) => p.id == 'seed-1'));
+      expect(official.where((x) => x.official && x.pinned), isNotEmpty);
+    });
+
     test('rànquing individual de tota Lleida', () async {
       final c = _controller(_MemoryIncidents());
       await c.load();
