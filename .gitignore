@@ -1,0 +1,7 @@
+# Build artifacts
+*.zip
+.dart_tool/
+build/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
