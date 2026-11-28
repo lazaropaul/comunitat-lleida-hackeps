@@ -686,4 +686,165 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get stepsNoPermission =>
       'Allow physical activity access to count your steps.';
+
+  @override
+  String get actionShop => 'Local shop purchase';
+
+  @override
+  String get logShop => 'I bought at a local shop';
+
+  @override
+  String get logQrSubtitle => 'Scan the QR and earn double points';
+
+  @override
+  String get qrTitleBus => 'Verify your trip';
+
+  @override
+  String get qrTitleShop => 'Verify your purchase';
+
+  @override
+  String get qrHintBus => 'Scan the QR at the stop or on the bus';
+
+  @override
+  String get qrHintShop => 'Scan the QR on the shop counter';
+
+  @override
+  String qrDoublePoints(int double, int base) {
+    return 'With the QR you earn $double points instead of $base.';
+  }
+
+  @override
+  String get qrSimulate => 'Simulate scan (demo)';
+
+  @override
+  String qrSkip(int points) {
+    return 'Log without QR (+$points)';
+  }
+
+  @override
+  String get qrNoCamera =>
+      'The camera can\'t be opened. Allow access or use the simulation.';
+
+  @override
+  String get qrWrongCode => 'This QR doesn\'t match this action.';
+
+  @override
+  String qrVerifiedAt(String place) {
+    return 'Verified at $place';
+  }
+
+  @override
+  String rewardVerified(int points) {
+    return 'Verified with QR +$points';
+  }
+
+  @override
+  String get rewardsTitle => 'Neighbourhood rewards';
+
+  @override
+  String rewardsOpen(int points) {
+    return 'Redeem points at local shops ($points)';
+  }
+
+  @override
+  String rewardsBalance(int points) {
+    return '$points points';
+  }
+
+  @override
+  String get rewardsSubtitle => 'to spend at shops in Lleida';
+
+  @override
+  String get rewardsMine => 'My vouchers';
+
+  @override
+  String get rewardsAvailable => 'Available rewards';
+
+  @override
+  String rewardCost(int points) {
+    return '$points pts';
+  }
+
+  @override
+  String rewardMissing(int points) {
+    return 'You need $points more points';
+  }
+
+  @override
+  String get rewardRedeem => 'Redeem';
+
+  @override
+  String rewardConfirmTitle(int points) {
+    return 'Spend $points points?';
+  }
+
+  @override
+  String rewardConfirmBody(int points) {
+    return 'You\'ll have $points points left. Your level won\'t drop.';
+  }
+
+  @override
+  String get voucherHint => 'Show this code at the shop so they can scan it.';
+
+  @override
+  String voucherExpires(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get adminMode => 'City Hall mode (demo)';
+
+  @override
+  String get adminModeSubtitle =>
+      'Answer reports the way the council team would.';
+
+  @override
+  String get adminOpen => 'Open the City Hall panel';
+
+  @override
+  String get adminTitle => 'City Hall panel';
+
+  @override
+  String get adminEmpty => 'No reports at this stage.';
+
+  @override
+  String get adminRespond => 'Reply';
+
+  @override
+  String adminSupports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count supports',
+      one: '1 support',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminRespondTitle => 'Official reply';
+
+  @override
+  String get adminMessageHint => 'Write the message for the resident';
+
+  @override
+  String get adminPublish => 'Publish reply';
+
+  @override
+  String get adminTemplateReceived =>
+      'We\'ve received the report. We\'ll review it within 48 hours.';
+
+  @override
+  String get adminTemplateProgress1 => 'A crew will go this week.';
+
+  @override
+  String get adminTemplateProgress2 =>
+      'We\'ve passed it to the cleaning service.';
+
+  @override
+  String get adminTemplateResolved1 =>
+      'It\'s fixed. Thanks for letting us know!';
+
+  @override
+  String get adminTemplateResolved2 => 'Solved. If it happens again, tell us.';
 }

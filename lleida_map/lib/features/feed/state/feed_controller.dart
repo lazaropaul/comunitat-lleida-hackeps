@@ -5,7 +5,9 @@ import '../data/feed_repository.dart';
 import '../gamification/points_engine.dart';
 import '../models/civic_action.dart';
 import '../models/monthly_wrap.dart';
+import '../models/official_update.dart';
 import '../models/post.dart';
+import '../models/reward.dart';
 import '../models/user_profile.dart';
 import 'step_tracker.dart';
 
@@ -52,10 +54,19 @@ class FeedController extends ChangeNotifier {
   bool competitive = true;
   static const _competitiveKey = 'feed_competitive';
 
+  /// Punts que es poden gastar als comerços.
+  int balance = 0;
+
+  /// Mode Ajuntament (demo): mostra el panell per respondre incidències.
+  /// Al backend serà un rol d'Auth0, no un interruptor.
+  bool adminMode = false;
+  static const _adminKey = 'feed_admin_mode';
+
   Future<void> loadSettings() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       competitive = prefs.getBool(_competitiveKey) ?? true;
+      adminMode = prefs.getBool(_adminKey) ?? false;
       notifyListeners();
     } catch (_) {
       // Sense preferències (p. ex. als tests): es queda el valor per defecte.
@@ -68,6 +79,15 @@ class FeedController extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_competitiveKey, value);
+    } catch (_) {}
+  }
+
+  Future<void> setAdminMode(bool value) async {
+    adminMode = value;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_adminKey, value);
     } catch (_) {}
   }
 
@@ -108,6 +128,7 @@ class FeedController extends ChangeNotifier {
       barriRanking = results[3] as List<BarriScore>;
       neighbourRanking = results[4] as List<NeighbourScore>;
       cityRanking = results[5] as List<NeighbourScore>;
+      balance = await _repo.balance();
     } catch (e) {
       error = '$e';
     }
@@ -199,14 +220,15 @@ class FeedController extends ChangeNotifier {
 
   /// Suma punts per una acció. El mapa hi arriba a través de
   /// GamifiedIncidentRepository; reciclar i bus, des del botó "Registra".
-  Future<void> registerAction(CivicActionType action) async {
+  /// Amb [verified] (QR de la parada o del comerç) els punts base es doblen.
+  Future<void> registerAction(CivicActionType action, {bool verified = false}) async {
     var current = user;
     if (current == null) {
       user = await _repo.currentUser();
       current = user!;
     }
 
-    final result = _engine.reward(action, streakDays: current.streakDays);
+    final result = _engine.reward(action, streakDays: current.streakDays, verified: verified);
     var challengeBonus = 0;
     final c = challenge;
     if (c != null && !c.completed && c.action == action) {
@@ -221,6 +243,7 @@ class FeedController extends ChangeNotifier {
     neighbourRanking = await _repo.neighbourRanking();
     cityRanking = await _repo.neighbourRanking(cityWide: true);
     barriRanking = await _repo.barriRanking();
+    balance = await _repo.balance();
 
     rewards.value = RewardEvent(
       result,
@@ -233,6 +256,42 @@ class FeedController extends ChangeNotifier {
   /// Cridat quan el mapa canvia incidències: suma punts i refresca el feed.
   Future<void> onMapAction(CivicActionType action) async {
     await registerAction(action);
+    await load();
+  }
+
+  // ---------------------------------------------------------------- premis
+
+  Future<List<Reward>> availableRewards() => _repo.rewards();
+  Future<List<Voucher>> myVouchers() => _repo.vouchers();
+
+  Future<Voucher> redeem(Reward reward) async {
+    final voucher = await _repo.redeem(reward.id);
+    balance = await _repo.balance();
+    notifyListeners();
+    return voucher;
+  }
+
+  // ---------------------------------------------------------------- Ajuntament
+
+  /// Totes les incidències, per al panell de l'Ajuntament.
+  Future<List<Post>> allReports() async {
+    final all = <Post>[];
+    String? cursor;
+    do {
+      final page = await _repo.fetchFeed(scope: FeedScope.explore, cursor: cursor);
+      all.addAll(page.posts.where((p) => p.kind == PostKind.report));
+      cursor = page.nextCursor;
+    } while (cursor != null);
+    return all;
+  }
+
+  /// Resposta oficial. Si l'Ajuntament la dona per resolta i la incidència
+  /// és meva, em toquen els punts de "incidència resolta".
+  Future<void> respondAsCityHall(Post post, TicketStage stage, String message) async {
+    await _repo.addOfficialUpdate(post.id, stage, message);
+    if (stage == TicketStage.resolved && post.stage != TicketStage.resolved && post.author.id == myId) {
+      await registerAction(CivicActionType.reportResolved);
+    }
     await load();
   }
 

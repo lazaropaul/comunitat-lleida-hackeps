@@ -45,7 +45,7 @@ lleida_map/test/feed_test.dart
 ## Integración con Miriam (mapa)
 
 - El feed usa sus modelos `Incident` e `IncidentType` y su `IncidentRepository`. No hay modelo de incidencia duplicado.
-- "Jo també ho he vist" en el feed llama a su `setSupport`. Es el mismo dato que el apoyo del mapa.
+- "Jo també ho he vist" en el feed llama a su `setVote(..., Vote.suport)`. Es el mismo dato que el apoyo del mapa.
 - El mapa recibe un `GamifiedIncidentRepository` que envuelve el suyo: reportar o apoyar desde el mapa suma puntos y refresca el feed sin tocar `map_screen.dart`.
 - La identidad es su `UserIdentity`.
 - Ideas para el mapa: botones "He reciclado aquí" en un contenedor y "He cogido el bus aquí" en una parada que llamen a `feedController.registerAction(CivicActionType.recycle / publicTransport)`. Ahora mismo se hace desde el botón "Registra" del feed.
@@ -59,12 +59,32 @@ lleida_map/test/feed_test.dart
 - Cada 2.000 passos suma punts (`CivicActionType.walk`, 5 punts).
 - La targeta surt al feed (avui) i al perfil (avui i mes). Al web i a l'escriptori no hi ha sensor: es veuen dades d'exemple marcades com a tals.
 
+## QR de parades i comerços
+
+- A "Registra", "He agafat el bus" i "He comprat al comerç del barri" obren l'escàner (`screens/qr_scan_screen.dart`, paquet `mobile_scanner`, funciona també al web amb la webcam).
+- Format del QR: `lleida:bus:<id>:<nom>` o `lleida:comerc:<id>:<nom>` (`models/qr_place.dart`). Amb QR vàlid els punts base es doblen; sense QR es pot registrar igualment amb els punts normals.
+- Per a la demo hi ha el botó "Simula l'escaneig". NFC queda per més endavant: el mateix text es pot gravar en una etiqueta NFC.
+
+## Premis als comerços
+
+- Perfil → "Bescanvia punts als comerços" (`screens/rewards_screen.dart`). Premis d'exemple a `DemoFeedRepository`.
+- Es gasta el saldo (`balance`: punts guanyats menys gastats). El nivell es calcula amb els guanyats, així gastar no fa baixar de nivell.
+- El val surt amb un QR (`lleida:val:<codi>`, paquet `qr_flutter`) i el codi en text, vàlid 30 dies.
+- Backend: `GET /rewards`, `GET /vouchers`, `POST /rewards/{id}/redeem` i un endpoint perquè el comerç validi el val.
+
+## Panell de l'Ajuntament
+
+- Perfil → "Mode Ajuntament (demo)" → "Obre el panell" (`screens/admin_screen.dart`).
+- Comptadors i llista d'incidències per fase (Rebuda, En curs, Resolta). "Respon" permet canviar la fase i escriure el missatge, amb plantilles.
+- La resposta surt al feed en blau i fixada 3 dies. Si es dona per resolta una incidència pròpia, suma els punts de "incidència resolta".
+- Backend: rol d'Ajuntament a Auth0 i `POST /reports/{id}/updates`. Ara la fase no canvia l'estat de la incidència al mapa (`IncidentStatus`); caldria que el backend ho fes.
+
 ## Respuestas del Ajuntament (tiquets)
 
 - Cada incidencia lleva un seguimiento **Rebuda → En curs → Resolta** (`TicketStage`, igual que `ReportStatus` del backend: `open`, `in_progress`, `resolved`).
 - Al reportar llega un acuse automático de "rebuda" (no se fija).
 - Las respuestas escritas por el Ajuntament (`OfficialUpdate`) y sus comentarios (`Comment.official`) salen en azul, con la etiqueta "Fixat", y arriba del feed y de los comentarios durante 3 días.
-- Ahora son datos de ejemplo en `DemoFeedRepository`. El futuro panel de administración escribirá estas respuestas.
+- Ahora son datos de ejemplo en `DemoFeedRepository` y las que se escriben desde el panel del Ajuntament.
 
 ## Integración con Paul (backend)
 

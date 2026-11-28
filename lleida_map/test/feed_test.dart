@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:lleida_civic/core/locale_controller.dart';
 import 'package:lleida_civic/data/incident_repository.dart';
 import 'package:lleida_civic/features/feed/feed.dart';
+import 'package:lleida_civic/features/feed/models/qr_place.dart';
 import 'package:lleida_civic/features/feed/models/walk_savings.dart';
 import 'package:lleida_civic/models/incident.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -252,6 +253,62 @@ void main() {
 
       await source.close();
       t.dispose();
+    });
+  });
+
+  group('QR, premis i Ajuntament', () {
+    test('llegeix els QR de parades i comerços', () {
+      final bus = QrPlace.parse(QrPlace.demoBus)!;
+      expect(bus.action, CivicActionType.publicTransport);
+      expect(bus.name, 'Parada Rambla Ferran');
+      expect(QrPlace.parse(QrPlace.demoShop)!.action, CivicActionType.localShop);
+      expect(QrPlace.parse('https://example.com'), isNull);
+      expect(QrPlace.parse('lleida:altre:1'), isNull);
+    });
+
+    test('verificar amb QR dobla els punts base', () {
+      final e = PointsEngine(random: _FixedRandom(0.99));
+      final plain = e.reward(CivicActionType.publicTransport, streakDays: 0);
+      final verified = e.reward(CivicActionType.publicTransport, streakDays: 0, verified: true);
+      expect(verified.total, plain.total * 2);
+    });
+
+    test('bescanviar gasta punts però no fa baixar de nivell', () async {
+      final c = _controller(_MemoryIncidents());
+      await c.load();
+      final points = c.user!.points;
+      final cheap = (await c.availableRewards()).reduce((a, b) => a.cost < b.cost ? a : b);
+      expect(c.balance, greaterThanOrEqualTo(cheap.cost));
+
+      final voucher = await c.redeem(cheap);
+      expect(voucher.qrData, startsWith('lleida:val:'));
+      expect(c.balance, points - cheap.cost);
+      expect((await c.myVouchers()).single.code, voucher.code);
+      await c.load();
+      expect(c.user!.points, points, reason: 'el nivell es calcula amb els punts guanyats');
+    });
+
+    test("l'Ajuntament respon i la incidència surt fixada amb la nova fase", () async {
+      final incidents = _MemoryIncidents()
+        ..items.add(Incident(
+          id: 'mine',
+          type: IncidentType.calcada,
+          position: const LatLng(41.61, 0.62),
+          createdAt: DateTime.now().subtract(const Duration(days: 10)),
+          authorId: 'me',
+        ));
+      final c = _controller(incidents);
+      await c.load();
+      final post = (await c.allReports()).firstWhere((p) => p.id == 'mine');
+      final before = c.user!.points;
+
+      await c.respondAsCityHall(post, TicketStage.resolved, 'Ja està arreglat');
+
+      final updated = (await c.allReports()).firstWhere((p) => p.id == 'mine');
+      expect(updated.stage, TicketStage.resolved);
+      expect(updated.pinned, isTrue);
+      expect(updated.updates.length, 2, reason: "es manté l'acús de rebuda");
+      expect(c.user!.points, greaterThan(before), reason: 'incidència pròpia resolta');
     });
   });
 }

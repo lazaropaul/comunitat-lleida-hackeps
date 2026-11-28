@@ -3,6 +3,7 @@
 library;
 
 export 'data/demo_feed_repository.dart';
+export 'feed_style.dart';
 export 'data/feed_repository.dart';
 export 'data/gamified_incident_repository.dart';
 export 'gamification/points_engine.dart';

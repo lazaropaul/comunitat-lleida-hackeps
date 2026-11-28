@@ -185,7 +185,7 @@ class StreakAtRiskBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [FeedStyle.accent, Color(0xFFFF9A3D)]),
+          gradient: FeedStyle.accentGradient,
           borderRadius: BorderRadius.circular(20),
           boxShadow: FeedStyle.shadow(1.5),
         ),

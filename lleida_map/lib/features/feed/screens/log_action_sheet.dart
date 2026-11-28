@@ -4,6 +4,7 @@ import '../../../l10n/l10n.dart';
 import '../gamification/points_engine.dart';
 import '../models/civic_action.dart';
 import '../state/feed_controller.dart';
+import 'qr_scan_screen.dart';
 import 'share_stats_sheet.dart';
 
 /// Accions ràpides: reportar una incidència, reciclar, agafar el bus o compartir la setmana.
@@ -60,8 +61,13 @@ Future<void> showLogActionSheet(
               option(Icons.directions_bus, const Color(0xFFD32F2F), l.logBus,
                   PointsEngine.basePoints[CivicActionType.publicTransport], () {
                 Navigator.pop(sheetContext);
-                controller.registerAction(CivicActionType.publicTransport);
-              }),
+                verifyWithQr(context, controller, CivicActionType.publicTransport);
+              }, subtitle: l.logQrSubtitle),
+              option(Icons.storefront, const Color(0xFF6D4C41), l.logShop,
+                  PointsEngine.basePoints[CivicActionType.localShop], () {
+                Navigator.pop(sheetContext);
+                verifyWithQr(context, controller, CivicActionType.localShop);
+              }, subtitle: l.logQrSubtitle),
               option(Icons.ios_share, const Color(0xFF1565C0), l.logShareWeek, null, () {
                 Navigator.pop(sheetContext);
                 showShareStatsSheet(context, controller);

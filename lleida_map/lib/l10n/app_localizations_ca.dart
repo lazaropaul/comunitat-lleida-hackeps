@@ -685,4 +685,164 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get stepsNoPermission =>
       'Activa el permís d\'activitat física per comptar els teus passos.';
+
+  @override
+  String get actionShop => 'Compra al comerç del barri';
+
+  @override
+  String get logShop => 'He comprat al comerç del barri';
+
+  @override
+  String get logQrSubtitle => 'Escaneja el QR i guanya el doble de punts';
+
+  @override
+  String get qrTitleBus => 'Verifica el viatge';
+
+  @override
+  String get qrTitleShop => 'Verifica la compra';
+
+  @override
+  String get qrHintBus => 'Escaneja el QR de la parada o del bus';
+
+  @override
+  String get qrHintShop => 'Escaneja el QR del taulell de la botiga';
+
+  @override
+  String qrDoublePoints(int double, int base) {
+    return 'Amb QR guanyes $double punts en lloc de $base.';
+  }
+
+  @override
+  String get qrSimulate => 'Simula l\'escaneig (demo)';
+
+  @override
+  String qrSkip(int points) {
+    return 'Registra sense QR (+$points)';
+  }
+
+  @override
+  String get qrNoCamera =>
+      'No es pot obrir la càmera. Dona permís o fes servir la simulació.';
+
+  @override
+  String get qrWrongCode => 'Aquest QR no correspon a aquesta acció.';
+
+  @override
+  String qrVerifiedAt(String place) {
+    return 'Verificat a $place';
+  }
+
+  @override
+  String rewardVerified(int points) {
+    return 'Verificat amb QR +$points';
+  }
+
+  @override
+  String get rewardsTitle => 'Premis del barri';
+
+  @override
+  String rewardsOpen(int points) {
+    return 'Bescanvia punts als comerços ($points)';
+  }
+
+  @override
+  String rewardsBalance(int points) {
+    return '$points punts';
+  }
+
+  @override
+  String get rewardsSubtitle => 'per gastar als comerços de Lleida';
+
+  @override
+  String get rewardsMine => 'Els meus vals';
+
+  @override
+  String get rewardsAvailable => 'Premis disponibles';
+
+  @override
+  String rewardCost(int points) {
+    return '$points pts';
+  }
+
+  @override
+  String rewardMissing(int points) {
+    return 'Et falten $points punts';
+  }
+
+  @override
+  String get rewardRedeem => 'Bescanvia';
+
+  @override
+  String rewardConfirmTitle(int points) {
+    return 'Gastar $points punts?';
+  }
+
+  @override
+  String rewardConfirmBody(int points) {
+    return 'Et quedaran $points punts. El teu nivell no baixa.';
+  }
+
+  @override
+  String get voucherHint =>
+      'Ensenya aquest codi a la botiga perquè te l\'escanegin.';
+
+  @override
+  String voucherExpires(String date) {
+    return 'Vàlid fins al $date';
+  }
+
+  @override
+  String get adminMode => 'Mode Ajuntament (demo)';
+
+  @override
+  String get adminModeSubtitle =>
+      'Respon les incidències com ho faria l\'equip municipal.';
+
+  @override
+  String get adminOpen => 'Obre el panell de l\'Ajuntament';
+
+  @override
+  String get adminTitle => 'Panell de l\'Ajuntament';
+
+  @override
+  String get adminEmpty => 'No hi ha incidències en aquesta fase.';
+
+  @override
+  String get adminRespond => 'Respon';
+
+  @override
+  String adminSupports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count suports',
+      one: '1 suport',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminRespondTitle => 'Resposta oficial';
+
+  @override
+  String get adminMessageHint => 'Escriu el missatge per al veí o la veïna';
+
+  @override
+  String get adminPublish => 'Publica la resposta';
+
+  @override
+  String get adminTemplateReceived =>
+      'Hem rebut l\'avís. El revisarem en menys de 48 hores.';
+
+  @override
+  String get adminTemplateProgress1 => 'Una brigada hi anirà aquesta setmana.';
+
+  @override
+  String get adminTemplateProgress2 => 'Ho hem passat al servei de neteja.';
+
+  @override
+  String get adminTemplateResolved1 => 'Ja està arreglat. Gràcies per avisar!';
+
+  @override
+  String get adminTemplateResolved2 => 'Resolt. Si torna a passar, avisa\'ns.';
 }

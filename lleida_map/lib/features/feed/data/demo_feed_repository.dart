@@ -7,6 +7,7 @@ import '../models/civic_action.dart';
 import '../models/monthly_wrap.dart';
 import '../models/official_update.dart';
 import '../models/post.dart';
+import '../models/reward.dart';
 import '../models/user_profile.dart';
 import 'feed_repository.dart';
 import 'mock_perspectives.dart';
@@ -41,6 +42,47 @@ class DemoFeedRepository implements FeedRepository {
   final Set<String> _following = {'u1', 'u4'};
   final Map<CivicActionType, int> _sessionActions = {};
   int _idCounter = 0;
+  int _spent = 0;
+  final List<Voucher> _vouchers = [];
+
+  static const _rewards = [
+    Reward(id: 'r1', shop: 'Fleca Cappont', title: 'Un cafè i un croissant', cost: 60, neighborhood: 'Cappont'),
+    Reward(
+        id: 'r2',
+        shop: 'Llibreria La Fatxenda',
+        title: '10% de descompte en llibres',
+        cost: 120,
+        neighborhood: 'Centre Històric',
+        kind: RewardKind.culture),
+    Reward(
+        id: 'r3',
+        shop: 'Teatre de la Llotja',
+        title: '2x1 en una entrada',
+        cost: 250,
+        neighborhood: 'Rambla Ferran',
+        kind: RewardKind.culture),
+    Reward(
+        id: 'r4',
+        shop: 'Piscines Municipals',
+        title: 'Una entrada gratis',
+        cost: 180,
+        neighborhood: 'Pardinyes',
+        kind: RewardKind.sport),
+    Reward(
+        id: 'r5',
+        shop: 'Mercat del Pla',
+        title: "5 € en fruita de l'Horta",
+        cost: 200,
+        neighborhood: 'Pardinyes',
+        kind: RewardKind.shop),
+    Reward(
+        id: 'r6',
+        shop: 'Autobusos de Lleida',
+        title: 'Targeta de 10 viatges',
+        cost: 400,
+        neighborhood: 'Lleida',
+        kind: RewardKind.transport),
+  ];
 
   /// Una sola inicialització encara que es cridin diversos mètodes alhora.
   Future<void> _init() => _initFuture ??= _doInit();
@@ -322,6 +364,46 @@ class DemoFeedRepository implements FeedRepository {
       actionsToday: _profile.actionsToday + 1,
       streakDays: _profile.actionsToday == 0 ? _profile.streakDays + 1 : _profile.streakDays,
     );
+  }
+
+  // ---------------------------------------------------------------- premis
+
+  @override
+  Future<int> balance() async {
+    await _init();
+    return _profile.points - _spent;
+  }
+
+  @override
+  Future<List<Reward>> rewards() async => _rewards;
+
+  @override
+  Future<List<Voucher>> vouchers() async => List.of(_vouchers.reversed);
+
+  @override
+  Future<Voucher> redeem(String rewardId) async {
+    final reward = _rewards.firstWhere((r) => r.id == rewardId);
+    if (await balance() < reward.cost) throw StateError('No hi ha prou punts');
+    _spent += reward.cost;
+    final n = (DateTime.now().millisecondsSinceEpoch % 1000000).toString().padLeft(6, '0');
+    final voucher = Voucher(code: 'LL-${n.substring(0, 3)}-${n.substring(3)}', reward: reward, createdAt: DateTime.now());
+    _vouchers.add(voucher);
+    return voucher;
+  }
+
+  // ---------------------------------------------------------------- Ajuntament
+
+  @override
+  Future<void> addOfficialUpdate(String postId, TicketStage stage, String message) async {
+    await _init();
+    // Es parteix de l'acús automàtic perquè el seguiment continuï complet.
+    final current = _updates[postId] ?? _withUpdates(await _findAnyPost(postId)).updates;
+    _updates[postId] = [...current, OfficialUpdate(stage: stage, message: message, at: DateTime.now())];
+  }
+
+  Future<Post> _findAnyPost(String id) async {
+    final real = [for (final i in await _incidents.fetchAll()) _postFromIncident(i)];
+    return [...real, ..._seedPosts, ..._ownPosts].firstWhere((p) => p.id == id);
   }
 
   @override

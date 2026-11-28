@@ -9,6 +9,7 @@ class RewardResult {
     required this.basePoints,
     required this.streakBonus,
     required this.surpriseBonus,
+    this.verifiedBonus = 0,
   });
 
   final CivicActionType action;
@@ -18,7 +19,10 @@ class RewardResult {
   /// Bonus aleatori (recompensa variable). 0 si no n'hi ha.
   final int surpriseBonus;
 
-  int get total => basePoints + streakBonus + surpriseBonus;
+  /// Punts extra per haver verificat l'acció amb el QR de la parada o del comerç.
+  final int verifiedBonus;
+
+  int get total => basePoints + streakBonus + surpriseBonus + verifiedBonus;
   bool get isSurprise => surpriseBonus > 0;
 }
 
@@ -37,6 +41,7 @@ class PointsEngine {
     CivicActionType.publicTransport: 8,
     // Cada 2.000 passos (StepTracker.milestoneSteps).
     CivicActionType.walk: 5,
+    CivicActionType.localShop: 12,
     CivicActionType.shareStats: 5,
   };
 
@@ -49,7 +54,8 @@ class PointsEngine {
   /// +10% per cada dia de ratxa, fins a +100% (10 dies).
   static const int maxStreakDaysForBonus = 10;
 
-  RewardResult reward(CivicActionType action, {required int streakDays}) {
+  /// Verificar amb QR dobla els punts base: costa més i és més fiable.
+  RewardResult reward(CivicActionType action, {required int streakDays, bool verified = false}) {
     final base = basePoints[action] ?? 0;
     final streakFactor = min(streakDays, maxStreakDaysForBonus) * 0.10;
     final streakBonus = (base * streakFactor).round();
@@ -67,6 +73,7 @@ class PointsEngine {
       basePoints: base,
       streakBonus: streakBonus,
       surpriseBonus: surprise,
+      verifiedBonus: verified ? base : 0,
     );
   }
 }

@@ -141,7 +141,7 @@ class PostCard extends StatelessWidget {
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFF1B5E20), Color(0xFF4A148C)],
+                colors: FeedStyle.wrapCardColors,
               ),
             ),
             child: Column(

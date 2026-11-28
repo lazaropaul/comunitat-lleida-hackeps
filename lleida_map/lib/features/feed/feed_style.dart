@@ -20,6 +20,30 @@ class FeedStyle {
     colors: [brandDark, brand],
   );
 
+  /// Botons de recompensa ("El teu mes", ratxa).
+  static const accentGradient = LinearGradient(colors: [accent, Color(0xFFFF9A3C)]);
+
+  /// Targeta d'estadístiques i resum compartit.
+  static const statsColors = [Color(0xFF1B5E20), Color(0xFF00695C)];
+  static const wrapCardColors = [Color(0xFF1B5E20), Color(0xFF4A148C)];
+
+  /// Avís de punts: normal i amb bonus sorpresa o pujada de nivell.
+  static const rewardColors = [Color(0xFF2E7D32), Color(0xFF00897B)];
+  static const rewardSpecialColors = [Color(0xFFFF8F00), Color(0xFFD81B60)];
+
+  /// Pestanya activa de la barra inferior.
+  static const navIndicator = Color(0xFFD8F5E7);
+
+  /// Fons de cada diapositiva del Wrap, en ordre.
+  static const wrapSlides = [
+    [Color(0xFF1B5E20), Color(0xFF004D40)],
+    [Color(0xFFC62828), Color(0xFF6A1B1A)],
+    [Color(0xFF2E7D32), Color(0xFF1B5E20)],
+    [Color(0xFFEF6C00), Color(0xFF8D3B00)],
+    [Color(0xFFAD1457), Color(0xFF560027)],
+    [Color(0xFF6A1B9A), Color(0xFF311B92)],
+  ];
+
   static const storyGradient = SweepGradient(
     colors: [accent, Color(0xFFFFC14A), brand, Color(0xFF2AA7E0), accent],
   );

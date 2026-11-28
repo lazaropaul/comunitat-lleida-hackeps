@@ -1,5 +1,5 @@
 /// Accions que donen punts. El mapa les dispara a través de
-/// GamifiedIncidentRepository; reciclar i bus, des del feed o el mapa.
+/// GamifiedIncidentRepository; reciclar, bus i comerç, des del feed o el mapa.
 enum CivicActionType {
   report,
   confirmReport,
@@ -7,6 +7,7 @@ enum CivicActionType {
   recycle,
   publicTransport,
   walk,
+  localShop,
   shareStats,
 }
 

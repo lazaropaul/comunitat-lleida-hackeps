@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../feed_style.dart';
 
 import '../../../l10n/l10n.dart';
 import '../l10n_labels.dart';
@@ -58,6 +59,7 @@ class _RewardToastState extends State<_RewardToast> with SingleTickerProviderSta
 
     final extras = [
       if (r.isSurprise) l.rewardSurprise(multiplier),
+      if (r.verifiedBonus > 0) l.rewardVerified(r.verifiedBonus),
       if (r.streakBonus > 0) l.rewardStreak(r.streakBonus),
       if (e.challengeBonus > 0) l.rewardChallenge(e.challengeBonus),
     ];
@@ -84,8 +86,8 @@ class _RewardToastState extends State<_RewardToast> with SingleTickerProviderSta
                     borderRadius: BorderRadius.circular(22),
                     gradient: LinearGradient(
                       colors: special
-                          ? const [Color(0xFFFF8F00), Color(0xFFD81B60)]
-                          : const [Color(0xFF2E7D32), Color(0xFF00897B)],
+                          ? FeedStyle.rewardSpecialColors
+                          : FeedStyle.rewardColors,
                     ),
                   ),
                   child: Row(

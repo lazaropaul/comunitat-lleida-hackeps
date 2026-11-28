@@ -135,7 +135,7 @@ class _FeedScreenState extends State<FeedScreen> {
                         icon: Icons.calendar_month,
                         label: l.yourMonth,
                         onPressed: _openWrap,
-                        gradient: const LinearGradient(colors: [FeedStyle.accent, Color(0xFFFF9A3C)]),
+                        gradient: FeedStyle.accentGradient,
                       ),
                     ),
                   ],

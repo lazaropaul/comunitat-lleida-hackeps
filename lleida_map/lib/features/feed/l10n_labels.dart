@@ -16,6 +16,7 @@ extension CivicActionL10n on CivicActionType {
         CivicActionType.recycle => l.actionRecycle,
         CivicActionType.publicTransport => l.actionBus,
         CivicActionType.walk => l.actionWalk,
+        CivicActionType.localShop => l.actionShop,
         CivicActionType.shareStats => l.actionShareStats,
       };
 }

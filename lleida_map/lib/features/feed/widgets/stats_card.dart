@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../feed_style.dart';
 
 import '../../../l10n/l10n.dart';
 import '../l10n_labels.dart';
@@ -23,7 +24,7 @@ class StatsCard extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1B5E20), Color(0xFF00695C)],
+          colors: FeedStyle.statsColors,
         ),
       ),
       child: Column(

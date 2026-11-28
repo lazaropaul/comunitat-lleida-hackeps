@@ -1,7 +1,9 @@
 import '../../../models/incident.dart';
 import '../models/civic_action.dart';
 import '../models/monthly_wrap.dart';
+import '../models/official_update.dart';
 import '../models/post.dart';
+import '../models/reward.dart';
 import '../models/user_profile.dart';
 
 enum FeedScope { explore, following, neighborhood }
@@ -46,4 +48,21 @@ abstract class FeedRepository {
   /// Rànquing individual: del barri o, amb [cityWide], de tota Lleida.
   Future<List<NeighbourScore>> neighbourRanking({bool cityWide = false});
   Future<DailyChallenge> dailyChallenge();
+
+  // ------------------------------------------------- premis dels comerços
+
+  /// Punts que es poden gastar: els guanyats menys els bescanviats.
+  /// El nivell es calcula amb els guanyats, així gastar no fa baixar de nivell.
+  Future<int> balance();
+  Future<List<Reward>> rewards();
+  Future<List<Voucher>> vouchers();
+
+  /// Gasta punts i torna el val amb el codi per ensenyar a la botiga.
+  Future<Voucher> redeem(String rewardId);
+
+  // ------------------------------------------------- panell de l'Ajuntament
+
+  /// Resposta oficial a una incidència (canvi de fase + missatge).
+  /// Al backend, només un usuari amb rol d'Ajuntament a Auth0.
+  Future<void> addOfficialUpdate(String postId, TicketStage stage, String message);
 }

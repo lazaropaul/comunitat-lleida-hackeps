@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../feed_style.dart';
 
 import '../../../l10n/l10n.dart';
 import '../l10n_labels.dart';
@@ -110,42 +111,42 @@ class _WrapScreenState extends State<WrapScreen> {
     final month = monthName(l, w.month);
     return [
       _Slide(
-        colors: const [Color(0xFF1B5E20), Color(0xFF004D40)],
+        colors: FeedStyle.wrapSlides[0],
         icon: Icons.location_city,
         kicker: l.wrapIntroKicker(month),
         big: 'Lleida',
         caption: l.wrapIntroCaption,
       ),
       _Slide(
-        colors: const [Color(0xFFC62828), Color(0xFF6A1B1A)],
+        colors: FeedStyle.wrapSlides[1],
         icon: Icons.directions_bus,
         kicker: l.wrapBusKicker,
         big: l.wrapBusBig(s.busTrips),
         caption: l.wrapBusCaption(w.favouriteStop),
       ),
       _Slide(
-        colors: const [Color(0xFF2E7D32), Color(0xFF1B5E20)],
+        colors: FeedStyle.wrapSlides[2],
         icon: Icons.recycling,
         kicker: l.wrapRecycleKicker,
         big: '${decimal(l, s.recycledKg)} kg',
         caption: l.wrapRecycleCaption(decimal(l, s.co2SavedKg, digits: 0)),
       ),
       _Slide(
-        colors: const [Color(0xFFEF6C00), Color(0xFF8D3B00)],
+        colors: FeedStyle.wrapSlides[3],
         icon: Icons.campaign,
         kicker: l.wrapReportsKicker,
         big: l.wrapReportsBig(s.reports),
         caption: l.wrapReportsCaption(s.resolvedReports, w.topCategory.localized(l).toLowerCase()),
       ),
       _Slide(
-        colors: const [Color(0xFFAD1457), Color(0xFF560027)],
+        colors: FeedStyle.wrapSlides[4],
         icon: Icons.favorite,
         kicker: l.wrapKudosKicker,
         big: l.wrapKudosBig(w.kudosReceived),
         caption: l.wrapKudosCaption(w.longestStreak),
       ),
       _Slide(
-        colors: const [Color(0xFF6A1B9A), Color(0xFF311B92)],
+        colors: FeedStyle.wrapSlides[5],
         icon: Icons.emoji_events,
         kicker: l.wrapRankKicker(w.neighborhood),
         big: l.wrapRankBig(w.topPercent),
@@ -242,7 +243,7 @@ class _FinalSlide extends StatelessWidget {
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF2E7D32), Color(0xFF4A148C)],
+                  colors: FeedStyle.wrapCardColors,
                 ),
               ),
               child: Column(

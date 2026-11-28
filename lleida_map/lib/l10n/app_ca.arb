@@ -559,5 +559,134 @@
   "stepsCo2": "CO₂ estalviat",
   "stepsEuros": "de gasolina",
   "stepsDemo": "Dades d'exemple. Al mòbil es compten els teus passos reals.",
-  "stepsNoPermission": "Activa el permís d'activitat física per comptar els teus passos."
+  "stepsNoPermission": "Activa el permís d'activitat física per comptar els teus passos.",
+  "actionShop": "Compra al comerç del barri",
+  "logShop": "He comprat al comerç del barri",
+  "logQrSubtitle": "Escaneja el QR i guanya el doble de punts",
+  "qrTitleBus": "Verifica el viatge",
+  "qrTitleShop": "Verifica la compra",
+  "qrHintBus": "Escaneja el QR de la parada o del bus",
+  "qrHintShop": "Escaneja el QR del taulell de la botiga",
+  "qrDoublePoints": "Amb QR guanyes {double} punts en lloc de {base}.",
+  "@qrDoublePoints": {
+    "placeholders": {
+      "double": {
+        "type": "int"
+      },
+      "base": {
+        "type": "int"
+      }
+    }
+  },
+  "qrSimulate": "Simula l'escaneig (demo)",
+  "qrSkip": "Registra sense QR (+{points})",
+  "@qrSkip": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "qrNoCamera": "No es pot obrir la càmera. Dona permís o fes servir la simulació.",
+  "qrWrongCode": "Aquest QR no correspon a aquesta acció.",
+  "qrVerifiedAt": "Verificat a {place}",
+  "@qrVerifiedAt": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardVerified": "Verificat amb QR +{points}",
+  "@rewardVerified": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardsTitle": "Premis del barri",
+  "rewardsOpen": "Bescanvia punts als comerços ({points})",
+  "@rewardsOpen": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardsBalance": "{points} punts",
+  "@rewardsBalance": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardsSubtitle": "per gastar als comerços de Lleida",
+  "rewardsMine": "Els meus vals",
+  "rewardsAvailable": "Premis disponibles",
+  "rewardCost": "{points} pts",
+  "@rewardCost": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardMissing": "Et falten {points} punts",
+  "@rewardMissing": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardRedeem": "Bescanvia",
+  "rewardConfirmTitle": "Gastar {points} punts?",
+  "@rewardConfirmTitle": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardConfirmBody": "Et quedaran {points} punts. El teu nivell no baixa.",
+  "@rewardConfirmBody": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "voucherHint": "Ensenya aquest codi a la botiga perquè te l'escanegin.",
+  "voucherExpires": "Vàlid fins al {date}",
+  "@voucherExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminMode": "Mode Ajuntament (demo)",
+  "adminModeSubtitle": "Respon les incidències com ho faria l'equip municipal.",
+  "adminOpen": "Obre el panell de l'Ajuntament",
+  "adminTitle": "Panell de l'Ajuntament",
+  "adminEmpty": "No hi ha incidències en aquesta fase.",
+  "adminRespond": "Respon",
+  "adminSupports": "{count, plural, =1{1 suport} other{{count} suports}}",
+  "@adminSupports": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminRespondTitle": "Resposta oficial",
+  "adminMessageHint": "Escriu el missatge per al veí o la veïna",
+  "adminPublish": "Publica la resposta",
+  "adminTemplateReceived": "Hem rebut l'avís. El revisarem en menys de 48 hores.",
+  "adminTemplateProgress1": "Una brigada hi anirà aquesta setmana.",
+  "adminTemplateProgress2": "Ho hem passat al servei de neteja.",
+  "adminTemplateResolved1": "Ja està arreglat. Gràcies per avisar!",
+  "adminTemplateResolved2": "Resolt. Si torna a passar, avisa'ns."
 }

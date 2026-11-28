@@ -12,7 +12,9 @@ import '../widgets/progress_header.dart';
 import '../widgets/stats_card.dart';
 import '../widgets/steps_card.dart';
 import '../widgets/user_avatar.dart';
+import 'admin_screen.dart';
 import 'comments_sheet.dart';
+import 'rewards_screen.dart';
 import 'wrap_screen.dart';
 
 /// Perfil d'un usuari. Si és el propi, mostra també el resum del mes
@@ -161,6 +163,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                   if (_isMe)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                        onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => RewardsScreen(controller: c),
+                        )),
+                        icon: const Icon(Icons.storefront),
+                        label: ListenableBuilder(
+                          listenable: c,
+                          builder: (context, _) => Text(l.rewardsOpen(c.balance)),
+                        ),
+                      ),
+                    ),
+                  if (_isMe)
                     ListenableBuilder(
                       listenable: c,
                       builder: (context, _) => Padding(
@@ -180,6 +197,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               c.setCompetitive(v);
                               setState(() {});
                             },
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (_isMe)
+                    ListenableBuilder(
+                      listenable: c,
+                      builder: (context, _) => Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                        child: Card(
+                          elevation: 0,
+                          color: theme.colorScheme.surfaceContainerLow,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                          child: Column(
+                            children: [
+                              SwitchListTile(
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                secondary: const Icon(Icons.account_balance_outlined),
+                                title: Text(l.adminMode, style: const TextStyle(fontWeight: FontWeight.w600)),
+                                subtitle: Text(l.adminModeSubtitle),
+                                value: c.adminMode,
+                                onChanged: c.setAdminMode,
+                              ),
+                              if (c.adminMode)
+                                ListTile(
+                                  leading: const Icon(Icons.dashboard_outlined, color: FeedStyle.official),
+                                  title: Text(l.adminOpen,
+                                      style: const TextStyle(fontWeight: FontWeight.w600, color: FeedStyle.official)),
+                                  trailing: const Icon(Icons.chevron_right),
+                                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                    builder: (_) => AdminScreen(controller: c),
+                                  )),
+                                ),
+                            ],
                           ),
                         ),
                       ),

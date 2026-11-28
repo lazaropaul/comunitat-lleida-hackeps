@@ -106,7 +106,7 @@ class _AppShellState extends State<AppShell> {
         surfaceTintColor: Colors.transparent,
         elevation: 8,
         shadowColor: Colors.black26,
-        indicatorColor: const Color(0xFFD8F5E7),
+        indicatorColor: FeedStyle.navIndicator,
         height: 68,
         selectedIndex: _tab,
         onDestinationSelected: _goTo,

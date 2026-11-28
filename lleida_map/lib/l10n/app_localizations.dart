@@ -1203,6 +1203,258 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Activa el permís d\'activitat física per comptar els teus passos.'**
   String get stepsNoPermission;
+
+  /// No description provided for @actionShop.
+  ///
+  /// In ca, this message translates to:
+  /// **'Compra al comerç del barri'**
+  String get actionShop;
+
+  /// No description provided for @logShop.
+  ///
+  /// In ca, this message translates to:
+  /// **'He comprat al comerç del barri'**
+  String get logShop;
+
+  /// No description provided for @logQrSubtitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Escaneja el QR i guanya el doble de punts'**
+  String get logQrSubtitle;
+
+  /// No description provided for @qrTitleBus.
+  ///
+  /// In ca, this message translates to:
+  /// **'Verifica el viatge'**
+  String get qrTitleBus;
+
+  /// No description provided for @qrTitleShop.
+  ///
+  /// In ca, this message translates to:
+  /// **'Verifica la compra'**
+  String get qrTitleShop;
+
+  /// No description provided for @qrHintBus.
+  ///
+  /// In ca, this message translates to:
+  /// **'Escaneja el QR de la parada o del bus'**
+  String get qrHintBus;
+
+  /// No description provided for @qrHintShop.
+  ///
+  /// In ca, this message translates to:
+  /// **'Escaneja el QR del taulell de la botiga'**
+  String get qrHintShop;
+
+  /// No description provided for @qrDoublePoints.
+  ///
+  /// In ca, this message translates to:
+  /// **'Amb QR guanyes {double} punts en lloc de {base}.'**
+  String qrDoublePoints(int double, int base);
+
+  /// No description provided for @qrSimulate.
+  ///
+  /// In ca, this message translates to:
+  /// **'Simula l\'escaneig (demo)'**
+  String get qrSimulate;
+
+  /// No description provided for @qrSkip.
+  ///
+  /// In ca, this message translates to:
+  /// **'Registra sense QR (+{points})'**
+  String qrSkip(int points);
+
+  /// No description provided for @qrNoCamera.
+  ///
+  /// In ca, this message translates to:
+  /// **'No es pot obrir la càmera. Dona permís o fes servir la simulació.'**
+  String get qrNoCamera;
+
+  /// No description provided for @qrWrongCode.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest QR no correspon a aquesta acció.'**
+  String get qrWrongCode;
+
+  /// No description provided for @qrVerifiedAt.
+  ///
+  /// In ca, this message translates to:
+  /// **'Verificat a {place}'**
+  String qrVerifiedAt(String place);
+
+  /// No description provided for @rewardVerified.
+  ///
+  /// In ca, this message translates to:
+  /// **'Verificat amb QR +{points}'**
+  String rewardVerified(int points);
+
+  /// No description provided for @rewardsTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Premis del barri'**
+  String get rewardsTitle;
+
+  /// No description provided for @rewardsOpen.
+  ///
+  /// In ca, this message translates to:
+  /// **'Bescanvia punts als comerços ({points})'**
+  String rewardsOpen(int points);
+
+  /// No description provided for @rewardsBalance.
+  ///
+  /// In ca, this message translates to:
+  /// **'{points} punts'**
+  String rewardsBalance(int points);
+
+  /// No description provided for @rewardsSubtitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'per gastar als comerços de Lleida'**
+  String get rewardsSubtitle;
+
+  /// No description provided for @rewardsMine.
+  ///
+  /// In ca, this message translates to:
+  /// **'Els meus vals'**
+  String get rewardsMine;
+
+  /// No description provided for @rewardsAvailable.
+  ///
+  /// In ca, this message translates to:
+  /// **'Premis disponibles'**
+  String get rewardsAvailable;
+
+  /// No description provided for @rewardCost.
+  ///
+  /// In ca, this message translates to:
+  /// **'{points} pts'**
+  String rewardCost(int points);
+
+  /// No description provided for @rewardMissing.
+  ///
+  /// In ca, this message translates to:
+  /// **'Et falten {points} punts'**
+  String rewardMissing(int points);
+
+  /// No description provided for @rewardRedeem.
+  ///
+  /// In ca, this message translates to:
+  /// **'Bescanvia'**
+  String get rewardRedeem;
+
+  /// No description provided for @rewardConfirmTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Gastar {points} punts?'**
+  String rewardConfirmTitle(int points);
+
+  /// No description provided for @rewardConfirmBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'Et quedaran {points} punts. El teu nivell no baixa.'**
+  String rewardConfirmBody(int points);
+
+  /// No description provided for @voucherHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ensenya aquest codi a la botiga perquè te l\'escanegin.'**
+  String get voucherHint;
+
+  /// No description provided for @voucherExpires.
+  ///
+  /// In ca, this message translates to:
+  /// **'Vàlid fins al {date}'**
+  String voucherExpires(String date);
+
+  /// No description provided for @adminMode.
+  ///
+  /// In ca, this message translates to:
+  /// **'Mode Ajuntament (demo)'**
+  String get adminMode;
+
+  /// No description provided for @adminModeSubtitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Respon les incidències com ho faria l\'equip municipal.'**
+  String get adminModeSubtitle;
+
+  /// No description provided for @adminOpen.
+  ///
+  /// In ca, this message translates to:
+  /// **'Obre el panell de l\'Ajuntament'**
+  String get adminOpen;
+
+  /// No description provided for @adminTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Panell de l\'Ajuntament'**
+  String get adminTitle;
+
+  /// No description provided for @adminEmpty.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hi ha incidències en aquesta fase.'**
+  String get adminEmpty;
+
+  /// No description provided for @adminRespond.
+  ///
+  /// In ca, this message translates to:
+  /// **'Respon'**
+  String get adminRespond;
+
+  /// No description provided for @adminSupports.
+  ///
+  /// In ca, this message translates to:
+  /// **'{count, plural, =1{1 suport} other{{count} suports}}'**
+  String adminSupports(int count);
+
+  /// No description provided for @adminRespondTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Resposta oficial'**
+  String get adminRespondTitle;
+
+  /// No description provided for @adminMessageHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Escriu el missatge per al veí o la veïna'**
+  String get adminMessageHint;
+
+  /// No description provided for @adminPublish.
+  ///
+  /// In ca, this message translates to:
+  /// **'Publica la resposta'**
+  String get adminPublish;
+
+  /// No description provided for @adminTemplateReceived.
+  ///
+  /// In ca, this message translates to:
+  /// **'Hem rebut l\'avís. El revisarem en menys de 48 hores.'**
+  String get adminTemplateReceived;
+
+  /// No description provided for @adminTemplateProgress1.
+  ///
+  /// In ca, this message translates to:
+  /// **'Una brigada hi anirà aquesta setmana.'**
+  String get adminTemplateProgress1;
+
+  /// No description provided for @adminTemplateProgress2.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ho hem passat al servei de neteja.'**
+  String get adminTemplateProgress2;
+
+  /// No description provided for @adminTemplateResolved1.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ja està arreglat. Gràcies per avisar!'**
+  String get adminTemplateResolved1;
+
+  /// No description provided for @adminTemplateResolved2.
+  ///
+  /// In ca, this message translates to:
+  /// **'Resolt. Si torna a passar, avisa\'ns.'**
+  String get adminTemplateResolved2;
 }
 
 class _AppLocalizationsDelegate
