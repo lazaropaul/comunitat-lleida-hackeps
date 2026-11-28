@@ -32,23 +32,40 @@ class Page(BaseModel, Generic[T]):  # noqa: UP046 (pydantic generic models)
 
 
 Cursor = tuple[datetime, uuid.UUID]
+CursorValue = datetime | uuid.UUID | int
+TIME_ID: tuple[type, ...] = (datetime, uuid.UUID)
 
 
-def encode_cursor(timestamp: datetime, item_id: uuid.UUID) -> str:
-    raw = json.dumps([timestamp.isoformat(), str(item_id)]).encode()
+def encode_cursor(*values: CursorValue) -> str:
+    raw = json.dumps([v if isinstance(v, int) else str(v) for v in values]).encode()
     return base64.urlsafe_b64encode(raw).decode().rstrip("=")
 
 
-def decode_cursor(cursor: str | None) -> Cursor | None:
+def _parse(value: object, kind: type) -> CursorValue:
+    if kind is int:
+        if type(value) is not int:
+            raise TypeError("expected int")
+        return value
+    if not isinstance(value, str):
+        raise TypeError("expected string")
+    if kind is uuid.UUID:
+        return uuid.UUID(value)
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None:
+        raise ValueError("naive timestamp")
+    return parsed
+
+
+def decode_cursor(cursor: str | None, kinds: tuple[type, ...] = TIME_ID) -> tuple | None:
+    """Decode a cursor holding values of the given types, e.g. (int, datetime, uuid.UUID)."""
     if cursor is None:
         return None
     try:
         padded = cursor + "=" * (-len(cursor) % 4)
-        timestamp, item_id = json.loads(base64.urlsafe_b64decode(padded))
-        parsed = datetime.fromisoformat(timestamp)
-        if parsed.tzinfo is None:
-            raise ValueError("naive timestamp")
-        return parsed, uuid.UUID(item_id)
+        values = json.loads(base64.urlsafe_b64decode(padded))
+        if not isinstance(values, list) or len(values) != len(kinds):
+            raise ValueError("wrong shape")
+        return tuple(_parse(v, k) for v, k in zip(values, kinds, strict=True))
     except (ValueError, TypeError):  # includes JSONDecodeError and bad base64
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="invalid_cursor") from None
 
@@ -56,7 +73,7 @@ def decode_cursor(cursor: str | None) -> Cursor | None:
 def paginate[R](
     rows: Sequence[R],
     limit: int,
-    cursor_of: Callable[[R], Cursor],
+    cursor_of: Callable[[R], tuple[CursorValue, ...]],
 ) -> tuple[Sequence[R], str | None]:
     """`rows` must hold up to limit + 1 items. The extra one only tells us there's a next page."""
     if len(rows) <= limit:

@@ -8,8 +8,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Follow, Like, Report, ReportPhoto, User
 
-# Fixed base time, so ordering in tests is explicit and never depends on now().
-BASE_TIME = datetime(2026, 11, 1, 12, 0, tzinfo=UTC)
+# Fixed base time, so ordering in tests never depends on now(). It is far in the future
+# on purpose: test reports are then always "newest", even with demo data in the database.
+BASE_TIME = datetime(2099, 1, 1, 12, 0, tzinfo=UTC)
 
 # Plaça de la Paeria, Lleida
 PAERIA = (41.6146, 0.6237)

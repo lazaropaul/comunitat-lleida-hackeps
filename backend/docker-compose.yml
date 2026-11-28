@@ -1,0 +1,11 @@
+# Run the API locally in a container:  docker compose up --build
+# The database is Tiger Data (DATABASE_URL in .env), so no database container is needed.
+services:
+  api:
+    build: .
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./media:/app/media  # keep uploaded photos between restarts
+    restart: unless-stopped

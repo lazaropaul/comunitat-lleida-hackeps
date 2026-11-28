@@ -5,13 +5,15 @@ from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+
 
 class Settings(BaseSettings):
     """App settings, read from environment variables or a `.env` file."""
 
     # backend/.env, found the same way whatever directory you run from.
     model_config = SettingsConfigDict(
-        env_file=Path(__file__).resolve().parents[2] / ".env",
+        env_file=BACKEND_DIR / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -27,6 +29,19 @@ class Settings(BaseSettings):
     # Auth0. Both values are public; the backend needs no Auth0 secret.
     auth0_domain: str = Field(min_length=1, examples=["your-tenant.eu.auth0.com"])
     auth0_audience: str = Field(min_length=1, examples=["https://api.comunitat-lleida"])
+
+    # Photo uploads, stored on local disk for now and served at /media.
+    media_dir: Path = BACKEND_DIR / "media"
+    max_photo_bytes: int = 10 * 1024 * 1024
+    max_photos_per_report: int = 6
+    photo_max_side_px: int = 1600
+
+    # Reports must be inside this box: the municipality of Lleida, including Raimat and
+    # Sucs, with a margin.
+    city_min_lat: float = 41.54
+    city_max_lat: float = 41.74
+    city_min_lng: float = 0.40
+    city_max_lng: float = 0.72
 
     # Comma-separated list of allowed CORS origins ("*" while developing).
     cors_origins: str = "*"
@@ -62,6 +77,12 @@ class Settings(BaseSettings):
     @property
     def auth0_jwks_url(self) -> str:
         return f"https://{self.auth0_domain}/.well-known/jwks.json"
+
+    def is_inside_city(self, lat: float, lng: float) -> bool:
+        return (
+            self.city_min_lat <= lat <= self.city_max_lat
+            and self.city_min_lng <= lng <= self.city_max_lng
+        )
 
     @property
     def cors_origin_list(self) -> list[str]:
