@@ -4,14 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../data/incident_repository.dart';
 import '../data/poi_repository.dart';
+import '../data/user_identity.dart';
 import '../location/location_service.dart';
+import '../models/incident.dart';
 import '../models/poi.dart';
 import 'add_container_sheet.dart';
+import 'incident_card.dart';
+import 'report_incident_sheet.dart';
 
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key, required this.repository});
+  const MapScreen({super.key, required this.repository, required this.incidents});
   final PoiRepository repository;
+  final IncidentRepository incidents;
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -35,11 +41,113 @@ class _MapScreenState extends State<MapScreen> {
   LatLng? _userPos;
   bool _centerOnNextFix = false;
 
+  List<Incident> _incidents = [];
+  bool _showIncidents = true;
+  String? _userId;
+
   @override
   void initState() {
     super.initState();
     _load();
+    _loadIncidents();
     _initLocation();
+    UserIdentity.load().then((id) {
+      if (mounted) setState(() => _userId = id);
+    });
+  }
+
+  /// authorId vacío = reportada antes de tener identidad; en el almacén
+  /// local solo puede ser de este dispositivo.
+  bool _isMine(Incident i) => i.authorId.isEmpty || i.authorId == _userId;
+
+  bool _supportedByMe(Incident i) => _userId != null && i.supporters.contains(_userId);
+
+  Future<void> _toggleSupport(Incident i) async {
+    final me = _userId;
+    if (me == null || _isMine(i)) return;
+    final on = !i.supporters.contains(me);
+    try {
+      final updated = await widget.incidents.setSupport(i.id, me, supported: on);
+      if (!mounted) return;
+      setState(() => _incidents = [for (final x in _incidents) x.id == updated.id ? updated : x]);
+      _snack(on ? 'Gràcies pel teu suport!' : 'Has retirat el teu suport');
+    } catch (e) {
+      if (mounted) _snack('No s\'ha pogut desar: $e');
+    }
+  }
+
+  /// Pide confirmación y borra. Devuelve true si se ha borrado.
+  Future<bool> _deleteIncident(Incident i) async {
+    if (!_isMine(i)) return false;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Esborrar la incidència?'),
+        content: Text([
+          if (i.supportCount > 0) 'Altres persones hi han donat suport (${i.supportCount}).',
+          'Això no es pot desfer.',
+        ].join(' ')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel·lar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Esborrar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return false;
+    try {
+      await widget.incidents.delete(i.id);
+    } catch (e) {
+      if (mounted) _snack('No s\'ha pogut esborrar: $e');
+      return false;
+    }
+    if (!mounted) return false;
+    setState(() => _incidents = _incidents.where((x) => x.id != i.id).toList());
+    _snack('Incidència esborrada');
+    return true;
+  }
+
+  Widget _incidentCard(Incident i, {required VoidCallback onChanged, VoidCallback? onDeleted}) =>
+      IncidentCard(
+        incident: i,
+        isMine: _isMine(i),
+        supportedByMe: _supportedByMe(i),
+        onToggleSupport: _userId == null
+            ? null
+            : () async {
+                await _toggleSupport(i);
+                onChanged();
+              },
+        onDelete: () async {
+          if (await _deleteIncident(i)) (onDeleted ?? onChanged)();
+        },
+      );
+
+  Future<void> _loadIncidents() async {
+    try {
+      final list = await widget.incidents.fetchAll();
+      if (mounted) setState(() => _incidents = list);
+    } catch (_) {
+      if (mounted) _snack('No s\'han pogut carregar les incidències');
+    }
+  }
+
+  List<Incident> _openIncidentsFor(Poi p) =>
+      _incidents.where((i) => i.isOpen && i.poiId == p.id).toList();
+
+  /// Incidencias en la calle (sin contenedor/parada) visibles en pantalla.
+  List<Incident> get _visibleStreetIncidents {
+    if (!_showIncidents || _zoom < _minZoomForMarkers) return const [];
+    final bounds = _bounds;
+    return _incidents
+        .where((i) =>
+            i.isOpen && i.poiId == null && (bounds == null || bounds.contains(i.position)))
+        .toList();
   }
 
   @override
@@ -113,18 +221,128 @@ class _MapScreenState extends State<MapScreen> {
   static const _duplicateRadiusMeters = 10.0;
   static const _distance = Distance();
 
+  /// Posición GPS actual, o null (tras pedir permiso y avisar) si aún no hay.
+  Future<LatLng?> _currentPosition() async {
+    final pos = _userPos;
+    if (pos != null) return pos;
+    if (await _requestLocation()) {
+      _centerOnNextFix = true;
+      _startTracking();
+      _snack('Buscant la teva ubicació… torna-ho a provar en uns segons');
+    }
+    return null;
+  }
+
+  void _openAddMenu() {
+    showModalBottomSheet(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.add_location_alt),
+              title: const Text('Afegir contenidor'),
+              subtitle: const Text('A la teva ubicació actual'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _addContainer();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.report_outlined, color: incidentColor),
+              title: const Text('Reportar incidència aquí'),
+              subtitle: const Text('Forats, enllumenat, abocaments…'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _reportIncident(null);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static const _maxReportDistanceMeters = 100.0;
+  static const _streetDuplicateRadiusMeters = 20.0;
+
+  /// Reporta sobre [poi], o en la calle (posición del usuario) si es null.
+  /// Para un contenedor o parada hay que estar a menos de 100 m.
+  Future<void> _reportIncident(Poi? poi) async {
+    final me = await _currentPosition();
+    if (me == null || !mounted) return;
+    if (poi != null && _distance(me, poi.position) > _maxReportDistanceMeters) {
+      _snack('Has d\'estar a menys de 100 m per reportar-ho');
+      return;
+    }
+
+    final target = poi == null
+        ? IncidentTarget.street
+        : poi.layer == PoiLayer.busStop
+            ? IncidentTarget.busStop
+            : IncidentTarget.container;
+    final draft = await showModalBottomSheet<IncidentDraft>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => ReportIncidentSheet(target: target, placeName: poi?.title),
+    );
+    if (draft == null || !mounted) return;
+
+    final position = poi?.position ?? me;
+    final existing = _incidents
+        .where((i) =>
+            i.isOpen &&
+            i.type == draft.type &&
+            (poi != null
+                ? i.poiId == poi.id
+                : i.poiId == null &&
+                    _distance(i.position, position) <= _streetDuplicateRadiusMeters))
+        .firstOrNull;
+    if (existing != null) {
+      // En lugar de duplicarla, se ofrece apoyar la que ya existe.
+      final canSupport = !_isMine(existing) && !_supportedByMe(existing);
+      _snack(
+        canSupport
+            ? 'Ja està reportada. Pots donar-hi suport.'
+            : 'Aquesta incidència ja està reportada. Gràcies!',
+        action: canSupport
+            ? SnackBarAction(label: 'Hi dono suport', onPressed: () => _toggleSupport(existing))
+            : null,
+      );
+      return;
+    }
+
+    final now = DateTime.now();
+    final incident = Incident(
+      id: 'inc-${now.microsecondsSinceEpoch}',
+      type: draft.type,
+      position: position,
+      createdAt: now,
+      poiId: poi?.id,
+      description: draft.description,
+      authorId: _userId ?? '',
+      photo: draft.photo,
+    );
+    try {
+      await widget.incidents.add(incident);
+    } catch (e) {
+      if (mounted) _snack('No s\'ha pogut desar: $e');
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _incidents = [..._incidents, incident];
+      _showIncidents = true;
+    });
+    _snack('Incidència reportada. Gràcies!');
+  }
+
   /// El contenedor se guarda en la posición GPS del usuario: hay que estar
   /// delante para añadirlo, lo que dificulta inventarse puntos.
   Future<void> _addContainer() async {
-    final pos = _userPos;
-    if (pos == null) {
-      if (await _requestLocation()) {
-        _centerOnNextFix = true;
-        _startTracking();
-        _snack('Buscant la teva ubicació… torna-ho a provar en uns segons');
-      }
-      return;
-    }
+    final pos = await _currentPosition();
+    if (pos == null || !mounted) return;
 
     final draft = await showModalBottomSheet<ContainerDraft>(
       context: context,
@@ -239,7 +457,13 @@ class _MapScreenState extends State<MapScreen> {
                 userAgentPackageName: 'cat.lleida.civic',
               ),
               MarkerLayer(
-                markers: [for (final p in _visiblePois) _marker(p)],
+                markers: [
+                  for (final p in _visiblePois)
+                    _marker(p, _showIncidents ? _openIncidentsFor(p).length : 0),
+                ],
+              ),
+              MarkerLayer(
+                markers: [for (final i in _visibleStreetIncidents) _incidentMarker(i)],
               ),
               if (_userPos != null)
                 MarkerLayer(markers: [_userMarker(_userPos!)]),
@@ -260,9 +484,9 @@ class _MapScreenState extends State<MapScreen> {
         children: [
           FloatingActionButton.small(
             heroTag: 'add',
-            tooltip: 'Afegir contenidor',
-            onPressed: _addContainer,
-            child: const Icon(Icons.add_location_alt),
+            tooltip: 'Afegir contenidor o incidència',
+            onPressed: _openAddMenu,
+            child: const Icon(Icons.add),
           ),
           const SizedBox(height: 12),
           FloatingActionButton(
@@ -290,33 +514,86 @@ class _MapScreenState extends State<MapScreen> {
         ),
       );
 
-  Marker _marker(Poi p) => Marker(
+  /// [openIncidents] > 0 muestra un número rojo encima del marcador.
+  Marker _marker(Poi p, int openIncidents) => Marker(
         point: p.position,
         width: 32,
         height: 32,
         child: GestureDetector(
           onTap: () => _openPoiSheet(p),
-          child: Container(
-            decoration: BoxDecoration(
-              color: p.layer.color,
-              shape: BoxShape.circle,
-              // Vora daurada = afegit per un ciutadà, pendent de validació.
-              border: Border.all(color: p.isUserAdded ? Colors.amber : Colors.white, width: 2),
-              boxShadow: const [BoxShadow(blurRadius: 3, color: Colors.black26)],
-            ),
-            child: Icon(p.layer.icon, color: Colors.white, size: 18),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: p.layer.color,
+                  shape: BoxShape.circle,
+                  // Vora daurada = afegit per un ciutadà, pendent de validació.
+                  border: Border.all(color: p.isUserAdded ? Colors.amber : Colors.white, width: 2),
+                  boxShadow: const [BoxShadow(blurRadius: 3, color: Colors.black26)],
+                ),
+                child: Icon(p.layer.icon, color: Colors.white, size: 18),
+              ),
+              if (openIncidents > 0)
+                Positioned(top: -5, right: -5, child: _CountBadge(openIncidents)),
+            ],
           ),
         ),
       );
 
+  Marker _incidentMarker(Incident i) => Marker(
+        point: i.position,
+        width: 32,
+        height: 32,
+        child: GestureDetector(
+          onTap: () => _openIncidentSheet(i),
+          child: Container(
+            decoration: BoxDecoration(
+              color: incidentColor,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.white, width: 2),
+              boxShadow: const [BoxShadow(blurRadius: 3, color: Colors.black26)],
+            ),
+            child: Icon(i.type.icon, color: Colors.white, size: 18),
+          ),
+        ),
+      );
+
+  void _openIncidentSheet(Incident incident) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => StatefulBuilder(builder: (sheetContext, setSheet) {
+        // Releer: tras apoyar, la incidencia de la lista ya es otra instancia.
+        final i = _incidents.firstWhere((x) => x.id == incident.id, orElse: () => incident);
+        return _SheetBody(children: [
+          _incidentCard(
+            i,
+            onChanged: () {
+              if (sheetContext.mounted) setSheet(() {});
+            },
+            onDeleted: () {
+              if (sheetContext.mounted) Navigator.pop(sheetContext);
+            },
+          ),
+        ]);
+      }),
+    );
+  }
+
   void _openPoiSheet(Poi p) {
     showModalBottomSheet(
       context: context,
-      builder: (_) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+      isScrollControlled: true,
+      builder: (_) => StatefulBuilder(builder: (sheetContext, setSheet) {
+        void refresh() {
+          if (sheetContext.mounted) setSheet(() {});
+        }
+
+        final open = _openIncidentsFor(p);
+        return _SheetBody(
           children: [
             Row(children: [
               Icon(p.layer.icon, color: p.layer.color),
@@ -338,21 +615,24 @@ class _MapScreenState extends State<MapScreen> {
             if (p.tags['opening_hours'] != null) Text('Horari: ${p.tags['opening_hours']}'),
             if (p.tags['route_ref'] != null) Text('Línies: ${p.tags['route_ref']}'),
             if (p.tags['operator'] != null) Text('Operador: ${p.tags['operator']}'),
+            if (open.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text('Incidències obertes (${open.length})',
+                  style: Theme.of(context).textTheme.titleSmall),
+              for (final i in open) _incidentCard(i, onChanged: refresh),
+            ],
             const SizedBox(height: 16),
             FilledButton.icon(
               icon: const Icon(Icons.report_outlined),
               label: const Text('Reportar incidència'),
               onPressed: () {
-                Navigator.pop(context);
-                // TODO: flujo de incidencias (pendiente del backend).
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Incidències: properament')),
-                );
+                Navigator.pop(sheetContext);
+                _reportIncident(p);
               },
             ),
           ],
-        ),
-      ),
+        );
+      }),
     );
   }
 
@@ -380,11 +660,61 @@ class _MapScreenState extends State<MapScreen> {
                   setSheet(() {});
                 },
               ),
+            const Divider(),
+            CheckboxListTile(
+              value: _showIncidents,
+              secondary: const Icon(Icons.report_outlined, color: incidentColor),
+              title: const Text('Incidències'),
+              subtitle: Text('${_incidents.where((i) => i.isOpen).length} obertes'),
+              onChanged: (on) {
+                setState(() => _showIncidents = on ?? false);
+                setSheet(() {});
+              },
+            ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Contenido de ficha inferior con scroll, para fichas con fotos o muchas
+/// incidencias.
+class _SheetBody extends StatelessWidget {
+  const _SheetBody({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: children,
+          ),
+        ),
+      );
+}
+
+class _CountBadge extends StatelessWidget {
+  const _CountBadge(this.count);
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+        decoration: BoxDecoration(
+          color: Colors.red,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: Colors.white, width: 1.5),
+        ),
+        alignment: Alignment.center,
+        child: Text('$count',
+            style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+      );
 }
 
 class _Hint extends StatelessWidget {

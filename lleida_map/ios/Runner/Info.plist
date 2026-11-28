@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Fem servir la càmera per adjuntar fotos a les incidències que reportes.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Pots triar una foto de la galeria per adjuntar-la a una incidència.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Fem servir la teva ubicació per mostrar-te al mapa i validar els avisos que reportes.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

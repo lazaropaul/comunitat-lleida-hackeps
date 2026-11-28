@@ -24,3 +24,16 @@ Dins del `<dict>` principal:
 <key>NSLocationWhenInUseUsageDescription</key>
 <string>Fem servir la teva ubicació per mostrar-te al mapa i validar els avisos que reportes.</string>
 ```
+
+### Càmera i galeria (fotos de les incidències)
+
+També a `ios/Runner/Info.plist` (Android no necessita permisos extra per a `image_picker`):
+
+```xml
+<key>NSCameraUsageDescription</key>
+<string>Fem servir la càmera per adjuntar fotos a les incidències que reportes.</string>
+<key>NSPhotoLibraryUsageDescription</key>
+<string>Pots triar una foto de la galeria per adjuntar-la a una incidència.</string>
+```
+
+Aquests canvis ja estan aplicats als fitxers d'aquest repositori.

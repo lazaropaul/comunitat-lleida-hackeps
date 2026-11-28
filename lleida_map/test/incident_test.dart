@@ -1,0 +1,106 @@
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:lleida_civic/data/incident_repository.dart';
+import 'package:lleida_civic/data/user_identity.dart';
+import 'package:lleida_civic/models/incident.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  final sample = Incident(
+    id: 'inc-1',
+    type: IncidentType.contenidorPle,
+    position: const LatLng(41.6176, 0.62),
+    createdAt: DateTime(2026, 11, 28, 17, 30),
+    poiId: 'osm-node-123',
+    description: 'Desborda des d\'ahir',
+  );
+
+  test('Incident survives a JSON round trip (backend contract)', () {
+    final back = Incident.fromJson(sample.toJson());
+    expect(back.id, sample.id);
+    expect(back.type, IncidentType.contenidorPle);
+    expect(back.position, sample.position);
+    expect(back.createdAt, sample.createdAt);
+    expect(back.poiId, sample.poiId);
+    expect(back.description, sample.description);
+    expect(back.isOpen, isTrue);
+  });
+
+  test('each target only offers types that make sense for it', () {
+    final bus = IncidentType.forTarget(IncidentTarget.busStop);
+    expect(bus, contains(IncidentType.paradaMalmesa));
+    expect(bus, isNot(contains(IncidentType.contenidorPle)));
+    expect(bus, isNot(contains(IncidentType.calcada)));
+
+    final street = IncidentType.forTarget(IncidentTarget.street);
+    expect(street, containsAll([IncidentType.calcada, IncidentType.abocament]));
+    expect(street, isNot(contains(IncidentType.contenidorTrencat)));
+
+    for (final t in IncidentTarget.values) {
+      expect(IncidentType.forTarget(t), contains(IncidentType.altres));
+    }
+  });
+
+  test('LocalIncidentRepository persists reported incidents', () async {
+    SharedPreferences.setMockInitialValues({});
+    await LocalIncidentRepository().add(sample);
+    final loaded = await LocalIncidentRepository().fetchAll();
+    expect(loaded.single.id, 'inc-1');
+    expect(loaded.single.poiId, 'osm-node-123');
+  });
+
+  test('photo, author and supporters survive the JSON round trip', () {
+    final withPhoto = Incident(
+      id: 'inc-2',
+      type: IncidentType.calcada,
+      position: const LatLng(41.6, 0.6),
+      createdAt: DateTime(2026, 11, 28),
+      authorId: 'u-me',
+      supporters: const ['u-a', 'u-b'],
+      photo: Uint8List.fromList([0xFF, 0xD8, 0xFF, 0x00, 0x42]),
+    );
+    final back = Incident.fromJson(withPhoto.toJson());
+    expect(back.authorId, 'u-me');
+    expect(back.supporters, ['u-a', 'u-b']);
+    expect(back.supportCount, 2);
+    expect(back.photo, withPhoto.photo);
+  });
+
+  test('old stored incidents without the new fields still load', () {
+    final json = sample.toJson()
+      ..remove('author_id')
+      ..remove('supporters')
+      ..remove('photo');
+    final back = Incident.fromJson(json);
+    expect(back.authorId, '');
+    expect(back.supporters, isEmpty);
+    expect(back.photo, isNull);
+  });
+
+  test('support is toggled once per user, and delete removes the incident', () async {
+    SharedPreferences.setMockInitialValues({});
+    final repo = LocalIncidentRepository();
+    await repo.add(sample);
+
+    await repo.setSupport('inc-1', 'u-a', supported: true);
+    final twice = await repo.setSupport('inc-1', 'u-a', supported: true);
+    expect(twice.supporters, ['u-a']); // apoyar dos veces no cuenta doble
+
+    await repo.setSupport('inc-1', 'u-b', supported: true);
+    final removed = await repo.setSupport('inc-1', 'u-a', supported: false);
+    expect(removed.supporters, ['u-b']);
+    expect((await repo.fetchAll()).single.supporters, ['u-b']);
+
+    await repo.delete('inc-1');
+    expect(await repo.fetchAll(), isEmpty);
+  });
+
+  test('UserIdentity is generated once and then stays the same', () async {
+    SharedPreferences.setMockInitialValues({});
+    final first = await UserIdentity.load();
+    expect(first, startsWith('u-'));
+    expect(await UserIdentity.load(), first);
+  });
+}
