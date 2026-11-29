@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../features/feed/l10n_labels.dart';
+import '../l10n/l10n.dart';
+import '../l10n/map_labels.dart';
 import '../models/incident.dart';
 
 /// Tarjeta de una incidencia: contadores de apoyo, votar la de otro
@@ -28,6 +31,7 @@ class IncidentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final i = incident;
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 6),
       child: Padding(
@@ -38,14 +42,14 @@ class IncidentCard extends StatelessWidget {
             Row(children: [
               Icon(i.type.icon, color: incidentColor),
               const SizedBox(width: 8),
-              Expanded(child: Text(i.type.label, style: theme.textTheme.titleMedium)),
+              Expanded(child: Text(i.type.localized(l), style: theme.textTheme.titleMedium)),
               if (isMine)
-                const Chip(label: Text('Teva'), visualDensity: VisualDensity.compact),
+                Chip(label: Text(l.incidentMine), visualDensity: VisualDensity.compact),
               if (i.isDemo)
-                const Chip(label: Text('Exemple'), visualDensity: VisualDensity.compact),
+                Chip(label: Text(l.incidentExample), visualDensity: VisualDensity.compact),
             ]),
             const SizedBox(height: 4),
-            Text('${i.dateLabel} · ${_statusLabel(i.status)}',
+            Text('${i.dateLabel} · ${i.status.localized(l)}',
                 style: theme.textTheme.bodySmall),
             if (i.description.isNotEmpty) ...[
               const SizedBox(height: 6),
@@ -72,20 +76,20 @@ class IncidentCard extends StatelessWidget {
               _VoteCount(
                 icon: Icons.thumb_up_alt_outlined,
                 count: i.supportCount,
-                tooltip: _people(i.supportCount, 'hi dona suport', 'hi donen suport'),
+                tooltip: l.incidentPeopleSeen(i.supportCount),
               ),
               const SizedBox(width: 16),
               _VoteCount(
                 icon: Icons.thumb_down_alt_outlined,
                 count: i.rejectCount,
-                tooltip: _people(i.rejectCount, 'no hi dona suport', 'no hi donen suport'),
+                tooltip: l.incidentPeopleNotSeen(i.rejectCount),
               ),
               const Spacer(),
               if (isMine)
                 TextButton.icon(
                   style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
                   icon: const Icon(Icons.delete_outline),
-                  label: const Text('Esborrar'),
+                  label: Text(l.mapDelete),
                   onPressed: onDelete,
                 ),
             ]),
@@ -97,7 +101,7 @@ class IncidentCard extends StatelessWidget {
                     selected: myVote == Vote.suport,
                     icon: Icons.thumb_up_alt_outlined,
                     selectedIcon: Icons.thumb_up_alt,
-                    label: 'Sí, ho he vist',
+                    label: l.incidentSeen,
                     onPressed: onVote == null ? null : () => onVote!(Vote.suport),
                   ),
                 ),
@@ -107,7 +111,7 @@ class IncidentCard extends StatelessWidget {
                     selected: myVote == Vote.noSuport,
                     icon: Icons.thumb_down_alt_outlined,
                     selectedIcon: Icons.thumb_down_alt,
-                    label: 'No, no ho he vist',
+                    label: l.incidentNotSeen,
                     onPressed: onVote == null ? null : () => onVote!(Vote.noSuport),
                   ),
                 ),
@@ -118,15 +122,6 @@ class IncidentCard extends StatelessWidget {
       ),
     );
   }
-
-  static String _people(int n, String one, String many) =>
-      n == 1 ? '1 persona $one' : '$n persones $many';
-
-  static String _statusLabel(IncidentStatus s) => switch (s) {
-        IncidentStatus.oberta => 'oberta',
-        IncidentStatus.enCurs => 'en curs',
-        IncidentStatus.resolta => 'resolta',
-      };
 
   /// La foto desada al dispositiu o, si ve del backend, la del servidor.
   static ImageProvider? _photo(Incident i) {

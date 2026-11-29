@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+import '../l10n/map_labels.dart';
 import '../models/poi.dart';
 
 /// Lo que el usuario rellena al añadir un contenedor.
@@ -41,6 +43,7 @@ class _AddContainerSheetState extends State<AddContainerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.l10n;
     return Padding(
       // Deja sitio al teclado cuando se escribe la indicación.
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
@@ -48,10 +51,10 @@ class _AddContainerSheetState extends State<AddContainerSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Afegir contenidor', style: Theme.of(context).textTheme.titleLarge),
+          Text(t.mapAddContainer, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 4),
-          Text('${widget.atChosenPoint ? 'Es desarà al punt que has triat al mapa.' : 'Es desarà a la teva ubicació actual.'} '
-              'Si és una illa de contenidors, marca totes les fraccions.'),
+          Text('${widget.atChosenPoint ? t.containerSavedAtPoint : t.containerSavedAtLocation} '
+              '${t.containerIslandHint}'),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -60,7 +63,7 @@ class _AddContainerSheetState extends State<AddContainerSheet> {
               for (final l in _options)
                 FilterChip(
                   avatar: Icon(l.icon, color: l.color, size: 18),
-                  label: Text(l.label),
+                  label: Text(l.localized(t)),
                   selected: _selected.contains(l),
                   onSelected: (on) => setState(() => on ? _selected.add(l) : _selected.remove(l)),
                 ),
@@ -70,16 +73,16 @@ class _AddContainerSheetState extends State<AddContainerSheet> {
           TextField(
             controller: _note,
             maxLength: 120,
-            decoration: const InputDecoration(
-              labelText: 'Indicacions (opcional)',
-              hintText: 'Ex.: davant del número 12',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: t.containerNotes,
+              hintText: t.containerNotesHint,
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 8),
           FilledButton.icon(
             icon: const Icon(Icons.add_location_alt),
-            label: const Text('Afegir'),
+            label: Text(t.containerAdd),
             onPressed: _selected.isEmpty
                 ? null
                 : () => Navigator.pop(context, ContainerDraft({..._selected}, _note.text.trim())),

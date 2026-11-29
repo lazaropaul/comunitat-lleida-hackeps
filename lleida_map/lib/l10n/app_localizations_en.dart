@@ -953,7 +953,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminDemoData =>
-      'Demo data for the last 30 days, plus current reports.';
+      'Current reports, by the neighbourhood of the person who reported them.';
 
   @override
   String get officialProofPhoto => 'Proof it\'s fixed';
@@ -1076,4 +1076,634 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionFailed => 'Couldn\'t save. Please try again.';
+
+  @override
+  String get mapVoteSeen => 'Thanks! You confirmed you\'ve seen it';
+
+  @override
+  String get mapVoteNotSeen => 'You said you haven\'t seen it';
+
+  @override
+  String get mapVoteRemoved => 'You removed your vote';
+
+  @override
+  String mapSaveFailed(String error) {
+    return 'Couldn\'t save: $error';
+  }
+
+  @override
+  String mapDeleteFailed(String error) {
+    return 'Couldn\'t delete: $error';
+  }
+
+  @override
+  String get mapDeleteTitle => 'Delete this report?';
+
+  @override
+  String mapDeleteHasVotes(int support, int against) {
+    return 'Other people have voted on it ($support for, $against against).';
+  }
+
+  @override
+  String get mapDeleteCannotUndo => 'This can\'t be undone.';
+
+  @override
+  String get mapDelete => 'Delete';
+
+  @override
+  String get mapIncidentDeleted => 'Report deleted';
+
+  @override
+  String get mapIncidentsLoadFailed => 'Couldn\'t load the reports';
+
+  @override
+  String get mapLocationServiceOff => 'Location is turned off on this device';
+
+  @override
+  String get mapLocationDeniedForever => 'Location permission denied';
+
+  @override
+  String get mapLocationNeeded => 'Location permission is needed';
+
+  @override
+  String get mapSettings => 'Settings';
+
+  @override
+  String get mapLocating => 'Finding your location… try again in a few seconds';
+
+  @override
+  String get mapAddContainer => 'Add a container';
+
+  @override
+  String get mapAddContainerHere => 'Add a container here';
+
+  @override
+  String get mapReportIncident => 'Report a problem';
+
+  @override
+  String get mapReportIncidentHere => 'Report a problem here';
+
+  @override
+  String get mapAtYourLocation => 'At your location';
+
+  @override
+  String get mapAtChosenPoint => 'At the point you chose on the map';
+
+  @override
+  String get mapAlreadyReportedSeen =>
+      'It\'s already reported. Have you seen it too?';
+
+  @override
+  String get mapAlreadyReported => 'This problem is already reported. Thanks!';
+
+  @override
+  String get mapIncidentReported => 'Problem reported. Thanks!';
+
+  @override
+  String get mapContainerDuplicate =>
+      'There\'s already a container of this type within 10 m';
+
+  @override
+  String get mapContainerAdded =>
+      'Container added. Thanks! It\'s waiting to be checked.';
+
+  @override
+  String get mapCenterLleida => 'Centre on Lleida';
+
+  @override
+  String get mapLayers => 'Layers';
+
+  @override
+  String get mapLegend => 'Legend';
+
+  @override
+  String get mapLoadError => 'Couldn\'t load the data';
+
+  @override
+  String get mapAddButton => 'Add a container or a problem';
+
+  @override
+  String get mapMyLocation => 'My location';
+
+  @override
+  String get mapHoursSaved =>
+      'Thanks! Opening hours saved. They\'re waiting to be checked.';
+
+  @override
+  String mapHours(String hours) {
+    return 'Opening hours: $hours';
+  }
+
+  @override
+  String get mapHoursUnavailable => 'Opening hours not available';
+
+  @override
+  String get mapHoursByCitizen =>
+      'Opening hours added by a resident · waiting to be checked';
+
+  @override
+  String get mapAddHours => 'Add opening hours';
+
+  @override
+  String get mapFixHours => 'Fix opening hours';
+
+  @override
+  String mapMobileHours(String hours, int year) {
+    return 'One day a month, $hours ($year calendar)';
+  }
+
+  @override
+  String mapMemberOf(String association) {
+    return 'Member of: $association';
+  }
+
+  @override
+  String get mapAddedByCitizen => 'Added by a resident · waiting to be checked';
+
+  @override
+  String mapAccepts(String fractions) {
+    return 'Takes: $fractions';
+  }
+
+  @override
+  String get mapApproximateLocation => 'Approximate location';
+
+  @override
+  String mapPhone(String phone) {
+    return 'Phone: $phone';
+  }
+
+  @override
+  String mapSource(String source) {
+    return 'Source: $source';
+  }
+
+  @override
+  String mapLines(String lines) {
+    return 'Lines: $lines';
+  }
+
+  @override
+  String mapOperator(String operator) {
+    return 'Operator: $operator';
+  }
+
+  @override
+  String mapOpenIncidents(int count) {
+    return 'Open problems ($count)';
+  }
+
+  @override
+  String get mapOnlyMembers => 'Only member shops';
+
+  @override
+  String get mapNoMembersList => 'No member list has been loaded yet';
+
+  @override
+  String mapMembersOf(String associations) {
+    return 'Members of: $associations';
+  }
+
+  @override
+  String get mapIncidents => 'Problems';
+
+  @override
+  String mapOpenCount(int count) {
+    return '$count open';
+  }
+
+  @override
+  String mapNextDates(int year, String dates) {
+    return 'Next dates $year: $dates';
+  }
+
+  @override
+  String mobileNoMoreVisits(int year) {
+    return 'No more visits in the $year calendar';
+  }
+
+  @override
+  String mobileHereNow(String end) {
+    return 'It\'s here now, until $end';
+  }
+
+  @override
+  String mobileToday(String hours) {
+    return 'Today $hours';
+  }
+
+  @override
+  String mobileTomorrow(String hours) {
+    return 'Tomorrow $hours';
+  }
+
+  @override
+  String mobileNextVisit(String date, String hours) {
+    return 'Next visit: $date, $hours';
+  }
+
+  @override
+  String mobileHoursRange(String start, String end) {
+    return '$start–$end';
+  }
+
+  @override
+  String hoursOpenNow(String time) {
+    return 'Open now · closes at $time';
+  }
+
+  @override
+  String hoursClosedOpens(String when, String time) {
+    return 'Closed · opens $when at $time';
+  }
+
+  @override
+  String get hoursClosed => 'Closed';
+
+  @override
+  String get hoursToday => 'today';
+
+  @override
+  String get hoursTomorrow => 'tomorrow';
+
+  @override
+  String get hoursOpen24 => 'Open 24 hours';
+
+  @override
+  String get hoursDaysShort => 'Mon,Tue,Wed,Thu,Fri,Sat,Sun';
+
+  @override
+  String get incidentMine => 'Yours';
+
+  @override
+  String get incidentExample => 'Example';
+
+  @override
+  String get incidentStatusOpen => 'open';
+
+  @override
+  String get incidentStatusInProgress => 'in progress';
+
+  @override
+  String get incidentStatusResolved => 'fixed';
+
+  @override
+  String incidentPeopleSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people have seen it',
+      one: '1 person has seen it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String incidentPeopleNotSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people haven\'t seen it',
+      one: '1 person hasn\'t seen it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get incidentSeen => 'Yes, I\'ve seen it';
+
+  @override
+  String get incidentNotSeen => 'No, I haven\'t seen it';
+
+  @override
+  String get hoursEditorOpensAt => 'Opens at';
+
+  @override
+  String get hoursEditorClosesAt => 'Closes at';
+
+  @override
+  String get hoursEditorCloseAfterOpen =>
+      'The closing time has to be after the opening time';
+
+  @override
+  String get hoursEditorPickOneDay => 'Mark at least one open day';
+
+  @override
+  String get hoursEditorTitle => 'Opening hours';
+
+  @override
+  String get hoursEditorHint =>
+      'Tap a time slot to change it. The hours will be checked before they\'re confirmed.';
+
+  @override
+  String get hoursEditorCopyMonday => 'Copy Monday to every weekday';
+
+  @override
+  String get hoursEditorSave => 'Save opening hours';
+
+  @override
+  String get hoursEditorAddSlot => 'Add a time slot';
+
+  @override
+  String get reportPhotoError => 'Couldn\'t get the photo';
+
+  @override
+  String get reportAtCurrentLocation => 'At your current location';
+
+  @override
+  String get reportDescription => 'Description';
+
+  @override
+  String get reportDescriptionOptional => 'Description (optional)';
+
+  @override
+  String get reportRemovePhoto => 'Remove photo';
+
+  @override
+  String get reportTakePhoto => 'Take a photo';
+
+  @override
+  String get reportGallery => 'Gallery';
+
+  @override
+  String get containerSavedAtPoint =>
+      'It will be saved at the point you chose on the map.';
+
+  @override
+  String get containerSavedAtLocation =>
+      'It will be saved at your current location.';
+
+  @override
+  String get containerIslandHint =>
+      'If it\'s a group of containers, tick every type.';
+
+  @override
+  String get containerNotes => 'Directions (optional)';
+
+  @override
+  String get containerNotesHint => 'E.g. opposite number 12';
+
+  @override
+  String get containerAdd => 'Add';
+
+  @override
+  String get legendIntro =>
+      'From far away, nearby points are grouped in a bubble with a number. Tap one to see its details. You can hide types of points with the layers button.';
+
+  @override
+  String get legendPoints => 'Map points';
+
+  @override
+  String get legendMarks => 'Marks';
+
+  @override
+  String get legendCluster =>
+      'A group of nearby points: the number says how many. Tap it or zoom in to split them';
+
+  @override
+  String get legendUserAdded =>
+      'Gold border: container added by a resident, waiting to be checked';
+
+  @override
+  String get legendIncidentCount => 'Red number: open problems at that point';
+
+  @override
+  String get legendStreetIncident =>
+      'Orange square: a problem in the street. The icon shows the type (pothole, street light, dumping…)';
+
+  @override
+  String get legendYou => 'Your location';
+
+  @override
+  String get legendBusStop => 'Bus stop';
+
+  @override
+  String get legendFood =>
+      'Local food shops: bakeries, greengrocers, butchers…';
+
+  @override
+  String get legendClothes => 'Local clothes, shoes and accessories shops';
+
+  @override
+  String get legendElectro => 'Local appliance, electronics and phone shops';
+
+  @override
+  String get legendBeauty =>
+      'Hairdressers, beauty, perfume and household shops';
+
+  @override
+  String get legendOtherShops =>
+      'Other local shops (hardware stores, florists…)';
+
+  @override
+  String get legendEnvasos =>
+      'Yellow container: plastic packaging, cans and cartons';
+
+  @override
+  String get legendPaper => 'Blue container: paper and cardboard';
+
+  @override
+  String get legendVidre => 'Green container: glass';
+
+  @override
+  String get legendOrganica => 'Brown container: food waste';
+
+  @override
+  String get legendRebuig => 'Grey container: general waste';
+
+  @override
+  String get legendIlla => 'Group of containers: several types together';
+
+  @override
+  String get legendDeixalleria => 'Recycling centre, with opening hours';
+
+  @override
+  String get legendDeixalleriaMobil =>
+      'Mobile recycling centre stop (one day a month)';
+
+  @override
+  String get legendAltres =>
+      'Other recycling points (clothes, oil, batteries…)';
+
+  @override
+  String get cameraNotFound => 'No camera found';
+
+  @override
+  String get cameraPermission =>
+      'Camera permission is needed. Turn it on in the browser\'s address bar.';
+
+  @override
+  String cameraOpenFailedCode(String code) {
+    return 'Couldn\'t open the camera ($code)';
+  }
+
+  @override
+  String get cameraOpenFailed => 'Couldn\'t open the camera';
+
+  @override
+  String get cameraCaptureFailed => 'Couldn\'t take the photo';
+
+  @override
+  String get cameraTitle => 'Take a photo';
+
+  @override
+  String get cameraShutter => 'Take the photo';
+
+  @override
+  String get layerBusStop => 'Bus stops';
+
+  @override
+  String get layerFood => 'Food';
+
+  @override
+  String get layerClothes => 'Clothes and accessories';
+
+  @override
+  String get layerElectro => 'Appliances and electronics';
+
+  @override
+  String get layerBeauty => 'Beauty';
+
+  @override
+  String get layerOtherShops => 'Other shops';
+
+  @override
+  String get layerEnvasos => 'Packaging';
+
+  @override
+  String get layerPaper => 'Paper';
+
+  @override
+  String get layerVidre => 'Glass';
+
+  @override
+  String get layerOrganica => 'Food waste';
+
+  @override
+  String get layerRebuig => 'General waste';
+
+  @override
+  String get layerIlla => 'Group of containers';
+
+  @override
+  String get layerDeixalleria => 'Recycling centre';
+
+  @override
+  String get layerDeixalleriaMobil => 'Mobile recycling centre';
+
+  @override
+  String get layerAltres => 'Other';
+
+  @override
+  String get mapPoisLoadFailed => 'Couldn\'t load the map points';
+
+  @override
+  String get apiErrorOffline => 'Can\'t reach the server';
+
+  @override
+  String get apiErrorSignIn => 'You need to sign in';
+
+  @override
+  String get apiErrorOnboarding => 'Choose a username first';
+
+  @override
+  String get apiErrorForbidden => 'You\'re not allowed to do this';
+
+  @override
+  String get apiErrorRewardGone => 'This reward is no longer available';
+
+  @override
+  String get apiErrorVoucherMissing => 'This voucher doesn\'t exist';
+
+  @override
+  String get apiErrorUserMissing => 'This user doesn\'t exist';
+
+  @override
+  String get apiErrorCommentGone => 'This comment no longer exists';
+
+  @override
+  String get apiErrorShareGone => 'This post no longer exists';
+
+  @override
+  String get apiErrorPoiGone => 'This container no longer exists';
+
+  @override
+  String get apiErrorGone => 'It no longer exists';
+
+  @override
+  String get apiErrorUsernameTaken => 'That username is already taken';
+
+  @override
+  String get apiErrorNotEnoughPoints => 'You don\'t have enough points';
+
+  @override
+  String get apiErrorVoucherUsed => 'This voucher has already been used';
+
+  @override
+  String get apiErrorVoucherExpired => 'This voucher has expired';
+
+  @override
+  String get apiErrorPoiExists => 'This container has already been added';
+
+  @override
+  String get apiErrorConflict => 'Something clashed. Please try again';
+
+  @override
+  String get apiErrorPhotoTooLarge => 'The photo is too large (10 MB max)';
+
+  @override
+  String get apiErrorPhotoFormat =>
+      'Photo format not supported (JPEG, PNG or WebP)';
+
+  @override
+  String get apiErrorOwnReport => 'You can\'t vote on your own report';
+
+  @override
+  String get apiErrorTooManyPhotos => 'Too many photos (6 max)';
+
+  @override
+  String get apiErrorAutomatic =>
+      'The app already gives you these points automatically';
+
+  @override
+  String get apiErrorInvalidQr => 'This QR code isn\'t valid';
+
+  @override
+  String get apiErrorQrRequired => 'You need to scan the shop\'s QR code';
+
+  @override
+  String get apiErrorNeighborhood =>
+      'Choose your neighbourhood in your profile first';
+
+  @override
+  String get apiErrorFollowYourself => 'You can\'t follow yourself';
+
+  @override
+  String get apiErrorUsernameRequired => 'A username is required';
+
+  @override
+  String get apiErrorOutsideLleida => 'It has to be within the city of Lleida';
+
+  @override
+  String get apiErrorInvalid => 'Some of the data isn\'t valid';
+
+  @override
+  String get apiErrorDailyLimit =>
+      'You\'ve reached today\'s limit for this action';
+
+  @override
+  String get apiErrorPlaceRecent =>
+      'You used this QR code recently. Try again later';
+
+  @override
+  String get apiErrorTooManyTries =>
+      'Too many attempts in a row. Wait a moment';
+
+  @override
+  String get apiErrorAuthDown => 'Sign-in isn\'t responding. Please try again';
+
+  @override
+  String apiErrorServer(int status) {
+    return 'Server error ($status)';
+  }
 }

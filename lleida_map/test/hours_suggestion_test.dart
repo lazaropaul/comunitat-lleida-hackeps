@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lleida_civic/data/hours_repository.dart';
+import 'package:lleida_civic/l10n/l10n.dart';
 import 'package:lleida_civic/models/opening_hours.dart';
 import 'package:lleida_civic/screens/hours_editor_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -41,6 +42,9 @@ void main() {
 
     OpeningHours? saved;
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('ca'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: Builder(
           builder: (context) => TextButton(

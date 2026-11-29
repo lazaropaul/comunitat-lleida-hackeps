@@ -55,7 +55,12 @@ class FeedController extends ChangeNotifier {
   final ValueNotifier<RewardEvent?> rewards = ValueNotifier(null);
 
   /// Per què no s'ha pogut registrar l'última acció (límit del dia, QR…), o null.
-  String? actionError;
+  /// Per què no s'ha pogut registrar l'última acció (null si sí).
+  /// Per mostrar-lo, `errorText(actionFailure!, l)` (l10n/errors.dart).
+  Object? actionFailure;
+
+  /// El motiu en català, com abans (registres i tests).
+  String? get actionError => actionFailure?.toString();
 
   /// Passos del mòbil. Cada 2.000 passos suma punts. L'app crida steps.start().
   late final StepTracker steps = StepTracker(onMilestone: () => registerAction(CivicActionType.walk));
@@ -290,11 +295,11 @@ class FeedController extends ChangeNotifier {
     try {
       outcome = await _game.registerAction(action, qrCode: qrCode);
     } catch (e) {
-      actionError = '$e'; // ApiException ja dona el missatge per a l'usuari
+      actionFailure = e;
       notifyListeners();
       return null;
     }
-    actionError = null;
+    actionFailure = null;
     await _refreshPoints(outcome);
     if (outcome != null) rewards.value = RewardEvent.fromOutcome(outcome);
     notifyListeners();

@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import '../../features/feed/data/feed_repository.dart';
-import '../../features/feed/data/mock_perspectives.dart';
 import '../../features/feed/models/barri_flow.dart';
 import '../../features/feed/models/civic_action.dart';
 import '../../features/feed/models/monthly_wrap.dart';

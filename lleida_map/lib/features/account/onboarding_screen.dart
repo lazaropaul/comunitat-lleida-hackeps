@@ -54,7 +54,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         if (e.code == 'username_taken') {
           _taken = SessionController.normalizeUsername(_username.text);
         } else {
-          _error = e.message;
+          _error = e.localized(context.l10n);
         }
       });
       _form.currentState!.validate();

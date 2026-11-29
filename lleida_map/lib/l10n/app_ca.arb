@@ -781,7 +781,7 @@
       }
     }
   },
-  "adminDemoData": "Dades de demo dels últims 30 dies, més les incidències d'ara.",
+  "adminDemoData": "Les incidències d'ara, segons el barri de qui les reporta.",
   "officialProofPhoto": "Prova de la resolució",
   "adminProofTitle": "Foto de prova (obligatòria)",
   "adminProofHint": "Per donar-la per resolta, fes una foto de com ha quedat. Sortirà al feed.",
@@ -841,5 +841,391 @@
   "onboardingNeighborhoodNone": "Prefereixo no dir-ho",
   "onboardingStart": "Comença",
   "onboardingFailed": "No s'ha pogut desar el perfil. Torna-ho a provar.",
-  "actionFailed": "No s'ha pogut desar. Torna-ho a provar."
+  "actionFailed": "No s'ha pogut desar. Torna-ho a provar.",
+  "mapVoteSeen": "Gràcies! Has confirmat que l'has vist",
+  "mapVoteNotSeen": "Has indicat que no l'has vist",
+  "mapVoteRemoved": "Has retirat el teu vot",
+  "mapSaveFailed": "No s'ha pogut desar: {error}",
+  "@mapSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mapDeleteFailed": "No s'ha pogut esborrar: {error}",
+  "@mapDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mapDeleteTitle": "Esborrar la incidència?",
+  "mapDeleteHasVotes": "Té vots d'altres persones ({support} a favor, {against} en contra).",
+  "@mapDeleteHasVotes": {
+    "placeholders": {
+      "support": {
+        "type": "int"
+      },
+      "against": {
+        "type": "int"
+      }
+    }
+  },
+  "mapDeleteCannotUndo": "Això no es pot desfer.",
+  "mapDelete": "Esborrar",
+  "mapIncidentDeleted": "Incidència esborrada",
+  "mapIncidentsLoadFailed": "No s'han pogut carregar les incidències",
+  "mapLocationServiceOff": "La ubicació del dispositiu està desactivada",
+  "mapLocationDeniedForever": "Permís d'ubicació denegat",
+  "mapLocationNeeded": "Cal permís d'ubicació",
+  "mapSettings": "Configuració",
+  "mapLocating": "Buscant la teva ubicació… torna-ho a provar en uns segons",
+  "mapAddContainer": "Afegir contenidor",
+  "mapAddContainerHere": "Afegir contenidor aquí",
+  "mapReportIncident": "Reportar incidència",
+  "mapReportIncidentHere": "Reportar incidència aquí",
+  "mapAtYourLocation": "A la teva ubicació",
+  "mapAtChosenPoint": "Al punt triat al mapa",
+  "mapAlreadyReportedSeen": "Ja està reportada. L'has vist tu també?",
+  "mapAlreadyReported": "Aquesta incidència ja està reportada. Gràcies!",
+  "mapIncidentReported": "Incidència reportada. Gràcies!",
+  "mapContainerDuplicate": "Ja hi ha un contenidor d'aquest tipus a menys de 10 m",
+  "mapContainerAdded": "Contenidor afegit. Gràcies! Queda pendent de validació.",
+  "mapCenterLleida": "Centrar a Lleida",
+  "mapLayers": "Capes",
+  "mapLegend": "Llegenda",
+  "mapLoadError": "Error carregant dades",
+  "mapAddButton": "Afegir contenidor o incidència",
+  "mapMyLocation": "La meva ubicació",
+  "mapHoursSaved": "Gràcies! Horari desat. Queda pendent de validació.",
+  "mapHours": "Horari: {hours}",
+  "@mapHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "mapHoursUnavailable": "Horari no disponible",
+  "mapHoursByCitizen": "Horari aportat per un ciutadà · pendent de validació",
+  "mapAddHours": "Afegir horari",
+  "mapFixHours": "Corregir horari",
+  "mapMobileHours": "Un dia al mes, {hours} (calendari {year})",
+  "@mapMobileHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "mapMemberOf": "Soci de: {association}",
+  "@mapMemberOf": {
+    "placeholders": {
+      "association": {
+        "type": "String"
+      }
+    }
+  },
+  "mapAddedByCitizen": "Afegit per un ciutadà · pendent de validació",
+  "mapAccepts": "Accepta: {fractions}",
+  "@mapAccepts": {
+    "placeholders": {
+      "fractions": {
+        "type": "String"
+      }
+    }
+  },
+  "mapApproximateLocation": "Ubicació aproximada",
+  "mapPhone": "Telèfon: {phone}",
+  "@mapPhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "mapSource": "Font: {source}",
+  "@mapSource": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "mapLines": "Línies: {lines}",
+  "@mapLines": {
+    "placeholders": {
+      "lines": {
+        "type": "String"
+      }
+    }
+  },
+  "mapOperator": "Operador: {operator}",
+  "@mapOperator": {
+    "placeholders": {
+      "operator": {
+        "type": "String"
+      }
+    }
+  },
+  "mapOpenIncidents": "Incidències obertes ({count})",
+  "@mapOpenIncidents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapOnlyMembers": "Només comerços associats",
+  "mapNoMembersList": "Encara no hi ha cap llista de socis carregada",
+  "mapMembersOf": "Socis de: {associations}",
+  "@mapMembersOf": {
+    "placeholders": {
+      "associations": {
+        "type": "String"
+      }
+    }
+  },
+  "mapIncidents": "Incidències",
+  "mapOpenCount": "{count} obertes",
+  "@mapOpenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapNextDates": "Properes dates {year}: {dates}",
+  "@mapNextDates": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "mobileNoMoreVisits": "No hi ha més visites al calendari {year}",
+  "@mobileNoMoreVisits": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "mobileHereNow": "Ara és aquí, fins a les {end} h",
+  "@mobileHereNow": {
+    "placeholders": {
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "mobileToday": "Avui {hours}",
+  "@mobileToday": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "mobileTomorrow": "Demà {hours}",
+  "@mobileTomorrow": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "mobileNextVisit": "Propera visita: {date}, {hours}",
+  "@mobileNextVisit": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "mobileHoursRange": "de {start} a {end} h",
+  "@mobileHoursRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursOpenNow": "Obert ara · tanca a les {time}",
+  "@hoursOpenNow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursClosedOpens": "Tancat · obre {when} a les {time}",
+  "@hoursClosedOpens": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursClosed": "Tancat",
+  "hoursToday": "avui",
+  "hoursTomorrow": "demà",
+  "hoursOpen24": "Obert 24 hores",
+  "hoursDaysShort": "Dl,Dt,Dc,Dj,Dv,Ds,Dg",
+  "incidentMine": "Teva",
+  "incidentExample": "Exemple",
+  "incidentStatusOpen": "oberta",
+  "incidentStatusInProgress": "en curs",
+  "incidentStatusResolved": "resolta",
+  "incidentPeopleSeen": "{count, plural, =1{1 persona l'ha vist} other{{count} persones l'han vist}}",
+  "@incidentPeopleSeen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "incidentPeopleNotSeen": "{count, plural, =1{1 persona no l'ha vist} other{{count} persones no l'han vist}}",
+  "@incidentPeopleNotSeen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "incidentSeen": "Sí, ho he vist",
+  "incidentNotSeen": "No, no ho he vist",
+  "hoursEditorOpensAt": "Obre a les",
+  "hoursEditorClosesAt": "Tanca a les",
+  "hoursEditorCloseAfterOpen": "L'hora de tancar ha de ser després de la d'obrir",
+  "hoursEditorPickOneDay": "Marca almenys un dia obert",
+  "hoursEditorTitle": "Horari",
+  "hoursEditorHint": "Toca una franja per canviar-la. L'horari queda pendent de validació.",
+  "hoursEditorCopyMonday": "Copia el dilluns a tots els dies feiners",
+  "hoursEditorSave": "Desar horari",
+  "hoursEditorAddSlot": "Afegir franja",
+  "reportPhotoError": "No s'ha pogut obtenir la foto",
+  "reportAtCurrentLocation": "A la teva ubicació actual",
+  "reportDescription": "Descripció",
+  "reportDescriptionOptional": "Descripció (opcional)",
+  "reportRemovePhoto": "Treure la foto",
+  "reportTakePhoto": "Fer foto",
+  "reportGallery": "Galeria",
+  "containerSavedAtPoint": "Es desarà al punt que has triat al mapa.",
+  "containerSavedAtLocation": "Es desarà a la teva ubicació actual.",
+  "containerIslandHint": "Si és una illa de contenidors, marca totes les fraccions.",
+  "containerNotes": "Indicacions (opcional)",
+  "containerNotesHint": "Ex.: davant del número 12",
+  "containerAdd": "Afegir",
+  "legendIntro": "De lluny, els punts propers s'agrupen en una bombolla amb el número. Toca'n un per veure'n els detalls. Pots amagar tipus de punts des del botó de capes.",
+  "legendPoints": "Punts del mapa",
+  "legendMarks": "Marques",
+  "legendCluster": "Grup de punts propers: el número diu quants n'hi ha. Toca'l o fes zoom per separar-los",
+  "legendUserAdded": "Vora daurada: contenidor afegit per un ciutadà, pendent de validació",
+  "legendIncidentCount": "Número vermell: incidències obertes en aquell punt",
+  "legendStreetIncident": "Quadrat taronja: incidència al carrer. La icona indica el tipus (forat, enllumenat, abocament…)",
+  "legendYou": "La teva ubicació",
+  "legendBusStop": "Parada d'autobús",
+  "legendFood": "Comerç local d'alimentació: forns, fruiteries, carnisseries…",
+  "legendClothes": "Comerç local de roba, calçat i complements",
+  "legendElectro": "Comerç local d'electrodomèstics, electrònica i telefonia",
+  "legendBeauty": "Perruqueries, estètica, perfumeria i drogueria",
+  "legendOtherShops": "Altres botigues de proximitat (ferreteries, floristeries…)",
+  "legendEnvasos": "Contenidor groc: envasos de plàstic, llaunes i brics",
+  "legendPaper": "Contenidor blau: paper i cartró",
+  "legendVidre": "Contenidor verd: vidre",
+  "legendOrganica": "Contenidor marró: restes de menjar (orgànica)",
+  "legendRebuig": "Contenidor gris: rebuig",
+  "legendIlla": "Illa de contenidors: diverses fraccions juntes",
+  "legendDeixalleria": "Deixalleria fixa, amb horari d'obertura",
+  "legendDeixalleriaMobil": "Parada de la deixalleria mòbil (un dia al mes)",
+  "legendAltres": "Altres punts de reciclatge (roba, oli, piles…)",
+  "cameraNotFound": "No s'ha trobat cap càmera",
+  "cameraPermission": "Cal permís per fer servir la càmera. Activa'l a la barra d'adreces del navegador.",
+  "cameraOpenFailedCode": "No s'ha pogut obrir la càmera ({code})",
+  "@cameraOpenFailedCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraOpenFailed": "No s'ha pogut obrir la càmera",
+  "cameraCaptureFailed": "No s'ha pogut fer la foto",
+  "cameraTitle": "Fer foto",
+  "cameraShutter": "Fer la foto",
+  "layerBusStop": "Parades bus",
+  "layerFood": "Alimentació",
+  "layerClothes": "Roba i complements",
+  "layerElectro": "Electrodomèstics i electrònica",
+  "layerBeauty": "Bellesa",
+  "layerOtherShops": "Altres botigues",
+  "layerEnvasos": "Envasos",
+  "layerPaper": "Paper",
+  "layerVidre": "Vidre",
+  "layerOrganica": "Orgànica",
+  "layerRebuig": "Rebuig",
+  "layerIlla": "Illa de contenidors",
+  "layerDeixalleria": "Deixalleria",
+  "layerDeixalleriaMobil": "Deixalleria mòbil",
+  "layerAltres": "Altres",
+  "mapPoisLoadFailed": "No s'han pogut carregar els punts del mapa",
+  "apiErrorOffline": "No hi ha connexió amb el servidor",
+  "apiErrorSignIn": "Cal iniciar sessió",
+  "apiErrorOnboarding": "Primer tria un nom d'usuari",
+  "apiErrorForbidden": "No tens permís per fer això",
+  "apiErrorRewardGone": "Aquest premi ja no està disponible",
+  "apiErrorVoucherMissing": "Aquest val no existeix",
+  "apiErrorUserMissing": "Aquest usuari no existeix",
+  "apiErrorCommentGone": "Aquest comentari ja no existeix",
+  "apiErrorShareGone": "Aquesta publicació ja no existeix",
+  "apiErrorPoiGone": "Aquest contenidor ja no existeix",
+  "apiErrorGone": "Ja no existeix",
+  "apiErrorUsernameTaken": "Aquest nom d'usuari ja existeix",
+  "apiErrorNotEnoughPoints": "No tens prou punts",
+  "apiErrorVoucherUsed": "Aquest val ja s'ha fet servir",
+  "apiErrorVoucherExpired": "Aquest val ha caducat",
+  "apiErrorPoiExists": "Aquest contenidor ja està afegit",
+  "apiErrorConflict": "Hi ha hagut un conflicte. Torna-ho a provar",
+  "apiErrorPhotoTooLarge": "La foto és massa gran (màxim 10 MB)",
+  "apiErrorPhotoFormat": "Format de foto no admès (JPEG, PNG o WebP)",
+  "apiErrorOwnReport": "No pots votar la teva pròpia incidència",
+  "apiErrorTooManyPhotos": "Massa fotos (màxim 6)",
+  "apiErrorAutomatic": "Aquests punts ja te'ls dona l'app automàticament",
+  "apiErrorInvalidQr": "Aquest QR no és vàlid",
+  "apiErrorQrRequired": "Cal escanejar el QR del comerç",
+  "apiErrorNeighborhood": "Primer tria el teu barri al perfil",
+  "apiErrorFollowYourself": "No et pots seguir a tu mateix",
+  "apiErrorUsernameRequired": "Cal un nom d'usuari",
+  "apiErrorOutsideLleida": "Ha de ser dins del terme municipal de Lleida",
+  "apiErrorInvalid": "Hi ha dades que no són vàlides",
+  "apiErrorDailyLimit": "Ja has arribat al límit d'avui per a aquesta acció",
+  "apiErrorPlaceRecent": "Ja has fet servir aquest QR fa poc. Torna-ho a provar més tard",
+  "apiErrorTooManyTries": "Massa intents seguits. Espera una mica",
+  "apiErrorAuthDown": "L'inici de sessió no respon. Torna-ho a provar",
+  "apiErrorServer": "Error del servidor ({status})",
+  "@apiErrorServer": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  }
 }
