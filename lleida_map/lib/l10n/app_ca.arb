@@ -774,5 +774,12 @@
       }
     }
   },
-  "adminDemoData": "Dades de demo dels últims 30 dies, més les incidències d'ara."
+  "adminDemoData": "Dades de demo dels últims 30 dies, més les incidències d'ara.",
+  "officialProofPhoto": "Prova de la resolució",
+  "adminProofTitle": "Foto de prova (obligatòria)",
+  "adminProofHint": "Per donar-la per resolta, fes una foto de com ha quedat. Sortirà al feed.",
+  "adminProofCamera": "Fes una foto",
+  "adminProofGallery": "Galeria",
+  "adminProofRemove": "Treu la foto",
+  "adminPhotoError": "No s'ha pogut obtenir la foto"
 }

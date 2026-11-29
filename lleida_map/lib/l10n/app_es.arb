@@ -252,5 +252,12 @@
   "adminAddReward": "Más premios",
   "adminAddChallenge": "Reto diario",
   "adminBoosted": "Hecho: {barri} tendrá más premios y retos",
-  "adminDemoData": "Datos de demo de los últimos 30 días, más las incidencias actuales."
+  "adminDemoData": "Datos de demo de los últimos 30 días, más las incidencias actuales.",
+  "officialProofPhoto": "Prueba de la resolución",
+  "adminProofTitle": "Foto de prueba (obligatoria)",
+  "adminProofHint": "Para darla por resuelta, haz una foto de cómo ha quedado. Saldrá en el feed.",
+  "adminProofCamera": "Haz una foto",
+  "adminProofGallery": "Galería",
+  "adminProofRemove": "Quitar la foto",
+  "adminPhotoError": "No se ha podido obtener la foto"
 }

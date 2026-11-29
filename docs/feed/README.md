@@ -80,6 +80,7 @@ lleida_map/test/feed_test.dart
 - Perfil → "Mode Ajuntament (demo)" → "Obre el panell" (`screens/admin_screen.dart`). **Pendent:** que no sigui un interruptor sinó que depengui de l'usuari (rol d'Ajuntament a Auth0); l'interruptor es manté només per a la demo.
 - Pestanya "Barris" (`screens/admin_flows.dart`, `models/barri_flow.dart`): mapa amb un cercle per barri (reports rebuts) i línies del barri on viu qui reporta al barri on reporta; tocant un barri es veu cap a on es mouen els seus veïns. També la taula creuada i "On cal reforçar" (barris amb menys reports, amb botons per posar-hi més premis o un repte diari). Les dades són un històric de demo més les incidències actuals; al backend: `GET /stats/report-flows` amb `{from, to, count}`.
 - Comptadors i llista d'incidències per fase (Rebuda, En curs, Resolta). "Respon" permet canviar la fase i escriure el missatge, amb plantilles.
+- Per donar-la per **resolta cal adjuntar una foto de prova** (càmera o galeria; al web, la webcam amb `CameraCaptureScreen`). La foto surt dins la resposta oficial del feed i es pot ampliar. Backend: `photo` a `POST /reports/{id}/updates`, obligatòria si `stage = resolved`.
 - La resposta surt al feed en blau i fixada 3 dies. Si es dona per resolta una incidència pròpia, suma els punts de "incidència resolta".
 - Backend: rol d'Ajuntament a Auth0 i `POST /reports/{id}/updates`. Ara la fase no canvia l'estat de la incidència al mapa (`IncidentStatus`); caldria que el backend ho fes.
 

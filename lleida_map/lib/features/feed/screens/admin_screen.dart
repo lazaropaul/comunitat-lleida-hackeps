@@ -1,6 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../screens/camera_capture_screen.dart';
 import '../feed_style.dart';
 import '../l10n_labels.dart';
 import '../models/official_update.dart';
@@ -161,6 +164,33 @@ class _RespondSheetState extends State<_RespondSheet> {
   final _text = TextEditingController();
   bool _sending = false;
 
+  /// Foto de prova: obligatòria per donar-la per resolta.
+  Uint8List? _photo;
+
+  bool get _needsPhoto => _stage == TicketStage.resolved;
+  bool get _canSend => !_sending && _text.text.trim().isNotEmpty && (!_needsPhoto || _photo != null);
+
+  Future<void> _takePhoto(ImageSource source) async {
+    Uint8List? bytes;
+    // Al web, image_picker només obre un selector d'arxius: fem servir la webcam.
+    if (kIsWeb && source == ImageSource.camera) {
+      bytes = await Navigator.of(context).push<Uint8List>(
+        MaterialPageRoute(fullscreenDialog: true, builder: (_) => const CameraCaptureScreen()),
+      );
+    } else {
+      try {
+        final file = await ImagePicker()
+            .pickImage(source: source, maxWidth: 1280, maxHeight: 1280, imageQuality: 75);
+        bytes = await file?.readAsBytes();
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.adminPhotoError)));
+        }
+      }
+    }
+    if (bytes != null && mounted) setState(() => _photo = bytes);
+  }
+
   static TicketStage _next(TicketStage s) => s == TicketStage.received ? TicketStage.inProgress : TicketStage.resolved;
 
   @override
@@ -171,9 +201,10 @@ class _RespondSheetState extends State<_RespondSheet> {
 
   Future<void> _send() async {
     final message = _text.text.trim();
-    if (message.isEmpty) return;
+    if (!_canSend) return;
     setState(() => _sending = true);
-    await widget.controller.respondAsCityHall(widget.post, _stage, message);
+    await widget.controller
+        .respondAsCityHall(widget.post, _stage, message, photo: _needsPhoto ? _photo : null);
     if (mounted) Navigator.pop(context, true);
   }
 
@@ -225,10 +256,54 @@ class _RespondSheetState extends State<_RespondSheet> {
             ),
             onChanged: (_) => setState(() {}),
           ),
+          if (_needsPhoto) ...[
+            const SizedBox(height: 14),
+            Text(l.adminProofTitle, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+            Text(l.adminProofHint, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 8),
+            if (_photo case final bytes?)
+              Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.memory(bytes, height: 170, width: double.infinity, fit: BoxFit.cover),
+                  ),
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: IconButton.filledTonal(
+                      tooltip: l.adminProofRemove,
+                      icon: const Icon(Icons.close),
+                      onPressed: () => setState(() => _photo = null),
+                    ),
+                  ),
+                ],
+              )
+            else
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _takePhoto(ImageSource.camera),
+                      icon: const Icon(Icons.photo_camera_outlined),
+                      label: Text(l.adminProofCamera),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _takePhoto(ImageSource.gallery),
+                      icon: const Icon(Icons.photo_library_outlined),
+                      label: Text(l.adminProofGallery),
+                    ),
+                  ),
+                ],
+              ),
+          ],
           const SizedBox(height: 14),
           FilledButton.icon(
             style: FilledButton.styleFrom(backgroundColor: FeedStyle.official),
-            onPressed: _sending || _text.text.trim().isEmpty ? null : _send,
+            onPressed: _canSend ? _send : null,
             icon: const Icon(Icons.verified_outlined),
             label: Text(l.adminPublish),
           ),

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -307,12 +308,17 @@ void main() {
       final post = (await c.allReports()).firstWhere((p) => p.id == 'mine');
       final before = c.user!.points;
 
-      await c.respondAsCityHall(post, TicketStage.resolved, 'Ja està arreglat');
+      // Sense foto de prova no es pot donar per resolta.
+      expect(() => c.respondAsCityHall(post, TicketStage.resolved, 'Ja està arreglat'), throwsArgumentError);
+
+      final proof = Uint8List.fromList([1, 2, 3]);
+      await c.respondAsCityHall(post, TicketStage.resolved, 'Ja està arreglat', photo: proof);
 
       final updated = (await c.allReports()).firstWhere((p) => p.id == 'mine');
       expect(updated.stage, TicketStage.resolved);
       expect(updated.pinned, isTrue);
       expect(updated.updates.length, 2, reason: "es manté l'acús de rebuda");
+      expect(updated.updates.last.photo, proof);
       expect(c.user!.points, greaterThan(before), reason: 'incidència pròpia resolta');
     });
   });

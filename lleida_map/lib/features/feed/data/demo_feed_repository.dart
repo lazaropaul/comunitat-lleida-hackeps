@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:latlong2/latlong.dart';
 
 import '../../../data/incident_repository.dart';
@@ -412,11 +414,14 @@ class DemoFeedRepository implements FeedRepository {
   // ---------------------------------------------------------------- Ajuntament
 
   @override
-  Future<void> addOfficialUpdate(String postId, TicketStage stage, String message) async {
+  Future<void> addOfficialUpdate(String postId, TicketStage stage, String message, {Uint8List? photo}) async {
+    if (stage == TicketStage.resolved && photo == null) {
+      throw ArgumentError('Per donar una incidència per resolta cal una foto de prova');
+    }
     await _init();
     // Es parteix de l'acús automàtic perquè el seguiment continuï complet.
     final current = _updates[postId] ?? _withUpdates(await _findAnyPost(postId)).updates;
-    _updates[postId] = [...current, OfficialUpdate(stage: stage, message: message, at: DateTime.now())];
+    _updates[postId] = [...current, OfficialUpdate(stage: stage, message: message, at: DateTime.now(), photo: photo)];
   }
 
   /// Últims 30 dies inventats però amb sentit: cadascú reporta sobretot al

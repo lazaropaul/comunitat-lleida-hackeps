@@ -951,4 +951,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminDemoData =>
       'Demo data for the last 30 days, plus current reports.';
+
+  @override
+  String get officialProofPhoto => 'Proof it\'s fixed';
+
+  @override
+  String get adminProofTitle => 'Proof photo (required)';
+
+  @override
+  String get adminProofHint =>
+      'To mark it fixed, take a photo of how it looks now. It will show in the feed.';
+
+  @override
+  String get adminProofCamera => 'Take a photo';
+
+  @override
+  String get adminProofGallery => 'Gallery';
+
+  @override
+  String get adminProofRemove => 'Remove photo';
+
+  @override
+  String get adminPhotoError => 'Couldn\'t get the photo';
 }

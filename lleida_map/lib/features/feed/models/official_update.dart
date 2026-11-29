@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'user_profile.dart';
 
 /// Fase del "tiquet" d'una incidència, vista per qui l'ha reportat.
@@ -17,11 +19,20 @@ enum TicketStage {
 /// Resposta oficial de l'Ajuntament a una incidència. Es mostra fixada i amb
 /// un color propi durant uns dies, perquè qui reporta vegi que se l'escolta.
 class OfficialUpdate {
-  const OfficialUpdate({required this.stage, required this.message, required this.at, this.automatic = false});
+  const OfficialUpdate({
+    required this.stage,
+    required this.message,
+    required this.at,
+    this.automatic = false,
+    this.photo,
+  });
 
   final TicketStage stage;
   final String message;
   final DateTime at;
+
+  /// Foto de prova. Obligatòria quan l'Ajuntament la dona per resolta.
+  final Uint8List? photo;
 
   /// Acús de rebuda automàtic: es mostra, però no es fixa.
   final bool automatic;

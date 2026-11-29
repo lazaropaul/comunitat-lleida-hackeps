@@ -1617,6 +1617,48 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Dades de demo dels últims 30 dies, més les incidències d\'ara.'**
   String get adminDemoData;
+
+  /// No description provided for @officialProofPhoto.
+  ///
+  /// In ca, this message translates to:
+  /// **'Prova de la resolució'**
+  String get officialProofPhoto;
+
+  /// No description provided for @adminProofTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Foto de prova (obligatòria)'**
+  String get adminProofTitle;
+
+  /// No description provided for @adminProofHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Per donar-la per resolta, fes una foto de com ha quedat. Sortirà al feed.'**
+  String get adminProofHint;
+
+  /// No description provided for @adminProofCamera.
+  ///
+  /// In ca, this message translates to:
+  /// **'Fes una foto'**
+  String get adminProofCamera;
+
+  /// No description provided for @adminProofGallery.
+  ///
+  /// In ca, this message translates to:
+  /// **'Galeria'**
+  String get adminProofGallery;
+
+  /// No description provided for @adminProofRemove.
+  ///
+  /// In ca, this message translates to:
+  /// **'Treu la foto'**
+  String get adminProofRemove;
+
+  /// No description provided for @adminPhotoError.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha pogut obtenir la foto'**
+  String get adminPhotoError;
 }
 
 class _AppLocalizationsDelegate

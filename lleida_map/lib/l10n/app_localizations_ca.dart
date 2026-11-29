@@ -949,4 +949,26 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get adminDemoData =>
       'Dades de demo dels últims 30 dies, més les incidències d\'ara.';
+
+  @override
+  String get officialProofPhoto => 'Prova de la resolució';
+
+  @override
+  String get adminProofTitle => 'Foto de prova (obligatòria)';
+
+  @override
+  String get adminProofHint =>
+      'Per donar-la per resolta, fes una foto de com ha quedat. Sortirà al feed.';
+
+  @override
+  String get adminProofCamera => 'Fes una foto';
+
+  @override
+  String get adminProofGallery => 'Galeria';
+
+  @override
+  String get adminProofRemove => 'Treu la foto';
+
+  @override
+  String get adminPhotoError => 'No s\'ha pogut obtenir la foto';
 }

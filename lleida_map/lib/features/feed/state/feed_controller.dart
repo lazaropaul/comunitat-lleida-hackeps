@@ -309,8 +309,8 @@ class FeedController extends ChangeNotifier {
 
   /// Resposta oficial. Si l'Ajuntament la dona per resolta i la incidència
   /// és meva, em toquen els punts de "incidència resolta".
-  Future<void> respondAsCityHall(Post post, TicketStage stage, String message) async {
-    await _repo.addOfficialUpdate(post.id, stage, message);
+  Future<void> respondAsCityHall(Post post, TicketStage stage, String message, {Uint8List? photo}) async {
+    await _repo.addOfficialUpdate(post.id, stage, message, photo: photo);
     if (stage == TicketStage.resolved && post.stage != TicketStage.resolved && post.author.id == myId) {
       await registerAction(CivicActionType.reportResolved);
     }

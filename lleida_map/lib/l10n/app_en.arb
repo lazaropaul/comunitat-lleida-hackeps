@@ -252,5 +252,12 @@
   "adminAddReward": "More rewards",
   "adminAddChallenge": "Daily challenge",
   "adminBoosted": "Done: {barri} will get more rewards and challenges",
-  "adminDemoData": "Demo data for the last 30 days, plus current reports."
+  "adminDemoData": "Demo data for the last 30 days, plus current reports.",
+  "officialProofPhoto": "Proof it's fixed",
+  "adminProofTitle": "Proof photo (required)",
+  "adminProofHint": "To mark it fixed, take a photo of how it looks now. It will show in the feed.",
+  "adminProofCamera": "Take a photo",
+  "adminProofGallery": "Gallery",
+  "adminProofRemove": "Remove photo",
+  "adminPhotoError": "Couldn't get the photo"
 }
