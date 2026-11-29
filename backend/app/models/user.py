@@ -21,5 +21,7 @@ class User(Base):
     display_name: Mapped[str | None] = mapped_column(String(80))
     bio: Mapped[str | None] = mapped_column(Text)
     avatar_url: Mapped[str | None] = mapped_column(Text)
+    # The user's neighbourhood in Lleida (free text, like reports.neighborhood).
+    neighborhood: Mapped[str | None] = mapped_column(String(80))
     created_at: Mapped[datetime] = created_at_column()
     updated_at: Mapped[datetime] = updated_at_column()
