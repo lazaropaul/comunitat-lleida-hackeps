@@ -24,6 +24,7 @@ from app.models import Report, ReportPhoto
 from app.models.enums import EventType, IncidentType, ReportCategory, ReportStatus
 from app.schemas.report import PhotoOut, ReportCreate, ReportDetail, ReportSummary, ReportUpdate
 from app.services.activity import record_report_event
+from app.services.report_status import change_report_status
 from app.services.reports import (
     get_report_detail,
     get_report_or_404,
@@ -163,15 +164,15 @@ async def update_report(
                 status.HTTP_403_FORBIDDEN, detail="moderators_can_only_change_status"
             )
 
-    old_status = report.status
+    new_status = changes.pop("status", None)
     lat, lng = changes.pop("latitude", None), changes.pop("longitude", None)
     if lat is not None:
         report.location = make_point(lat, lng)
     for name, value in changes.items():
         setattr(report, name, value)
 
-    if report.status != old_status:
-        record_report_event(session, EventType.STATUS_CHANGED, actor_id=user.id, report=report)
+    if new_status is not None:
+        await change_report_status(session, report, new_status, actor_id=user.id)
     await session.commit()
     return await get_report_detail(session, report.id, viewer_id=user.id, is_moderator=is_moderator)
 
