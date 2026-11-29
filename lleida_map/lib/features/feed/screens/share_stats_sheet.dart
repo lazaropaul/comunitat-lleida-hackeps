@@ -42,9 +42,12 @@ class _ShareStatsSheetState extends State<ShareStatsSheet> {
     final messenger = ScaffoldMessenger.of(context);
     final toast = context.l10n.publishedToast;
     await widget.controller.shareStats(stats, text: text.isEmpty ? null : text);
+    // Publicat, però potser sense punts (compartir només es premia un cop al dia).
+    final error = widget.controller.actionError;
     if (!mounted) return;
     Navigator.of(context).pop();
-    messenger.showSnackBar(SnackBar(content: Text(toast), behavior: SnackBarBehavior.floating));
+    messenger.showSnackBar(SnackBar(
+        content: Text(error == null ? toast : '$toast · $error'), behavior: SnackBarBehavior.floating));
   }
 
   @override

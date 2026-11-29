@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'core/locale_controller.dart';
 import 'data/api/api_client.dart';
+import 'data/api/api_gamification_repository.dart';
 import 'data/incident_repository.dart';
 import 'data/poi_repository.dart';
 import 'data/user_identity.dart';
@@ -45,6 +46,8 @@ class _AppShellState extends State<AppShell> {
     super.initState();
     _feed = FeedController(
       DemoFeedRepository(incidents: widget.incidents, userId: UserIdentity.load()),
+      // Amb backend, els punts, rànquings i premis els calcula el servidor.
+      game: widget.api != null ? ApiGamificationRepository(widget.api!) : null,
     );
     // El mapa reporta i confirma a través d'aquest embolcall: així suma punts.
     _mapIncidents = GamifiedIncidentRepository(widget.incidents, onAction: _feed.onMapAction);

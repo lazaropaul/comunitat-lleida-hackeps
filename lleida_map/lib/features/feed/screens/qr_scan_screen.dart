@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../../core/config.dart';
 import '../../../l10n/l10n.dart';
 import '../feed_style.dart';
 import '../gamification/points_engine.dart';
 import '../models/civic_action.dart';
 import '../models/qr_place.dart';
 import '../state/feed_controller.dart';
+import '../widgets/action_feedback.dart';
 
 /// Obre l'escàner per verificar una acció (bus o comerç) i en suma els punts.
-/// Amb QR vàlid els punts base es doblen; sense QR es registra igualment.
+/// Amb QR vàlid els punts base es doblen; sense QR es registra igualment
+/// (menys el comerç amb backend, que el demana sempre).
+///
+/// El codi s'envia tal qual: amb backend, el servidor en comprova la signatura
+/// i en dona el nom del lloc.
 Future<void> verifyWithQr(BuildContext context, FeedController controller, CivicActionType action) async {
   final raw = await Navigator.of(context).push<String>(MaterialPageRoute(
     fullscreenDialog: true,
@@ -20,7 +26,7 @@ Future<void> verifyWithQr(BuildContext context, FeedController controller, Civic
   final messenger = ScaffoldMessenger.of(context);
 
   if (raw.isEmpty) {
-    await controller.registerAction(action);
+    await registerWithFeedback(context, controller, action);
     return;
   }
   final place = QrPlace.parse(raw);
@@ -28,8 +34,10 @@ Future<void> verifyWithQr(BuildContext context, FeedController controller, Civic
     messenger.showSnackBar(SnackBar(content: Text(l.qrWrongCode)));
     return;
   }
-  await controller.registerAction(action, verified: true);
-  messenger.showSnackBar(SnackBar(content: Text(l.qrVerifiedAt(place.name))));
+  final outcome = await registerWithFeedback(context, controller, action, qrCode: raw.trim());
+  if (outcome != null && outcome.verified) {
+    messenger.showSnackBar(SnackBar(content: Text(l.qrVerifiedAt((outcome.place ?? place).name))));
+  }
 }
 
 class QrScanScreen extends StatefulWidget {
@@ -100,7 +108,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
                           children: [
                             const Icon(Icons.no_photography_outlined, color: Colors.white70, size: 40),
                             const SizedBox(height: 12),
-                            Text(l.qrNoCamera,
+                            Text(AppConfig.useApi ? l.qrNoCameraNoDemo : l.qrNoCamera,
                                 textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
                           ],
                         ),
@@ -139,14 +147,18 @@ class _QrScanScreenState extends State<QrScanScreen> {
                     const SizedBox(height: 4),
                     Text(l.qrDoublePoints(base * 2, base), style: theme.textTheme.bodyMedium),
                     const SizedBox(height: 16),
-                    // A la demo no hi ha QR enganxats a les parades: es pot simular.
-                    FilledButton.tonalIcon(
-                      onPressed: () => _finish(_isBus ? QrPlace.demoBus : QrPlace.demoShop),
-                      icon: const Icon(Icons.qr_code_2),
-                      label: Text(l.qrSimulate),
-                    ),
+                    // A la demo sense backend no hi ha QR enganxats a les parades: es
+                    // pot simular. Amb backend no: el mòbil no pot signar codis.
+                    if (!AppConfig.useApi)
+                      FilledButton.tonalIcon(
+                        onPressed: () => _finish(_isBus ? QrPlace.demoBus : QrPlace.demoShop),
+                        icon: const Icon(Icons.qr_code_2),
+                        label: Text(l.qrSimulate),
+                      ),
                     const SizedBox(height: 4),
-                    TextButton(onPressed: () => _finish(''), child: Text(l.qrSkip(base))),
+                    // El servidor no dona punts de comerç sense el QR.
+                    if (_isBus || !AppConfig.useApi)
+                      TextButton(onPressed: () => _finish(''), child: Text(l.qrSkip(base))),
                   ],
                 ),
               ),

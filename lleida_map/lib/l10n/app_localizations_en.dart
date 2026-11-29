@@ -156,6 +156,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String challengeWalk(int goal) {
+    return 'Walk $goal stretches of 2,000 steps';
+  }
+
+  @override
+  String challengeShop(int goal) {
+    return 'Buy at a local shop $goal times';
+  }
+
+  @override
+  String get challengeShare => 'Share your week';
+
+  @override
   String challengeDone(int points) {
     return 'Challenge done! +$points points';
   }
@@ -726,6 +739,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The camera can\'t be opened. Allow access or use the simulation.';
 
   @override
+  String get qrNoCameraNoDemo =>
+      'The camera can\'t be opened. Allow access to scan the QR code.';
+
+  @override
   String get qrWrongCode => 'This QR doesn\'t match this action.';
 
   @override
@@ -790,6 +807,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String voucherExpires(String date) {
     return 'Valid until $date';
   }
+
+  @override
+  String get voucherUsed => 'Already used';
+
+  @override
+  String get voucherExpired => 'Expired';
 
   @override
   String get adminMode => 'City Hall mode (demo)';
