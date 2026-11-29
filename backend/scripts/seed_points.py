@@ -33,6 +33,13 @@ from app.services.rewards import VOUCHER_VALIDITY, new_voucher_code
 
 SEED_PREFIX = "seed|"
 DAYS = 60
+
+# Real shops of the map with a QR place, for development only: the place id is the shop's
+# map id (OpenStreetMap), so its scans count for it in GET /places/activity. Not in a
+# migration on purpose: a real shop goes to production only once it has agreed to it.
+DEV_SHOP_PLACES = [
+    ("osm-node-2918649166", "Forn Inalba Cappont"),
+]
 rng = random.Random(2027)
 
 # Where each demo user lives, set only if they have no neighbourhood yet.
@@ -230,6 +237,7 @@ async def seed() -> None:
             if user.neighborhood is None:
                 user.neighborhood = NEIGHBORHOODS[user.username]
 
+        await _ensure_dev_shop_places(session)
         places: dict[str, list[str]] = defaultdict(list)
         for place in await session.scalars(select(Place).where(Place.active).order_by(Place.id)):
             places[place.kind].append(place.id)
@@ -247,6 +255,14 @@ async def seed() -> None:
         f"{len(vouchers)} vouchers for {len(users)} demo users."
     )
     await refresh_aggregate()
+
+
+async def _ensure_dev_shop_places(session: AsyncSession) -> None:
+    """Add the DEV_SHOP_PLACES that aren't there yet (kept by clear(): they're not points)."""
+    for place_id, name in DEV_SHOP_PLACES:
+        if await session.get(Place, place_id) is None:
+            session.add(Place(id=place_id, kind="comerc", name=name))
+    await session.flush()
 
 
 async def clear() -> None:
