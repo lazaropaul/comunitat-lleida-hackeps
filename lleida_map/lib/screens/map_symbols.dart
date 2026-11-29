@@ -24,8 +24,9 @@ class PoiSymbol extends StatelessWidget {
             decoration: BoxDecoration(
               color: layer.color,
               shape: BoxShape.circle,
+              // Sense ombra: amb centenars de punts a la vista, les ombres són
+              // el que més costa de pintar al navegador.
               border: Border.all(color: userAdded ? Colors.amber : Colors.white, width: 2),
-              boxShadow: const [BoxShadow(blurRadius: 3, color: Colors.black26)],
             ),
             child: Icon(layer.icon, color: Colors.white, size: 18),
           ),

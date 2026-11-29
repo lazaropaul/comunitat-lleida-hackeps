@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/poi.dart';
+import 'chain_shops.dart';
 import 'poi_repository.dart';
 
 /// Contenidors, parades de bus i comerç local de Lleida des d'OpenStreetMap.
@@ -186,6 +187,8 @@ out center tags;
       if (lat == null || lon == null) continue;
       final tags = Map<String, String>.from(
           (e['tags'] as Map?)?.map((k, v) => MapEntry('$k', '$v')) ?? {});
+      // Cadenes sense etiqueta de marca: tampoc són comerç local.
+      if (tags['shop'] != null && isChainShop(tags['name'])) continue;
       result.add(Poi(
         id: id,
         layer: Poi.layerFromTags(tags),

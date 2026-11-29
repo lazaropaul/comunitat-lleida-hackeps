@@ -6,6 +6,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../data/association_members.dart';
 import '../data/deixalleria_mobil_2026.dart';
 import '../data/deixalleries_lleida.dart';
 import '../data/demo_incidents.dart';
@@ -50,8 +51,7 @@ class _MapScreenState extends State<MapScreen> {
   List<Poi> _pois = [];
   bool _loading = true;
   String? _error;
-  double _zoom = 15;
-  LatLngBounds? _bounds; // null hasta el primer render del mapa
+  static const _initialZoom = 15.0;
 
   final _location = LocationService();
   StreamSubscription<LatLng>? _posSub;
@@ -65,11 +65,18 @@ class _MapScreenState extends State<MapScreen> {
   /// Horaris aportats pels usuaris: l'últim de cada comerç.
   Map<String, HoursSuggestion> _userHours = {};
 
+  /// Socis de les associacions de comerciants i filtre "Només associats".
+  AssociationDirectory _associations = AssociationDirectory.empty;
+  bool _onlyMembers = false;
+
   @override
   void initState() {
     super.initState();
     _load();
     _loadIncidents();
+    AssociationDirectory.load().then((d) {
+      if (mounted) setState(() => _associations = d);
+    });
     widget.hours.fetchAll().then((all) {
       if (mounted) setState(() => _userHours = HoursSuggestion.latestByPoi(all));
     }, onError: (_) {});
@@ -169,15 +176,10 @@ class _MapScreenState extends State<MapScreen> {
   List<Incident> _openIncidentsFor(Poi p) =>
       _incidents.where((i) => i.isOpen && i.poiId == p.id).toList();
 
-  /// Incidencias en la calle (sin contenedor/parada) visibles en pantalla.
-  List<Incident> get _visibleStreetIncidents {
-    if (!_showIncidents || _zoom < _minZoomForMarkers) return const [];
-    final bounds = _bounds;
-    return _incidents
-        .where(
-            (i) => i.isOpen && i.poiId == null && (bounds == null || bounds.contains(i.position)))
-        .toList();
-  }
+  /// Incidències al carrer (sense contenidor ni parada). No cal filtrar per
+  /// la pantalla: MarkerLayer ja no dibuixa els que queden fora.
+  List<Incident> get _streetIncidents =>
+      _incidents.where((i) => i.isOpen && i.poiId == null).toList();
 
   @override
   void dispose() {
@@ -213,7 +215,10 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  void _moveTo(LatLng pos) => _mapController.move(pos, _zoom < 16 ? 16 : _zoom);
+  void _moveTo(LatLng pos) {
+    final zoom = _mapController.camera.zoom;
+    _mapController.move(pos, zoom < 16 ? 16 : zoom);
+  }
 
   void _snack(String msg, {SnackBarAction? action}) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), action: action));
@@ -476,19 +481,27 @@ class _MapScreenState extends State<MapScreen> {
       identityHashCode(_incidents),
       _showIncidents,
       Object.hashAllUnordered(_visible),
+      _onlyMembers,
+      identityHashCode(_associations),
     );
     if (key != _poiMarkersKey) {
       _poiMarkersKey = key;
       _poiMarkers = [
         for (final p in _pois)
-          if (_visible.contains(p.layer))
+          if (_visible.contains(p.layer) && _passesMemberFilter(p))
             _marker(p, _showIncidents ? _openIncidentsFor(p).length : 0),
       ];
     }
     return _poiMarkers;
   }
 
-  int _count(PoiLayer l) => _pois.where((p) => p.layer == l).length;
+  /// Amb "Només comerços associats", les botigues no sòcies s'amaguen.
+  /// La resta de punts (contenidors, parades…) no hi tenen res a veure.
+  bool _passesMemberFilter(Poi p) =>
+      !_onlyMembers || !p.layer.isShop || _associations.associationFor(p) != null;
+
+  int _count(PoiLayer l) =>
+      _pois.where((p) => p.layer == l && _passesMemberFilter(p)).length;
 
   @override
   Widget build(BuildContext context) {
@@ -523,19 +536,15 @@ class _MapScreenState extends State<MapScreen> {
             mapController: _mapController,
             options: MapOptions(
               initialCenter: _lleida,
-              initialZoom: _zoom,
+              initialZoom: _initialZoom,
               minZoom: 12,
               maxZoom: 19,
               // Mantenir premut (o clic llarg): afegir contenidor o incidència
               // en aquell punt, sense haver-hi de ser.
               onLongPress: (_, point) => _openPointMenu(point),
-              onPositionChanged: (camera, _) {
-                // Repinta los marcadores al mover/hacer zoom.
-                setState(() {
-                  _zoom = camera.zoom;
-                  _bounds = camera.visibleBounds;
-                });
-              },
+              // Rendiment: no hi ha onPositionChanged amb setState. Abans es
+              // reconstruïa tota la pantalla a cada fotograma en moure el mapa;
+              // ara cada capa llegeix la càmera ella sola (MapCamera.of).
             ),
             children: [
               TileLayer(
@@ -552,12 +561,27 @@ class _MapScreenState extends State<MapScreen> {
                   showPolygon: false,
                   centerMarkerOnClick: false,
                   markerChildBehavior: true, // el toc obre la fitxa del punt
+                  // Animacions més curtes (per defecte 500 ms): menys feina
+                  // mentre es fa zoom amb molts punts.
+                  animationsOptions: const AnimationsOptions(
+                    zoom: Duration(milliseconds: 200),
+                    fitBound: Duration(milliseconds: 300),
+                    centerMarker: Duration(milliseconds: 200),
+                    spiderfy: Duration(milliseconds: 200),
+                  ),
                   builder: (context, markers) => ClusterSymbol(markers.length),
                 ),
               ),
-              MarkerLayer(
-                markers: [for (final i in _visibleStreetIncidents) _incidentMarker(i)],
-              ),
+              // Només aquesta capa es refà en moure el mapa, i és petita.
+              Builder(builder: (context) {
+                final camera = MapCamera.of(context);
+                if (!_showIncidents || camera.zoom < _minZoomForMarkers) {
+                  return const SizedBox.shrink();
+                }
+                return MarkerLayer(
+                  markers: [for (final i in _streetIncidents) _incidentMarker(i)],
+                );
+              }),
               if (_userPos != null) MarkerLayer(markers: [_userMarker(_userPos!)]),
               const RichAttributionWidget(
                 attributions: [TextSourceAttribution('© OpenStreetMap contributors')],
@@ -701,6 +725,11 @@ class _MapScreenState extends State<MapScreen> {
             const SizedBox(height: 4),
             Text(p.layer.label),
             if (p.shopType case final type?) Text(type),
+            if (_associations.associationFor(p) case final a?)
+              Chip(
+                avatar: const Icon(Icons.verified, size: 18, color: Color(0xFF2E7D32)),
+                label: Text('Soci de: ${a.name}'),
+              ),
             if (p.tags['website'] case final web?) Text(web),
             if (p.isUserAdded) ...[
               const SizedBox(height: 8),
@@ -794,6 +823,18 @@ class _MapScreenState extends State<MapScreen> {
                   setSheet(() {});
                 },
               ),
+            SwitchListTile(
+              secondary: const Icon(Icons.verified_outlined),
+              title: const Text('Només comerços associats'),
+              subtitle: Text(_associations.isEmpty
+                  ? 'Encara no hi ha cap llista de socis carregada'
+                  : 'Socis de: ${_associations.associations.map((a) => a.name).join(', ')}'),
+              value: _onlyMembers,
+              onChanged: (on) {
+                setState(() => _onlyMembers = on);
+                setSheet(() {});
+              },
+            ),
             const Divider(),
             CheckboxListTile(
               value: _showIncidents,
