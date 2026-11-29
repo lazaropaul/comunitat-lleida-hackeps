@@ -112,4 +112,54 @@ void main() {
     expect(find.text(mockComment), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
+
+  group('with the backend (no perspectives until they load)', () {
+    testWidgets('the closed header is neutral until the real ones arrive', (tester) async {
+      final pending = Completer<Perspectives>();
+      await tester.pumpWidget(app(PerspectivesPanel(impacts: const [], load: () => pending.future)));
+      expect(find.text('Com afecta a cadascú'), findsOneWidget);
+      expect(find.text('Toca per veure-ho'), findsOneWidget);
+      expect(find.textContaining('Perjudica'), findsNothing);
+
+      await tester.tap(find.text('Com afecta a cadascú'));
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.text('Toca per veure-ho'), findsOneWidget);
+
+      pending.complete(aiResult);
+      await tester.pumpAndSettle();
+      expect(find.text('Toca per veure-ho'), findsNothing);
+      expect(find.text("Perjudica 3 perfils i n'afavoreix 1"), findsOneWidget);
+      expect(find.text(aiComment), findsOneWidget);
+    });
+
+    testWidgets('if the request fails, nothing is invented and it retries later', (tester) async {
+      var calls = 0;
+      await tester.pumpWidget(app(PerspectivesPanel(
+        impacts: const [],
+        load: () async {
+          calls++;
+          if (calls == 1) throw Exception('offline');
+          return aiResult;
+        },
+      )));
+      await tester.tap(find.text('Com afecta a cadascú'));
+      await tester.pumpAndSettle();
+      expect(find.text('Toca per veure-ho'), findsOneWidget);
+      expect(find.text(mockComment), findsNothing);
+      expect(find.text('Ara no es poden carregar. Torna-ho a provar més tard.'), findsOneWidget);
+
+      await tester.tap(find.text('Com afecta a cadascú')); // close
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Com afecta a cadascú')); // open again
+      await tester.pumpAndSettle();
+      expect(calls, 2);
+      expect(find.text(aiComment), findsOneWidget);
+    });
+
+    testWidgets('nothing to show and nothing to ask: no panel', (tester) async {
+      await tester.pumpWidget(app(const PerspectivesPanel(impacts: [])));
+      expect(find.text('Com afecta a cadascú'), findsNothing);
+    });
+  });
 }

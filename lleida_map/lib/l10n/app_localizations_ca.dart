@@ -276,6 +276,13 @@ class AppLocalizationsCa extends AppLocalizations {
   String get perspectivesTitle => 'Com afecta a cadascú';
 
   @override
+  String get perspectivesTapToSee => 'Toca per veure-ho';
+
+  @override
+  String get perspectivesUnavailable =>
+      'Ara no es poden carregar. Torna-ho a provar més tard.';
+
+  @override
   String perspectivesHarms(int neg, int total) {
     return 'Perjudica $neg de $total perfils';
   }
@@ -693,10 +700,6 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get stepsEuros => 'de gasolina';
-
-  @override
-  String get stepsDemo =>
-      'Dades d\'exemple. Al mòbil es compten els teus passos reals.';
 
   @override
   String get stepsNoPermission =>

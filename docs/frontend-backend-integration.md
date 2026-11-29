@@ -62,8 +62,8 @@ All of the app's data goes through **four interfaces**, wired up in `main.dart` 
   - sends `X-Tunnel-Skip-AntiPhishing-Page` in debug builds, for VS Code tunnels
 - [x] Auth0 login with `auth0_flutter`, `credentialsManager` and `audience`.
 - [x] Then `GET /me`. If `needs_onboarding` is true, show the username screen and send `PUT /me`.
-- [ ] Retire `UserIdentity`. *Kept: the map still uses it, and the map section isn't changed.*
-- [x] **A switch per repository:** use the API when `API_BASE_URL` is set, local or demo data otherwise. The app keeps working while each piece is connected. *Done for incidents in `main.dart`.*
+- [ ] Retire `UserIdentity`. *Kept: the map still uses it, and the map section isn't changed. The session writes the backend user id to its `user_id` key on sign-in and removes it on sign-out (`SessionController.writeMapUserId`).*
+- [x] **Always the backend:** the app no longer falls back to local or demo data. Without `API_BASE_URL` it uses the local development backend (`http://127.0.0.1:8080`, or `http://10.0.2.2:8080` on the Android emulator). The local and demo classes remain for the tests only.
 
 ### Phase 2: incidents on the map, the MVP (backend, then app)
 **Backend**

@@ -1,5 +1,4 @@
 import '../../features/feed/data/feed_repository.dart';
-import '../../features/feed/data/mock_perspectives.dart';
 import '../../features/feed/models/civic_action.dart';
 import '../../features/feed/models/monthly_wrap.dart';
 import '../../features/feed/models/official_update.dart';
@@ -121,17 +120,21 @@ class ApiFeedRepository implements FeedRepository {
     }
     if (userId == _me?.id) return currentUser();
     final profile = await _api.get('/users/by-id/${Uri.encodeComponent(userId)}') as Map<String, dynamic>;
+    final week = profile['week_stats'];
     return UserProfile(
       summary: _user(profile),
-      // El perfil públic no porta els punts ni la ratxa dels altres.
-      points: 0,
-      streakDays: 0,
+      // El perfil públic porta els punts, la ratxa i l'activitat de la setmana
+      // (`level` es calcula dels punts, com a l'app: Levels.progressFor). Un
+      // backend anterior no els dona: llavors 0 i sense activitat.
+      points: _int(profile['points']),
+      streakDays: _int(profile['streak_days']),
       streakFreezes: 0,
       actionsToday: 0,
       followers: _int(profile['follower_count']),
       following: _int(profile['following_count']),
       reportsCount: _int(profile['report_count']),
       isFollowedByMe: profile['is_following'] as bool? ?? false,
+      weekStats: week is Map<String, dynamic> ? _tryParse(() => ActivityStats.fromJson(week)) : null,
     );
   }
 
@@ -220,9 +223,9 @@ class ApiFeedRepository implements FeedRepository {
       createdAt: incident.createdAt,
       text: description.isEmpty ? null : description,
       incident: incident,
-      // Els textos fixos per tipus, fins que s'obre el panell i es demanen les de la IA
-      // ([perspectives]). Si la petició falla, es queden aquests.
-      perspectives: mockPerspectives(incident.type),
+      // No se n'inventa cap: el panell les demana al backend quan s'obre ([perspectives])
+      // i, fins llavors, la capçalera diu "Toca per veure-ho".
+      perspectives: const [],
       likeCount: _int(r['like_count']),
       likedByMe: r['liked_by_me'] as bool? ?? false,
       commentCount: _int(r['comment_count']),
