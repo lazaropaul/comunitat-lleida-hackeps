@@ -361,10 +361,10 @@ class _MapScreenState extends State<MapScreen> {
       final canSupport = !_isMine(existing) && existing.voteOf(_userId) != Vote.suport;
       _snack(
         canSupport
-            ? 'Ja està reportada. Pots donar-hi suport.'
+            ? 'Ja està reportada. L\'has vist tu també?'
             : 'Aquesta incidència ja està reportada. Gràcies!',
         action: canSupport
-            ? SnackBarAction(label: 'Hi dono suport', onPressed: () => _vote(existing, Vote.suport))
+            ? SnackBarAction(label: 'Sí, ho he vist', onPressed: () => _vote(existing, Vote.suport))
             : null,
       );
       return;
