@@ -24,6 +24,7 @@ from app.models import Report, ReportPhoto
 from app.models.enums import EventType, IncidentType, ReportCategory, ReportStatus
 from app.schemas.report import PhotoOut, ReportCreate, ReportDetail, ReportSummary, ReportUpdate
 from app.services.activity import record_report_event
+from app.services.points import award_report_created
 from app.services.report_status import change_report_status
 from app.services.reports import (
     get_report_detail,
@@ -118,6 +119,7 @@ async def create_report(
     session.add(report)
     await session.flush()  # get report.id for the event
     record_report_event(session, EventType.REPORT_CREATED, actor_id=user.id, report=report)
+    await award_report_created(session, report)
     await session.commit()
     return await get_report_detail(
         session, report.id, viewer_id=user.id, is_moderator=_is_moderator(claims)

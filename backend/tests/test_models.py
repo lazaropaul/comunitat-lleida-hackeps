@@ -8,10 +8,13 @@ from app.db.base import Base
 from app.models.enums import (
     CATEGORY_OF_TYPE,
     TYPE_LABEL,
+    CivicActionType,
     EventType,
     IncidentType,
+    PlaceKind,
     ReportCategory,
     ReportStatus,
+    RewardKind,
 )
 
 VERSIONS_DIR = Path(__file__).resolve().parents[1] / "alembic" / "versions"
@@ -49,6 +52,10 @@ def test_all_tables_are_registered():
         "rejections",
         "comments",
         "activity_events",
+        "civic_actions",
+        "places",
+        "rewards",
+        "vouchers",
     }
 
 
@@ -59,6 +66,9 @@ def test_all_tables_are_registered():
         (ReportStatus, "STATUSES"),
         (EventType, "EVENT_TYPES"),
         (IncidentType, "INCIDENT_TYPES"),
+        (CivicActionType, "CIVIC_ACTIONS"),
+        (PlaceKind, "PLACE_KINDS"),
+        (RewardKind, "REWARD_KINDS"),
     ],
 )
 def test_enums_match_migration_check_constraints(enum, constant):
@@ -70,9 +80,10 @@ def test_enums_match_migration_check_constraints(enum, constant):
     assert {m.value for m in enum} == _quoted_values(_latest_constant(constant))
 
 
-def test_activity_events_primary_key_includes_time_column():
+@pytest.mark.parametrize("table", ["activity_events", "civic_actions"])
+def test_hypertable_primary_key_includes_time_column(table):
     """TimescaleDB requires every unique constraint on a hypertable to include its time column."""
-    pk_cols = {c.name for c in Base.metadata.tables["activity_events"].primary_key.columns}
+    pk_cols = {c.name for c in Base.metadata.tables[table].primary_key.columns}
     assert "occurred_at" in pk_cols
 
 
