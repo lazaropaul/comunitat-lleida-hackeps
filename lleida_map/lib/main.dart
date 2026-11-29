@@ -9,6 +9,8 @@ import 'core/config.dart';
 import 'core/locale_controller.dart';
 import 'data/api/api_client.dart';
 import 'data/api/api_incident_repository.dart';
+import 'data/api/api_user_poi_store.dart';
+import 'data/api/map_incident_adapter.dart';
 import 'data/deixalleria_mobil_2026.dart';
 import 'data/deixalleries_lleida.dart';
 import 'data/hours_repository.dart';
