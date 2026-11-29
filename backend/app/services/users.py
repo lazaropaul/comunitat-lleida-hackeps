@@ -1,12 +1,15 @@
 """Queries for public profiles and follower/following lists."""
 
+import uuid
+from datetime import timedelta
+
 from fastapi import HTTPException, status
-from sqlalchemy import exists, false, func, select, tuple_
+from sqlalchemy import Row, exists, false, func, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from app.api.pagination import Cursor, paginate
-from app.models import Follow, Report, User
+from app.models import ActivityEvent, Follow, Report, User
 from app.schemas.user import ProfileResponse, UserProfile, UserSummary
 
 
@@ -16,6 +19,42 @@ async def get_user_by_username_or_404(session: AsyncSession, username: str) -> U
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="user_not_found")
     return user
+
+
+async def get_user_by_id_or_404(session: AsyncSession, user_id: uuid.UUID) -> User:
+    user = await session.get(User, user_id)
+    if user is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="user_not_found")
+    return user
+
+
+def user_summary_columns(viewer: User | None) -> tuple:
+    """The columns `to_user_summary` needs. Join or select from `User` yourself."""
+    viewer_follow = aliased(Follow)
+    is_following = (
+        exists().where(viewer_follow.follower_id == viewer.id, viewer_follow.followee_id == User.id)
+        if viewer
+        else false()
+    )
+    return (
+        User.id,
+        User.username,
+        User.display_name,
+        User.avatar_url,
+        User.neighborhood,
+        is_following.label("is_following"),
+    )
+
+
+def to_user_summary(row: Row) -> UserSummary:
+    return UserSummary(
+        id=row.id,
+        username=row.username,
+        display_name=row.display_name,
+        avatar_url=row.avatar_url,
+        neighborhood=row.neighborhood,
+        is_following=row.is_following,
+    )
 
 
 def _follows(follower_id, followee_id):
@@ -80,22 +119,8 @@ async def list_follow_connections(
     else:  # pragma: no cover
         raise ValueError(direction)
 
-    viewer_follow = aliased(Follow)
-    is_following = (
-        exists().where(viewer_follow.follower_id == viewer.id, viewer_follow.followee_id == User.id)
-        if viewer
-        else false()
-    )
-
     query = (
-        select(
-            User.id,
-            User.username,
-            User.display_name,
-            User.avatar_url,
-            is_following.label("is_following"),
-            Follow.created_at.label("followed_at"),
-        )
+        select(*user_summary_columns(viewer), Follow.created_at.label("followed_at"))
         .join(Follow, other_col == User.id)
         .where(match_col == user.id)
         .order_by(Follow.created_at.desc(), other_col.desc())
@@ -106,14 +131,26 @@ async def list_follow_connections(
 
     rows = (await session.execute(query)).all()
     page, next_cursor = paginate(rows, limit, lambda r: (r.followed_at, r.id))
-    items = [
-        UserSummary(
-            id=r.id,
-            username=r.username,
-            display_name=r.display_name,
-            avatar_url=r.avatar_url,
-            is_following=r.is_following,
-        )
-        for r in page
-    ]
-    return items, next_cursor
+    return [to_user_summary(r) for r in page], next_cursor
+
+
+async def list_active_users(
+    session: AsyncSession, viewer: User | None, *, hours: int, limit: int
+) -> list[UserSummary]:
+    """People who did anything (as the actor of an event) in the last `hours`, latest first.
+
+    The time filter lets TimescaleDB skip old chunks. Events have no foreign keys, so the
+    join also drops deleted accounts.
+    """
+    last_active = func.max(ActivityEvent.occurred_at)
+    query = (
+        select(*user_summary_columns(viewer))
+        .join(ActivityEvent, ActivityEvent.actor_id == User.id)
+        .where(ActivityEvent.occurred_at >= func.now() - timedelta(hours=hours))
+        .group_by(User.id)
+        .order_by(last_active.desc(), User.id)
+        .limit(limit)
+    )
+    if viewer:
+        query = query.where(User.id != viewer.id)
+    return [to_user_summary(r) for r in (await session.execute(query)).all()]

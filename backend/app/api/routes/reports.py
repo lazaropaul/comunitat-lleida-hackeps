@@ -29,8 +29,8 @@ from app.services.reports import (
     get_report_detail,
     get_report_or_404,
     make_point,
+    report_summaries,
     report_summary_select,
-    to_report_summary,
 )
 from app.services.storage import InvalidImageError, PhotoStorage, get_storage, process_photo
 
@@ -100,7 +100,7 @@ async def list_reports(
 
     rows = (await session.execute(query)).all()
     page, next_cursor = paginate(rows, limit, cursor_of)
-    return Page(items=[to_report_summary(r) for r in page], next_cursor=next_cursor)
+    return Page(items=await report_summaries(session, page), next_cursor=next_cursor)
 
 
 @router.post(

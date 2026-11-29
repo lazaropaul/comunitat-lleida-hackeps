@@ -85,6 +85,14 @@ class Vote(StrEnum):
     NO_SUPPORT = "no_support"
 
 
+class ShareKind(StrEnum):
+    """What a share post shows. The app draws the card from `payload`."""
+
+    STATS = "stats"  # the app's ActivityStats
+    WRAP = "wrap"  # the monthly wrap
+    ACHIEVEMENT = "achievement"
+
+
 class EventType(StrEnum):
     REPORT_CREATED = "report_created"
     LIKED = "liked"  # a support vote

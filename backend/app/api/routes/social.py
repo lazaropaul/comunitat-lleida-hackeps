@@ -9,9 +9,8 @@ simultaneous likes are never lost.
 import uuid
 
 from fastapi import APIRouter, HTTPException, Response, status
-from sqlalchemy import delete, exists, false, func, select, tuple_, update
+from sqlalchemy import delete, exists, func, select, tuple_, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
-from sqlalchemy.orm import aliased
 
 from app.api.deps import ClaimsDep, CurrentUserDep, OptionalClaimsDep, OptionalUserDep, SessionDep
 from app.api.pagination import (
@@ -30,6 +29,7 @@ from app.schemas.report import AuthorSummary
 from app.schemas.social import (
     CommentCreate,
     CommentOut,
+    CommentUpdate,
     FollowState,
     LikeState,
     VoteIn,
@@ -37,8 +37,9 @@ from app.schemas.social import (
 )
 from app.schemas.user import UserSummary
 from app.services.activity import record_follow_event, record_report_event
+from app.services.authors import author_columns, to_author
 from app.services.reports import get_report_or_404
-from app.services.users import get_user_by_username_or_404
+from app.services.users import get_user_by_username_or_404, to_user_summary, user_summary_columns
 from app.services.votes import current_vote, set_vote
 
 router = APIRouter(tags=["social"])
@@ -182,21 +183,8 @@ async def list_likes(
     after = decode_cursor(cursor)
     report = await get_report_or_404(session, report_id)
 
-    viewer_follow = aliased(Follow)
-    is_following = (
-        exists().where(viewer_follow.follower_id == viewer.id, viewer_follow.followee_id == User.id)
-        if viewer
-        else false()
-    )
     query = (
-        select(
-            User.id,
-            User.username,
-            User.display_name,
-            User.avatar_url,
-            is_following.label("is_following"),
-            Like.created_at.label("liked_at"),
-        )
+        select(*user_summary_columns(viewer), Like.created_at.label("liked_at"))
         .join(Like, Like.user_id == User.id)
         .where(Like.report_id == report.id)
         .order_by(Like.created_at.desc(), Like.user_id.desc())
@@ -207,19 +195,7 @@ async def list_likes(
 
     rows = (await session.execute(query)).all()
     page, next_cursor = paginate(rows, limit, lambda r: (r.liked_at, r.id))
-    return Page(
-        items=[
-            UserSummary(
-                id=r.id,
-                username=r.username,
-                display_name=r.display_name,
-                avatar_url=r.avatar_url,
-                is_following=r.is_following,
-            )
-            for r in page
-        ],
-        next_cursor=next_cursor,
-    )
+    return Page(items=[to_user_summary(r) for r in page], next_cursor=next_cursor)
 
 
 # --- Comments ------------------------------------------------------------------------------
@@ -254,10 +230,9 @@ async def list_comments(
             Comment.id,
             Comment.body,
             Comment.created_at,
-            Comment.author_id,
-            User.username,
-            User.display_name,
-            User.avatar_url,
+            Comment.edited_at,
+            Comment.is_official,
+            *author_columns(),
         )
         .join(User, User.id == Comment.author_id)
         .where(Comment.report_id == report.id)
@@ -275,17 +250,29 @@ async def list_comments(
                 id=r.id,
                 body=r.body,
                 created_at=r.created_at,
-                author=AuthorSummary(
-                    id=r.author_id,
-                    username=r.username,
-                    display_name=r.display_name,
-                    avatar_url=r.avatar_url,
-                ),
+                edited_at=r.edited_at,
+                is_official=r.is_official,
+                author=to_author(r),
+                can_edit=viewer is not None and r.author_id == viewer.id,
                 can_delete=_can_delete_comment(r.author_id, report.author_id, viewer, claims),
             )
             for r in page
         ],
         next_cursor=next_cursor,
+    )
+
+
+def _own_comment_out(comment: Comment, user: User) -> CommentOut:
+    """A comment as its author sees it (they can edit and delete it)."""
+    return CommentOut(
+        id=comment.id,
+        body=comment.body,
+        created_at=comment.created_at,
+        edited_at=comment.edited_at,
+        is_official=comment.is_official,
+        author=AuthorSummary.model_validate(user, from_attributes=True),
+        can_edit=True,
+        can_delete=True,
     )
 
 
@@ -296,10 +283,20 @@ async def list_comments(
     responses=REPORT_404,
 )
 async def create_comment(
-    report_id: uuid.UUID, body: CommentCreate, user: CurrentUserDep, session: SessionDep
+    report_id: uuid.UUID,
+    body: CommentCreate,
+    user: CurrentUserDep,
+    claims: ClaimsDep,
+    session: SessionDep,
 ) -> CommentOut:
+    """Staff comments (`reports:moderate`) are marked `is_official`: the app pins them."""
     report = await get_report_or_404(session, report_id)
-    comment = Comment(report_id=report.id, author_id=user.id, body=body.body)
+    comment = Comment(
+        report_id=report.id,
+        author_id=user.id,
+        body=body.body,
+        is_official=_is_moderator(claims),
+    )
     session.add(comment)
     await session.execute(
         update(Report)
@@ -310,19 +307,48 @@ async def create_comment(
     record_report_event(session, EventType.COMMENTED, actor_id=user.id, report=report)
     await session.commit()
     await session.refresh(comment)
-    return CommentOut(
-        id=comment.id,
-        body=comment.body,
-        created_at=comment.created_at,
-        author=AuthorSummary.model_validate(user, from_attributes=True),
-        can_delete=True,
-    )
+    return _own_comment_out(comment, user)
+
+
+COMMENT_404 = {404: {"description": "`comment_not_found` or `report_not_found`"}}
+
+
+async def _get_comment_or_404(session, report: Report, comment_id: uuid.UUID) -> Comment:
+    comment = await session.get(Comment, comment_id)
+    if comment is None or comment.report_id != report.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="comment_not_found")
+    return comment
+
+
+@router.patch(
+    "/reports/{report_id}/comments/{comment_id}",
+    response_model=CommentOut,
+    responses=COMMENT_404 | {403: {"description": "`not_allowed`"}},
+)
+async def edit_comment(
+    report_id: uuid.UUID,
+    comment_id: uuid.UUID,
+    body: CommentUpdate,
+    user: CurrentUserDep,
+    session: SessionDep,
+) -> CommentOut:
+    """Only the author can edit, not moderators: words must stay the author's own."""
+    report = await get_report_or_404(session, report_id)
+    comment = await _get_comment_or_404(session, report, comment_id)
+    if comment.author_id != user.id:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="not_allowed")
+
+    comment.body = body.body
+    comment.edited_at = func.now()
+    await session.commit()
+    await session.refresh(comment)
+    return _own_comment_out(comment, user)
 
 
 @router.delete(
     "/reports/{report_id}/comments/{comment_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses={404: {"description": "`comment_not_found`"}, 403: {"description": "`not_allowed`"}},
+    responses=COMMENT_404 | {403: {"description": "`not_allowed`"}},
 )
 async def delete_comment(
     report_id: uuid.UUID,
@@ -333,9 +359,7 @@ async def delete_comment(
 ) -> Response:
     """The comment's author, the report's author, or a moderator can delete it."""
     report = await get_report_or_404(session, report_id)
-    comment = await session.get(Comment, comment_id)
-    if comment is None or comment.report_id != report.id:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="comment_not_found")
+    comment = await _get_comment_or_404(session, report, comment_id)
     if not _can_delete_comment(comment.author_id, report.author_id, user, claims):
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="not_allowed")
 
