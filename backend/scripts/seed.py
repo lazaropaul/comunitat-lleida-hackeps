@@ -6,6 +6,7 @@ seed_points.py and containers added by citizens in seed_pois.py.
     uv run python scripts/seed.py            # add demo data (fails if it already exists)
     uv run python scripts/seed.py --reset    # remove demo data, then add it again
     uv run python scripts/seed.py --clear    # only remove demo data
+    uv run python scripts/seed.py --refresh-photos   # only redraw the demo photos
 
 Every demo user's auth0_sub starts with "seed|", so --clear removes exactly the demo
 data, along with its reports, photos and activity events, and nothing else. The data is
@@ -22,6 +23,7 @@ import io
 import random
 import shutil
 import sys
+import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -187,6 +189,9 @@ APP_TYPES = {
     "noise": ["altres"],
 }
 
+# A few photos are enough to show how they look (they're stored in the database).
+DEMO_PHOTOS = 10
+
 CATEGORY_COLORS = {
     "bins": (46, 125, 50),
     "sidewalk": (121, 85, 72),
@@ -213,19 +218,85 @@ COMMENTS = [
 
 
 def placeholder_photo(category: str, title: str) -> bytes:
-    """A simple coloured card with the title: clearly a demo image, not a real photo."""
-    img = Image.new("RGB", (1200, 900), CATEGORY_COLORS[category])
+    """A soft gradient card in the category's colour: clearly a demo image, not a photo.
+
+    No title on it (the app already shows it next to the photo), and only a small ASCII
+    label: Pillow's built-in font has no accented letters, so "demostració" came out
+    with a box instead of the "ó".
+    """
+    w, h = 1200, 900
+    base = CATEGORY_COLORS[category]
+    # Varied per report but reproducible, so --reset and --refresh-photos match.
+    seed = sum(map(ord, title))
+    light = tuple(min(255, c + 70) for c in base)
+    img = Image.new("RGB", (w, h), base)
     draw = ImageDraw.Draw(img)
-    for y in range(0, 900, 6):  # subtle stripes so it isn't a flat block
-        shade = tuple(max(0, c - (y // 30) % 2 * 12) for c in CATEGORY_COLORS[category])
-        draw.line([(0, y), (1200, y)], fill=shade, width=3)
-    font_big = ImageFont.load_default(size=72)
-    font_small = ImageFont.load_default(size=40)
-    draw.text((80, 360), title, fill="white", font=font_big)
-    draw.text((80, 470), f"{category} · foto de demostració", fill=(240, 240, 240), font=font_small)
+    for y in range(h):  # diagonal-ish gradient: light at the top, the colour below
+        t = y / h
+        draw.line(
+            [(0, y), (w, y)],
+            fill=tuple(int(lc + (bc - lc) * t) for lc, bc in zip(light, base, strict=True)),
+        )
+    # A few large soft circles, like out-of-focus shapes in a photo.
+    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    for i in range(5):
+        r = 120 + (seed * (i + 3)) % 220
+        cx = (seed * (i + 7) * 37) % w
+        cy = (seed * (i + 11) * 53) % h
+        od.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 255, 255, 28 + 8 * (i % 3)))
+    img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+    draw = ImageDraw.Draw(img)
+    label = "Imatge d'exemple"
+    font = ImageFont.load_default(size=30)
+    box = draw.textbbox((0, 0), label, font=font)
+    pad, x, y = 14, 36, h - 36 - (box[3] - box[1]) - 28
+    draw.rounded_rectangle(
+        [x, y, x + box[2] - box[0] + 2 * pad, y + box[3] - box[1] + 2 * pad],
+        radius=18,
+        fill=(0, 0, 0),
+    )
+    draw.text((x + pad - box[0], y + pad - box[1]), label, fill="white", font=font)
     out = io.BytesIO()
-    img.save(out, format="JPEG", quality=82)
+    img.save(out, format="JPEG", quality=85)
     return out.getvalue()
+
+
+async def refresh_photos(session: AsyncSession) -> int:
+    """Redraw the demo reports' placeholder photos in place (same URLs, new bytes).
+
+    Keeps every other piece of demo data, and what real users did with it.
+    """
+    rows = (
+        await session.execute(
+            select(ReportPhoto.url, Report.category, Report.title)
+            .join(Report, Report.id == ReportPhoto.report_id)
+            .join(User, User.id == Report.author_id)
+            .where(User.auth0_sub.like("seed|%"))
+        )
+    ).all()
+    updated = 0
+    for url, category, title in rows:
+        # A new file name too: photos are served as "immutable", so browsers that
+        # already have the old image would never ask for it again under the same URL.
+        folder = url.removeprefix("/media/").rsplit("/", 1)[0]
+        new_path = f"{folder}/{uuid.uuid4().hex}.jpg"
+        data = placeholder_photo(category, title)
+        result = await session.execute(
+            text(
+                "UPDATE media_files SET path = :p, content = :c, size = :n "
+                "WHERE '/media/' || path = :u"
+            ),
+            {"p": new_path, "c": data, "n": len(data), "u": url},
+        )
+        if result.rowcount:
+            await session.execute(
+                text("UPDATE report_photos SET url = :new WHERE url = :old"),
+                {"new": f"/media/{new_path}", "old": url},
+            )
+            updated += 1
+    await session.commit()
+    return updated
 
 
 def weighted(options, weights):
@@ -483,7 +554,8 @@ async def seed(session: AsyncSession, with_photos: bool) -> None:
             report.comment_count += 1
             totals["comments"] += 1
 
-        if with_photos and rng.random() < 0.6:
+        # The random draw comes first so the rest of the demo data stays the same.
+        if rng.random() < 0.6 and with_photos and totals["photos"] < DEMO_PHOTOS:
             url = await storage.save(
                 placeholder_photo(category, title), folder=f"reports/{report.id}"
             )
@@ -515,10 +587,19 @@ async def main() -> None:
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--reset", action="store_true", help="remove demo data, then add it")
     group.add_argument("--clear", action="store_true", help="only remove demo data")
+    group.add_argument(
+        "--refresh-photos",
+        action="store_true",
+        help="only redraw the demo photos stored in the database",
+    )
     parser.add_argument("--no-photos", action="store_true", help="skip placeholder photos")
     args = parser.parse_args()
 
     try:
+        if args.refresh_photos:
+            async with AsyncSession(get_engine(), expire_on_commit=False) as session:
+                print(f"Redrew {await refresh_photos(session)} demo photos.")
+            return
         if args.clear or args.reset:
             await seed_points.clear()
             await seed_pois.clear()
