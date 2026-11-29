@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:lleida_civic/audio/wav.dart';
 import 'package:lleida_civic/data/api/api_client.dart';
 import 'package:lleida_civic/data/api/api_transcriber.dart';
+import 'package:lleida_civic/l10n/l10n.dart';
 import 'package:lleida_civic/models/incident.dart';
 import 'package:lleida_civic/screens/report_incident_sheet.dart';
 import 'package:lleida_civic/screens/voice_dictation_button.dart';
@@ -46,6 +47,9 @@ Future<void> _pumpSheet(WidgetTester tester, {Transcribe? transcribe, FakeRecord
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(
+    locale: const Locale('ca'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: transcribe == null
           ? const ReportIncidentSheet(target: IncidentTarget.street)

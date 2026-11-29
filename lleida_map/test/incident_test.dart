@@ -118,13 +118,21 @@ void main() {
     expect(await UserIdentity.load(), first);
   });
 
-  test('demo incidents load once, belong to others and can be removed', () async {
+  test('with the backend, demo incidents are never uploaded on their own', () async {
+    SharedPreferences.setMockInitialValues({});
+    final repo = LocalIncidentRepository();
+    await repo.add(sample);
+    await DemoIncidents.seedIfNeeded(repo); // l'app sempre té backend: no fa res
+    expect((await repo.fetchAll()).map((i) => i.id), ['inc-1']);
+  });
+
+  test('demo incidents belong to others and can be removed', () async {
     SharedPreferences.setMockInitialValues({});
     final repo = LocalIncidentRepository();
     await repo.add(sample); // una incidencia "real" que no se debe tocar
 
-    await DemoIncidents.seedIfNeeded(repo);
-    await DemoIncidents.seedIfNeeded(repo); // segunda vez: no duplica
+    await DemoIncidents.seed(repo);
+    await DemoIncidents.seed(repo); // segunda vez: no duplica
     final all = await repo.fetchAll();
     final demo = all.where((i) => i.isDemo).toList();
     expect(demo, hasLength(DemoIncidents.build(DateTime.now()).length));
@@ -140,9 +148,6 @@ void main() {
     expect(demo.where((i) => i.poiId != null), isNotEmpty); // y de contenedor/parada
 
     await DemoIncidents.removeAll(repo);
-    expect((await repo.fetchAll()).map((i) => i.id), ['inc-1']);
-
-    await DemoIncidents.seedIfNeeded(repo); // ya se cargaron una vez: no vuelven
     expect((await repo.fetchAll()).map((i) => i.id), ['inc-1']);
   });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../../l10n/errors.dart';
 import '../../../l10n/l10n.dart';
 import '../feed_style.dart';
 import '../models/reward.dart';
@@ -40,7 +41,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _rewards ??= const []);
-      _say('$e');
+      _say(errorText(e, context.l10n));
     }
   }
 
@@ -78,7 +79,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
       voucher = await c.redeem(r);
     } catch (e) {
       // P. ex. el saldo ha canviat (409 not_enough_points) o el premi ja no hi és.
-      if (mounted) _say('$e');
+      if (mounted) _say(errorText(e, context.l10n));
       return;
     }
     await _load();

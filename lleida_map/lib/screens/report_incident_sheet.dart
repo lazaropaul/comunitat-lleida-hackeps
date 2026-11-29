@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../features/feed/l10n_labels.dart';
+import '../l10n/l10n.dart';
 import '../models/incident.dart';
 import 'camera_capture_screen.dart';
 import 'voice_dictation_button.dart';
@@ -62,7 +64,7 @@ class _ReportIncidentSheetState extends State<ReportIncidentSheet> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No s\'ha pogut obtenir la foto')),
+          SnackBar(content: Text(context.l10n.reportPhotoError)),
         );
       }
     }
@@ -97,15 +99,16 @@ class _ReportIncidentSheetState extends State<ReportIncidentSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Reportar incidència', style: Theme.of(context).textTheme.titleLarge),
+          Text(l.mapReportIncident, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 4),
-          Text(widget.placeName ?? 'A la teva ubicació actual'),
+          Text(widget.placeName ?? l.reportAtCurrentLocation),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -114,7 +117,7 @@ class _ReportIncidentSheetState extends State<ReportIncidentSheet> {
               for (final t in IncidentType.forTarget(widget.target))
                 ChoiceChip(
                   avatar: Icon(t.icon, size: 18),
-                  label: Text(t.label),
+                  label: Text(t.localized(l)),
                   selected: _type == t,
                   onSelected: (on) => setState(() => _type = on ? t : null),
                 ),
@@ -128,7 +131,7 @@ class _ReportIncidentSheetState extends State<ReportIncidentSheet> {
             minLines: 2,
             maxLines: 5,
             decoration: InputDecoration(
-              labelText: _type == IncidentType.altres ? 'Descripció' : 'Descripció (opcional)',
+              labelText: _type == IncidentType.altres ? l.reportDescription : l.reportDescriptionOptional,
               border: const OutlineInputBorder(),
             ),
           ),
@@ -146,7 +149,7 @@ class _ReportIncidentSheetState extends State<ReportIncidentSheet> {
                   top: 4,
                   right: 4,
                   child: IconButton.filledTonal(
-                    tooltip: 'Treure la foto',
+                    tooltip: l.reportRemovePhoto,
                     icon: const Icon(Icons.close),
                     onPressed: () => setState(() => _photo = null),
                   ),
@@ -158,7 +161,7 @@ class _ReportIncidentSheetState extends State<ReportIncidentSheet> {
               Expanded(
                 child: OutlinedButton.icon(
                   icon: const Icon(Icons.photo_camera),
-                  label: const Text('Fer foto'),
+                  label: Text(l.reportTakePhoto),
                   onPressed: () => _pickPhoto(ImageSource.camera),
                 ),
               ),
@@ -166,7 +169,7 @@ class _ReportIncidentSheetState extends State<ReportIncidentSheet> {
               Expanded(
                 child: OutlinedButton.icon(
                   icon: const Icon(Icons.photo_library),
-                  label: const Text('Galeria'),
+                  label: Text(l.reportGallery),
                   onPressed: () => _pickPhoto(ImageSource.gallery),
                 ),
               ),
@@ -174,7 +177,7 @@ class _ReportIncidentSheetState extends State<ReportIncidentSheet> {
           const SizedBox(height: 12),
           FilledButton.icon(
             icon: const Icon(Icons.send),
-            label: const Text('Enviar'),
+            label: Text(l.send),
             onPressed: _canSend
                 ? () => Navigator.pop(
                     context, IncidentDraft(_type!, _description.text.trim(), _photo))

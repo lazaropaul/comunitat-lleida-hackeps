@@ -954,7 +954,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get adminDemoData =>
-      'Datos de demo de los últimos 30 días, más las incidencias actuales.';
+      'Las incidencias actuales, según el barrio de quien las reporta.';
 
   @override
   String get officialProofPhoto => 'Prueba de la resolución';
@@ -1079,4 +1079,688 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get actionFailed => 'No se ha podido guardar. Vuelve a intentarlo.';
+
+  @override
+  String get mapVoteSeen => '¡Gracias! Has confirmado que la has visto';
+
+  @override
+  String get mapVoteNotSeen => 'Has indicado que no la has visto';
+
+  @override
+  String get mapVoteRemoved => 'Has retirado tu voto';
+
+  @override
+  String mapSaveFailed(String error) {
+    return 'No se ha podido guardar: $error';
+  }
+
+  @override
+  String mapDeleteFailed(String error) {
+    return 'No se ha podido borrar: $error';
+  }
+
+  @override
+  String get mapDeleteTitle => '¿Borrar la incidencia?';
+
+  @override
+  String mapDeleteHasVotes(int support, int against) {
+    return 'Tiene votos de otras personas ($support a favor, $against en contra).';
+  }
+
+  @override
+  String get mapDeleteCannotUndo => 'Esto no se puede deshacer.';
+
+  @override
+  String get mapDelete => 'Borrar';
+
+  @override
+  String get mapIncidentDeleted => 'Incidencia borrada';
+
+  @override
+  String get mapIncidentsLoadFailed =>
+      'No se han podido cargar las incidencias';
+
+  @override
+  String get mapLocationServiceOff =>
+      'La ubicación del dispositivo está desactivada';
+
+  @override
+  String get mapLocationDeniedForever => 'Permiso de ubicación denegado';
+
+  @override
+  String get mapLocationNeeded => 'Hace falta permiso de ubicación';
+
+  @override
+  String get mapSettings => 'Ajustes';
+
+  @override
+  String get mapLocating =>
+      'Buscando tu ubicación… vuelve a intentarlo en unos segundos';
+
+  @override
+  String get mapAddContainer => 'Añadir contenedor';
+
+  @override
+  String get mapAddContainerHere => 'Añadir contenedor aquí';
+
+  @override
+  String get mapReportIncident => 'Reportar incidencia';
+
+  @override
+  String get mapReportIncidentHere => 'Reportar incidencia aquí';
+
+  @override
+  String get mapAtYourLocation => 'En tu ubicación';
+
+  @override
+  String get mapAtChosenPoint => 'En el punto elegido del mapa';
+
+  @override
+  String get mapAlreadyReportedSeen =>
+      'Ya está reportada. ¿La has visto tú también?';
+
+  @override
+  String get mapAlreadyReported =>
+      'Esta incidencia ya está reportada. ¡Gracias!';
+
+  @override
+  String get mapIncidentReported => 'Incidencia reportada. ¡Gracias!';
+
+  @override
+  String get mapContainerDuplicate =>
+      'Ya hay un contenedor de este tipo a menos de 10 m';
+
+  @override
+  String get mapContainerAdded =>
+      'Contenedor añadido. ¡Gracias! Queda pendiente de validación.';
+
+  @override
+  String get mapCenterLleida => 'Centrar en Lleida';
+
+  @override
+  String get mapLayers => 'Capas';
+
+  @override
+  String get mapLegend => 'Leyenda';
+
+  @override
+  String get mapLoadError => 'Error al cargar los datos';
+
+  @override
+  String get mapAddButton => 'Añadir contenedor o incidencia';
+
+  @override
+  String get mapMyLocation => 'Mi ubicación';
+
+  @override
+  String get mapHoursSaved =>
+      '¡Gracias! Horario guardado. Queda pendiente de validación.';
+
+  @override
+  String mapHours(String hours) {
+    return 'Horario: $hours';
+  }
+
+  @override
+  String get mapHoursUnavailable => 'Horario no disponible';
+
+  @override
+  String get mapHoursByCitizen =>
+      'Horario aportado por un ciudadano · pendiente de validación';
+
+  @override
+  String get mapAddHours => 'Añadir horario';
+
+  @override
+  String get mapFixHours => 'Corregir horario';
+
+  @override
+  String mapMobileHours(String hours, int year) {
+    return 'Un día al mes, $hours (calendario $year)';
+  }
+
+  @override
+  String mapMemberOf(String association) {
+    return 'Socio de: $association';
+  }
+
+  @override
+  String get mapAddedByCitizen =>
+      'Añadido por un ciudadano · pendiente de validación';
+
+  @override
+  String mapAccepts(String fractions) {
+    return 'Acepta: $fractions';
+  }
+
+  @override
+  String get mapApproximateLocation => 'Ubicación aproximada';
+
+  @override
+  String mapPhone(String phone) {
+    return 'Teléfono: $phone';
+  }
+
+  @override
+  String mapSource(String source) {
+    return 'Fuente: $source';
+  }
+
+  @override
+  String mapLines(String lines) {
+    return 'Líneas: $lines';
+  }
+
+  @override
+  String mapOperator(String operator) {
+    return 'Operador: $operator';
+  }
+
+  @override
+  String mapOpenIncidents(int count) {
+    return 'Incidencias abiertas ($count)';
+  }
+
+  @override
+  String get mapOnlyMembers => 'Solo comercios asociados';
+
+  @override
+  String get mapNoMembersList =>
+      'Todavía no hay ninguna lista de socios cargada';
+
+  @override
+  String mapMembersOf(String associations) {
+    return 'Socios de: $associations';
+  }
+
+  @override
+  String get mapIncidents => 'Incidencias';
+
+  @override
+  String mapOpenCount(int count) {
+    return '$count abiertas';
+  }
+
+  @override
+  String mapNextDates(int year, String dates) {
+    return 'Próximas fechas $year: $dates';
+  }
+
+  @override
+  String mobileNoMoreVisits(int year) {
+    return 'No hay más visitas en el calendario $year';
+  }
+
+  @override
+  String mobileHereNow(String end) {
+    return 'Ahora está aquí, hasta las $end h';
+  }
+
+  @override
+  String mobileToday(String hours) {
+    return 'Hoy $hours';
+  }
+
+  @override
+  String mobileTomorrow(String hours) {
+    return 'Mañana $hours';
+  }
+
+  @override
+  String mobileNextVisit(String date, String hours) {
+    return 'Próxima visita: $date, $hours';
+  }
+
+  @override
+  String mobileHoursRange(String start, String end) {
+    return 'de $start a $end h';
+  }
+
+  @override
+  String hoursOpenNow(String time) {
+    return 'Abierto ahora · cierra a las $time';
+  }
+
+  @override
+  String hoursClosedOpens(String when, String time) {
+    return 'Cerrado · abre $when a las $time';
+  }
+
+  @override
+  String get hoursClosed => 'Cerrado';
+
+  @override
+  String get hoursToday => 'hoy';
+
+  @override
+  String get hoursTomorrow => 'mañana';
+
+  @override
+  String get hoursOpen24 => 'Abierto 24 horas';
+
+  @override
+  String get hoursDaysShort => 'L,M,X,J,V,S,D';
+
+  @override
+  String get incidentMine => 'Tuya';
+
+  @override
+  String get incidentExample => 'Ejemplo';
+
+  @override
+  String get incidentStatusOpen => 'abierta';
+
+  @override
+  String get incidentStatusInProgress => 'en curso';
+
+  @override
+  String get incidentStatusResolved => 'resuelta';
+
+  @override
+  String incidentPeopleSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas la han visto',
+      one: '1 persona la ha visto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String incidentPeopleNotSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas no la han visto',
+      one: '1 persona no la ha visto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get incidentSeen => 'Sí, lo he visto';
+
+  @override
+  String get incidentNotSeen => 'No, no lo he visto';
+
+  @override
+  String get hoursEditorOpensAt => 'Abre a las';
+
+  @override
+  String get hoursEditorClosesAt => 'Cierra a las';
+
+  @override
+  String get hoursEditorCloseAfterOpen =>
+      'La hora de cierre tiene que ser después de la de apertura';
+
+  @override
+  String get hoursEditorPickOneDay => 'Marca al menos un día abierto';
+
+  @override
+  String get hoursEditorTitle => 'Horario';
+
+  @override
+  String get hoursEditorHint =>
+      'Toca una franja para cambiarla. El horario queda pendiente de validación.';
+
+  @override
+  String get hoursEditorCopyMonday =>
+      'Copia el lunes a todos los días laborables';
+
+  @override
+  String get hoursEditorSave => 'Guardar horario';
+
+  @override
+  String get hoursEditorAddSlot => 'Añadir franja';
+
+  @override
+  String get reportPhotoError => 'No se ha podido obtener la foto';
+
+  @override
+  String get reportAtCurrentLocation => 'En tu ubicación actual';
+
+  @override
+  String get reportDescription => 'Descripción';
+
+  @override
+  String get reportDescriptionOptional => 'Descripción (opcional)';
+
+  @override
+  String get reportRemovePhoto => 'Quitar la foto';
+
+  @override
+  String get reportTakePhoto => 'Hacer foto';
+
+  @override
+  String get reportGallery => 'Galería';
+
+  @override
+  String get containerSavedAtPoint =>
+      'Se guardará en el punto que has elegido en el mapa.';
+
+  @override
+  String get containerSavedAtLocation => 'Se guardará en tu ubicación actual.';
+
+  @override
+  String get containerIslandHint =>
+      'Si es una isla de contenedores, marca todas las fracciones.';
+
+  @override
+  String get containerNotes => 'Indicaciones (opcional)';
+
+  @override
+  String get containerNotesHint => 'Ej.: delante del número 12';
+
+  @override
+  String get containerAdd => 'Añadir';
+
+  @override
+  String get legendIntro =>
+      'De lejos, los puntos cercanos se agrupan en una burbuja con el número. Toca uno para ver sus detalles. Puedes ocultar tipos de puntos desde el botón de capas.';
+
+  @override
+  String get legendPoints => 'Puntos del mapa';
+
+  @override
+  String get legendMarks => 'Marcas';
+
+  @override
+  String get legendCluster =>
+      'Grupo de puntos cercanos: el número indica cuántos hay. Tócalo o haz zoom para separarlos';
+
+  @override
+  String get legendUserAdded =>
+      'Borde dorado: contenedor añadido por un ciudadano, pendiente de validación';
+
+  @override
+  String get legendIncidentCount =>
+      'Número rojo: incidencias abiertas en ese punto';
+
+  @override
+  String get legendStreetIncident =>
+      'Cuadrado naranja: incidencia en la calle. El icono indica el tipo (bache, alumbrado, vertido…)';
+
+  @override
+  String get legendYou => 'Tu ubicación';
+
+  @override
+  String get legendBusStop => 'Parada de autobús';
+
+  @override
+  String get legendFood =>
+      'Comercio local de alimentación: panaderías, fruterías, carnicerías…';
+
+  @override
+  String get legendClothes => 'Comercio local de ropa, calzado y complementos';
+
+  @override
+  String get legendElectro =>
+      'Comercio local de electrodomésticos, electrónica y telefonía';
+
+  @override
+  String get legendBeauty => 'Peluquerías, estética, perfumería y droguería';
+
+  @override
+  String get legendOtherShops =>
+      'Otras tiendas de proximidad (ferreterías, floristerías…)';
+
+  @override
+  String get legendEnvasos =>
+      'Contenedor amarillo: envases de plástico, latas y briks';
+
+  @override
+  String get legendPaper => 'Contenedor azul: papel y cartón';
+
+  @override
+  String get legendVidre => 'Contenedor verde: vidrio';
+
+  @override
+  String get legendOrganica => 'Contenedor marrón: restos de comida (orgánica)';
+
+  @override
+  String get legendRebuig => 'Contenedor gris: resto';
+
+  @override
+  String get legendIlla => 'Isla de contenedores: varias fracciones juntas';
+
+  @override
+  String get legendDeixalleria => 'Punto limpio fijo, con horario de apertura';
+
+  @override
+  String get legendDeixalleriaMobil =>
+      'Parada del punto limpio móvil (un día al mes)';
+
+  @override
+  String get legendAltres => 'Otros puntos de reciclaje (ropa, aceite, pilas…)';
+
+  @override
+  String get cameraNotFound => 'No se ha encontrado ninguna cámara';
+
+  @override
+  String get cameraPermission =>
+      'Hace falta permiso para usar la cámara. Actívalo en la barra de direcciones del navegador.';
+
+  @override
+  String cameraOpenFailedCode(String code) {
+    return 'No se ha podido abrir la cámara ($code)';
+  }
+
+  @override
+  String get cameraOpenFailed => 'No se ha podido abrir la cámara';
+
+  @override
+  String get cameraCaptureFailed => 'No se ha podido hacer la foto';
+
+  @override
+  String get cameraTitle => 'Hacer foto';
+
+  @override
+  String get cameraShutter => 'Hacer la foto';
+
+  @override
+  String get layerBusStop => 'Paradas de bus';
+
+  @override
+  String get layerFood => 'Alimentación';
+
+  @override
+  String get layerClothes => 'Ropa y complementos';
+
+  @override
+  String get layerElectro => 'Electrodomésticos y electrónica';
+
+  @override
+  String get layerBeauty => 'Belleza';
+
+  @override
+  String get layerOtherShops => 'Otras tiendas';
+
+  @override
+  String get layerEnvasos => 'Envases';
+
+  @override
+  String get layerPaper => 'Papel';
+
+  @override
+  String get layerVidre => 'Vidrio';
+
+  @override
+  String get layerOrganica => 'Orgánica';
+
+  @override
+  String get layerRebuig => 'Resto';
+
+  @override
+  String get layerIlla => 'Isla de contenedores';
+
+  @override
+  String get layerDeixalleria => 'Punto limpio';
+
+  @override
+  String get layerDeixalleriaMobil => 'Punto limpio móvil';
+
+  @override
+  String get layerAltres => 'Otros';
+
+  @override
+  String get mapPoisLoadFailed => 'No se han podido cargar los puntos del mapa';
+
+  @override
+  String get apiErrorOffline => 'No hay conexión con el servidor';
+
+  @override
+  String get apiErrorSignIn => 'Tienes que iniciar sesión';
+
+  @override
+  String get apiErrorOnboarding => 'Primero elige un nombre de usuario';
+
+  @override
+  String get apiErrorForbidden => 'No tienes permiso para hacer esto';
+
+  @override
+  String get apiErrorRewardGone => 'Este premio ya no está disponible';
+
+  @override
+  String get apiErrorVoucherMissing => 'Este vale no existe';
+
+  @override
+  String get apiErrorUserMissing => 'Este usuario no existe';
+
+  @override
+  String get apiErrorCommentGone => 'Este comentario ya no existe';
+
+  @override
+  String get apiErrorShareGone => 'Esta publicación ya no existe';
+
+  @override
+  String get apiErrorPoiGone => 'Este contenedor ya no existe';
+
+  @override
+  String get apiErrorGone => 'Ya no existe';
+
+  @override
+  String get apiErrorUsernameTaken => 'Este nombre de usuario ya existe';
+
+  @override
+  String get apiErrorNotEnoughPoints => 'No tienes suficientes puntos';
+
+  @override
+  String get apiErrorVoucherUsed => 'Este vale ya se ha usado';
+
+  @override
+  String get apiErrorVoucherExpired => 'Este vale ha caducado';
+
+  @override
+  String get apiErrorPoiExists => 'Este contenedor ya está añadido';
+
+  @override
+  String get apiErrorConflict => 'Ha habido un conflicto. Vuelve a intentarlo';
+
+  @override
+  String get apiErrorPhotoTooLarge =>
+      'La foto es demasiado grande (máximo 10 MB)';
+
+  @override
+  String get apiErrorPhotoFormat =>
+      'Formato de foto no admitido (JPEG, PNG o WebP)';
+
+  @override
+  String get apiErrorOwnReport => 'No puedes votar tu propia incidencia';
+
+  @override
+  String get apiErrorTooManyPhotos => 'Demasiadas fotos (máximo 6)';
+
+  @override
+  String get apiErrorAutomatic =>
+      'Estos puntos ya te los da la app automáticamente';
+
+  @override
+  String get apiErrorInvalidQr => 'Este QR no es válido';
+
+  @override
+  String get apiErrorQrRequired => 'Tienes que escanear el QR del comercio';
+
+  @override
+  String get apiErrorNeighborhood => 'Primero elige tu barrio en el perfil';
+
+  @override
+  String get apiErrorFollowYourself => 'No puedes seguirte a ti mismo';
+
+  @override
+  String get apiErrorUsernameRequired => 'Hace falta un nombre de usuario';
+
+  @override
+  String get apiErrorOutsideLleida =>
+      'Tiene que estar dentro del término municipal de Lleida';
+
+  @override
+  String get apiErrorInvalid => 'Hay datos que no son válidos';
+
+  @override
+  String get apiErrorDailyLimit =>
+      'Ya has llegado al límite de hoy para esta acción';
+
+  @override
+  String get apiErrorPlaceRecent =>
+      'Ya has usado este QR hace poco. Vuelve a intentarlo más tarde';
+
+  @override
+  String get apiErrorTooManyTries =>
+      'Demasiados intentos seguidos. Espera un poco';
+
+  @override
+  String get apiErrorAuthDown =>
+      'El inicio de sesión no responde. Vuelve a intentarlo';
+
+  @override
+  String apiErrorServer(int status) {
+    return 'Error del servidor ($status)';
+  }
+
+  @override
+  String get apiErrorNoSpeech =>
+      'No se ha oído nada. Vuelve a intentarlo más cerca del micrófono';
+
+  @override
+  String get apiErrorAudioTooLarge => 'La nota de voz es demasiado larga';
+
+  @override
+  String get apiErrorDictationUnavailable =>
+      'El dictado por voz no está disponible ahora mismo';
+
+  @override
+  String get apiErrorTranscriptionFailed =>
+      'No se ha podido transcribir. Vuelve a intentarlo';
+
+  @override
+  String get dictateTooltip => 'Dicta la descripción';
+
+  @override
+  String get dictateHint => 'Díctala con la voz';
+
+  @override
+  String get dictateStop => 'Detén y transcribe';
+
+  @override
+  String dictateRecording(String time) {
+    return 'Grabando… $time · toca ■ cuando acabes';
+  }
+
+  @override
+  String get dictateTranscribing => 'Transcribiendo…';
+
+  @override
+  String get dictateNoPermission => 'Hace falta permiso para usar el micrófono';
+
+  @override
+  String get dictateMicFailed => 'No se ha podido abrir el micrófono';
+
+  @override
+  String get dictateTooShort =>
+      'La nota es demasiado corta. Mantén el micrófono abierto mientras hablas';
+
+  @override
+  String get dictateFailed =>
+      'No se ha podido transcribir. Vuelve a intentarlo';
 }

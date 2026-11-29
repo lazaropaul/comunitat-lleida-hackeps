@@ -115,7 +115,7 @@ out center tags;
         lastError = e;
       }
     }
-    throw Exception('No se pudo cargar OSM: $lastError');
+    throw Exception('OSM: $lastError');
   }
 
   /// Element d'Overpass reduït: posició resolta i només les etiquetes útils.

@@ -1621,7 +1621,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminDemoData.
   ///
   /// In ca, this message translates to:
-  /// **'Dades de demo dels últims 30 dies, més les incidències d\'ara.'**
+  /// **'Les incidències d\'ara, segons el barri de qui les reporta.'**
   String get adminDemoData;
 
   /// No description provided for @officialProofPhoto.
@@ -1839,6 +1839,1158 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'No s\'ha pogut desar. Torna-ho a provar.'**
   String get actionFailed;
+
+  /// No description provided for @mapVoteSeen.
+  ///
+  /// In ca, this message translates to:
+  /// **'Gràcies! Has confirmat que l\'has vist'**
+  String get mapVoteSeen;
+
+  /// No description provided for @mapVoteNotSeen.
+  ///
+  /// In ca, this message translates to:
+  /// **'Has indicat que no l\'has vist'**
+  String get mapVoteNotSeen;
+
+  /// No description provided for @mapVoteRemoved.
+  ///
+  /// In ca, this message translates to:
+  /// **'Has retirat el teu vot'**
+  String get mapVoteRemoved;
+
+  /// No description provided for @mapSaveFailed.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha pogut desar: {error}'**
+  String mapSaveFailed(String error);
+
+  /// No description provided for @mapDeleteFailed.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha pogut esborrar: {error}'**
+  String mapDeleteFailed(String error);
+
+  /// No description provided for @mapDeleteTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Esborrar la incidència?'**
+  String get mapDeleteTitle;
+
+  /// No description provided for @mapDeleteHasVotes.
+  ///
+  /// In ca, this message translates to:
+  /// **'Té vots d\'altres persones ({support} a favor, {against} en contra).'**
+  String mapDeleteHasVotes(int support, int against);
+
+  /// No description provided for @mapDeleteCannotUndo.
+  ///
+  /// In ca, this message translates to:
+  /// **'Això no es pot desfer.'**
+  String get mapDeleteCannotUndo;
+
+  /// No description provided for @mapDelete.
+  ///
+  /// In ca, this message translates to:
+  /// **'Esborrar'**
+  String get mapDelete;
+
+  /// No description provided for @mapIncidentDeleted.
+  ///
+  /// In ca, this message translates to:
+  /// **'Incidència esborrada'**
+  String get mapIncidentDeleted;
+
+  /// No description provided for @mapIncidentsLoadFailed.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'han pogut carregar les incidències'**
+  String get mapIncidentsLoadFailed;
+
+  /// No description provided for @mapLocationServiceOff.
+  ///
+  /// In ca, this message translates to:
+  /// **'La ubicació del dispositiu està desactivada'**
+  String get mapLocationServiceOff;
+
+  /// No description provided for @mapLocationDeniedForever.
+  ///
+  /// In ca, this message translates to:
+  /// **'Permís d\'ubicació denegat'**
+  String get mapLocationDeniedForever;
+
+  /// No description provided for @mapLocationNeeded.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cal permís d\'ubicació'**
+  String get mapLocationNeeded;
+
+  /// No description provided for @mapSettings.
+  ///
+  /// In ca, this message translates to:
+  /// **'Configuració'**
+  String get mapSettings;
+
+  /// No description provided for @mapLocating.
+  ///
+  /// In ca, this message translates to:
+  /// **'Buscant la teva ubicació… torna-ho a provar en uns segons'**
+  String get mapLocating;
+
+  /// No description provided for @mapAddContainer.
+  ///
+  /// In ca, this message translates to:
+  /// **'Afegir contenidor'**
+  String get mapAddContainer;
+
+  /// No description provided for @mapAddContainerHere.
+  ///
+  /// In ca, this message translates to:
+  /// **'Afegir contenidor aquí'**
+  String get mapAddContainerHere;
+
+  /// No description provided for @mapReportIncident.
+  ///
+  /// In ca, this message translates to:
+  /// **'Reportar incidència'**
+  String get mapReportIncident;
+
+  /// No description provided for @mapReportIncidentHere.
+  ///
+  /// In ca, this message translates to:
+  /// **'Reportar incidència aquí'**
+  String get mapReportIncidentHere;
+
+  /// No description provided for @mapAtYourLocation.
+  ///
+  /// In ca, this message translates to:
+  /// **'A la teva ubicació'**
+  String get mapAtYourLocation;
+
+  /// No description provided for @mapAtChosenPoint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Al punt triat al mapa'**
+  String get mapAtChosenPoint;
+
+  /// No description provided for @mapAlreadyReportedSeen.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ja està reportada. L\'has vist tu també?'**
+  String get mapAlreadyReportedSeen;
+
+  /// No description provided for @mapAlreadyReported.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquesta incidència ja està reportada. Gràcies!'**
+  String get mapAlreadyReported;
+
+  /// No description provided for @mapIncidentReported.
+  ///
+  /// In ca, this message translates to:
+  /// **'Incidència reportada. Gràcies!'**
+  String get mapIncidentReported;
+
+  /// No description provided for @mapContainerDuplicate.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ja hi ha un contenidor d\'aquest tipus a menys de 10 m'**
+  String get mapContainerDuplicate;
+
+  /// No description provided for @mapContainerAdded.
+  ///
+  /// In ca, this message translates to:
+  /// **'Contenidor afegit. Gràcies! Queda pendent de validació.'**
+  String get mapContainerAdded;
+
+  /// No description provided for @mapCenterLleida.
+  ///
+  /// In ca, this message translates to:
+  /// **'Centrar a Lleida'**
+  String get mapCenterLleida;
+
+  /// No description provided for @mapLayers.
+  ///
+  /// In ca, this message translates to:
+  /// **'Capes'**
+  String get mapLayers;
+
+  /// No description provided for @mapLegend.
+  ///
+  /// In ca, this message translates to:
+  /// **'Llegenda'**
+  String get mapLegend;
+
+  /// No description provided for @mapLoadError.
+  ///
+  /// In ca, this message translates to:
+  /// **'Error carregant dades'**
+  String get mapLoadError;
+
+  /// No description provided for @mapAddButton.
+  ///
+  /// In ca, this message translates to:
+  /// **'Afegir contenidor o incidència'**
+  String get mapAddButton;
+
+  /// No description provided for @mapMyLocation.
+  ///
+  /// In ca, this message translates to:
+  /// **'La meva ubicació'**
+  String get mapMyLocation;
+
+  /// No description provided for @mapHoursSaved.
+  ///
+  /// In ca, this message translates to:
+  /// **'Gràcies! Horari desat. Queda pendent de validació.'**
+  String get mapHoursSaved;
+
+  /// No description provided for @mapHours.
+  ///
+  /// In ca, this message translates to:
+  /// **'Horari: {hours}'**
+  String mapHours(String hours);
+
+  /// No description provided for @mapHoursUnavailable.
+  ///
+  /// In ca, this message translates to:
+  /// **'Horari no disponible'**
+  String get mapHoursUnavailable;
+
+  /// No description provided for @mapHoursByCitizen.
+  ///
+  /// In ca, this message translates to:
+  /// **'Horari aportat per un ciutadà · pendent de validació'**
+  String get mapHoursByCitizen;
+
+  /// No description provided for @mapAddHours.
+  ///
+  /// In ca, this message translates to:
+  /// **'Afegir horari'**
+  String get mapAddHours;
+
+  /// No description provided for @mapFixHours.
+  ///
+  /// In ca, this message translates to:
+  /// **'Corregir horari'**
+  String get mapFixHours;
+
+  /// No description provided for @mapMobileHours.
+  ///
+  /// In ca, this message translates to:
+  /// **'Un dia al mes, {hours} (calendari {year})'**
+  String mapMobileHours(String hours, int year);
+
+  /// No description provided for @mapMemberOf.
+  ///
+  /// In ca, this message translates to:
+  /// **'Soci de: {association}'**
+  String mapMemberOf(String association);
+
+  /// No description provided for @mapAddedByCitizen.
+  ///
+  /// In ca, this message translates to:
+  /// **'Afegit per un ciutadà · pendent de validació'**
+  String get mapAddedByCitizen;
+
+  /// No description provided for @mapAccepts.
+  ///
+  /// In ca, this message translates to:
+  /// **'Accepta: {fractions}'**
+  String mapAccepts(String fractions);
+
+  /// No description provided for @mapApproximateLocation.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ubicació aproximada'**
+  String get mapApproximateLocation;
+
+  /// No description provided for @mapPhone.
+  ///
+  /// In ca, this message translates to:
+  /// **'Telèfon: {phone}'**
+  String mapPhone(String phone);
+
+  /// No description provided for @mapSource.
+  ///
+  /// In ca, this message translates to:
+  /// **'Font: {source}'**
+  String mapSource(String source);
+
+  /// No description provided for @mapLines.
+  ///
+  /// In ca, this message translates to:
+  /// **'Línies: {lines}'**
+  String mapLines(String lines);
+
+  /// No description provided for @mapOperator.
+  ///
+  /// In ca, this message translates to:
+  /// **'Operador: {operator}'**
+  String mapOperator(String operator);
+
+  /// No description provided for @mapOpenIncidents.
+  ///
+  /// In ca, this message translates to:
+  /// **'Incidències obertes ({count})'**
+  String mapOpenIncidents(int count);
+
+  /// No description provided for @mapOnlyMembers.
+  ///
+  /// In ca, this message translates to:
+  /// **'Només comerços associats'**
+  String get mapOnlyMembers;
+
+  /// No description provided for @mapNoMembersList.
+  ///
+  /// In ca, this message translates to:
+  /// **'Encara no hi ha cap llista de socis carregada'**
+  String get mapNoMembersList;
+
+  /// No description provided for @mapMembersOf.
+  ///
+  /// In ca, this message translates to:
+  /// **'Socis de: {associations}'**
+  String mapMembersOf(String associations);
+
+  /// No description provided for @mapIncidents.
+  ///
+  /// In ca, this message translates to:
+  /// **'Incidències'**
+  String get mapIncidents;
+
+  /// No description provided for @mapOpenCount.
+  ///
+  /// In ca, this message translates to:
+  /// **'{count} obertes'**
+  String mapOpenCount(int count);
+
+  /// No description provided for @mapNextDates.
+  ///
+  /// In ca, this message translates to:
+  /// **'Properes dates {year}: {dates}'**
+  String mapNextDates(int year, String dates);
+
+  /// No description provided for @mobileNoMoreVisits.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hi ha més visites al calendari {year}'**
+  String mobileNoMoreVisits(int year);
+
+  /// No description provided for @mobileHereNow.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ara és aquí, fins a les {end} h'**
+  String mobileHereNow(String end);
+
+  /// No description provided for @mobileToday.
+  ///
+  /// In ca, this message translates to:
+  /// **'Avui {hours}'**
+  String mobileToday(String hours);
+
+  /// No description provided for @mobileTomorrow.
+  ///
+  /// In ca, this message translates to:
+  /// **'Demà {hours}'**
+  String mobileTomorrow(String hours);
+
+  /// No description provided for @mobileNextVisit.
+  ///
+  /// In ca, this message translates to:
+  /// **'Propera visita: {date}, {hours}'**
+  String mobileNextVisit(String date, String hours);
+
+  /// No description provided for @mobileHoursRange.
+  ///
+  /// In ca, this message translates to:
+  /// **'de {start} a {end} h'**
+  String mobileHoursRange(String start, String end);
+
+  /// No description provided for @hoursOpenNow.
+  ///
+  /// In ca, this message translates to:
+  /// **'Obert ara · tanca a les {time}'**
+  String hoursOpenNow(String time);
+
+  /// No description provided for @hoursClosedOpens.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tancat · obre {when} a les {time}'**
+  String hoursClosedOpens(String when, String time);
+
+  /// No description provided for @hoursClosed.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tancat'**
+  String get hoursClosed;
+
+  /// No description provided for @hoursToday.
+  ///
+  /// In ca, this message translates to:
+  /// **'avui'**
+  String get hoursToday;
+
+  /// No description provided for @hoursTomorrow.
+  ///
+  /// In ca, this message translates to:
+  /// **'demà'**
+  String get hoursTomorrow;
+
+  /// No description provided for @hoursOpen24.
+  ///
+  /// In ca, this message translates to:
+  /// **'Obert 24 hores'**
+  String get hoursOpen24;
+
+  /// No description provided for @hoursDaysShort.
+  ///
+  /// In ca, this message translates to:
+  /// **'Dl,Dt,Dc,Dj,Dv,Ds,Dg'**
+  String get hoursDaysShort;
+
+  /// No description provided for @incidentMine.
+  ///
+  /// In ca, this message translates to:
+  /// **'Teva'**
+  String get incidentMine;
+
+  /// No description provided for @incidentExample.
+  ///
+  /// In ca, this message translates to:
+  /// **'Exemple'**
+  String get incidentExample;
+
+  /// No description provided for @incidentStatusOpen.
+  ///
+  /// In ca, this message translates to:
+  /// **'oberta'**
+  String get incidentStatusOpen;
+
+  /// No description provided for @incidentStatusInProgress.
+  ///
+  /// In ca, this message translates to:
+  /// **'en curs'**
+  String get incidentStatusInProgress;
+
+  /// No description provided for @incidentStatusResolved.
+  ///
+  /// In ca, this message translates to:
+  /// **'resolta'**
+  String get incidentStatusResolved;
+
+  /// No description provided for @incidentPeopleSeen.
+  ///
+  /// In ca, this message translates to:
+  /// **'{count, plural, =1{1 persona l\'ha vist} other{{count} persones l\'han vist}}'**
+  String incidentPeopleSeen(int count);
+
+  /// No description provided for @incidentPeopleNotSeen.
+  ///
+  /// In ca, this message translates to:
+  /// **'{count, plural, =1{1 persona no l\'ha vist} other{{count} persones no l\'han vist}}'**
+  String incidentPeopleNotSeen(int count);
+
+  /// No description provided for @incidentSeen.
+  ///
+  /// In ca, this message translates to:
+  /// **'Sí, ho he vist'**
+  String get incidentSeen;
+
+  /// No description provided for @incidentNotSeen.
+  ///
+  /// In ca, this message translates to:
+  /// **'No, no ho he vist'**
+  String get incidentNotSeen;
+
+  /// No description provided for @hoursEditorOpensAt.
+  ///
+  /// In ca, this message translates to:
+  /// **'Obre a les'**
+  String get hoursEditorOpensAt;
+
+  /// No description provided for @hoursEditorClosesAt.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tanca a les'**
+  String get hoursEditorClosesAt;
+
+  /// No description provided for @hoursEditorCloseAfterOpen.
+  ///
+  /// In ca, this message translates to:
+  /// **'L\'hora de tancar ha de ser després de la d\'obrir'**
+  String get hoursEditorCloseAfterOpen;
+
+  /// No description provided for @hoursEditorPickOneDay.
+  ///
+  /// In ca, this message translates to:
+  /// **'Marca almenys un dia obert'**
+  String get hoursEditorPickOneDay;
+
+  /// No description provided for @hoursEditorTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Horari'**
+  String get hoursEditorTitle;
+
+  /// No description provided for @hoursEditorHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Toca una franja per canviar-la. L\'horari queda pendent de validació.'**
+  String get hoursEditorHint;
+
+  /// No description provided for @hoursEditorCopyMonday.
+  ///
+  /// In ca, this message translates to:
+  /// **'Copia el dilluns a tots els dies feiners'**
+  String get hoursEditorCopyMonday;
+
+  /// No description provided for @hoursEditorSave.
+  ///
+  /// In ca, this message translates to:
+  /// **'Desar horari'**
+  String get hoursEditorSave;
+
+  /// No description provided for @hoursEditorAddSlot.
+  ///
+  /// In ca, this message translates to:
+  /// **'Afegir franja'**
+  String get hoursEditorAddSlot;
+
+  /// No description provided for @reportPhotoError.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha pogut obtenir la foto'**
+  String get reportPhotoError;
+
+  /// No description provided for @reportAtCurrentLocation.
+  ///
+  /// In ca, this message translates to:
+  /// **'A la teva ubicació actual'**
+  String get reportAtCurrentLocation;
+
+  /// No description provided for @reportDescription.
+  ///
+  /// In ca, this message translates to:
+  /// **'Descripció'**
+  String get reportDescription;
+
+  /// No description provided for @reportDescriptionOptional.
+  ///
+  /// In ca, this message translates to:
+  /// **'Descripció (opcional)'**
+  String get reportDescriptionOptional;
+
+  /// No description provided for @reportRemovePhoto.
+  ///
+  /// In ca, this message translates to:
+  /// **'Treure la foto'**
+  String get reportRemovePhoto;
+
+  /// No description provided for @reportTakePhoto.
+  ///
+  /// In ca, this message translates to:
+  /// **'Fer foto'**
+  String get reportTakePhoto;
+
+  /// No description provided for @reportGallery.
+  ///
+  /// In ca, this message translates to:
+  /// **'Galeria'**
+  String get reportGallery;
+
+  /// No description provided for @containerSavedAtPoint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Es desarà al punt que has triat al mapa.'**
+  String get containerSavedAtPoint;
+
+  /// No description provided for @containerSavedAtLocation.
+  ///
+  /// In ca, this message translates to:
+  /// **'Es desarà a la teva ubicació actual.'**
+  String get containerSavedAtLocation;
+
+  /// No description provided for @containerIslandHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Si és una illa de contenidors, marca totes les fraccions.'**
+  String get containerIslandHint;
+
+  /// No description provided for @containerNotes.
+  ///
+  /// In ca, this message translates to:
+  /// **'Indicacions (opcional)'**
+  String get containerNotes;
+
+  /// No description provided for @containerNotesHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ex.: davant del número 12'**
+  String get containerNotesHint;
+
+  /// No description provided for @containerAdd.
+  ///
+  /// In ca, this message translates to:
+  /// **'Afegir'**
+  String get containerAdd;
+
+  /// No description provided for @legendIntro.
+  ///
+  /// In ca, this message translates to:
+  /// **'De lluny, els punts propers s\'agrupen en una bombolla amb el número. Toca\'n un per veure\'n els detalls. Pots amagar tipus de punts des del botó de capes.'**
+  String get legendIntro;
+
+  /// No description provided for @legendPoints.
+  ///
+  /// In ca, this message translates to:
+  /// **'Punts del mapa'**
+  String get legendPoints;
+
+  /// No description provided for @legendMarks.
+  ///
+  /// In ca, this message translates to:
+  /// **'Marques'**
+  String get legendMarks;
+
+  /// No description provided for @legendCluster.
+  ///
+  /// In ca, this message translates to:
+  /// **'Grup de punts propers: el número diu quants n\'hi ha. Toca\'l o fes zoom per separar-los'**
+  String get legendCluster;
+
+  /// No description provided for @legendUserAdded.
+  ///
+  /// In ca, this message translates to:
+  /// **'Vora daurada: contenidor afegit per un ciutadà, pendent de validació'**
+  String get legendUserAdded;
+
+  /// No description provided for @legendIncidentCount.
+  ///
+  /// In ca, this message translates to:
+  /// **'Número vermell: incidències obertes en aquell punt'**
+  String get legendIncidentCount;
+
+  /// No description provided for @legendStreetIncident.
+  ///
+  /// In ca, this message translates to:
+  /// **'Quadrat taronja: incidència al carrer. La icona indica el tipus (forat, enllumenat, abocament…)'**
+  String get legendStreetIncident;
+
+  /// No description provided for @legendYou.
+  ///
+  /// In ca, this message translates to:
+  /// **'La teva ubicació'**
+  String get legendYou;
+
+  /// No description provided for @legendBusStop.
+  ///
+  /// In ca, this message translates to:
+  /// **'Parada d\'autobús'**
+  String get legendBusStop;
+
+  /// No description provided for @legendFood.
+  ///
+  /// In ca, this message translates to:
+  /// **'Comerç local d\'alimentació: forns, fruiteries, carnisseries…'**
+  String get legendFood;
+
+  /// No description provided for @legendClothes.
+  ///
+  /// In ca, this message translates to:
+  /// **'Comerç local de roba, calçat i complements'**
+  String get legendClothes;
+
+  /// No description provided for @legendElectro.
+  ///
+  /// In ca, this message translates to:
+  /// **'Comerç local d\'electrodomèstics, electrònica i telefonia'**
+  String get legendElectro;
+
+  /// No description provided for @legendBeauty.
+  ///
+  /// In ca, this message translates to:
+  /// **'Perruqueries, estètica, perfumeria i drogueria'**
+  String get legendBeauty;
+
+  /// No description provided for @legendOtherShops.
+  ///
+  /// In ca, this message translates to:
+  /// **'Altres botigues de proximitat (ferreteries, floristeries…)'**
+  String get legendOtherShops;
+
+  /// No description provided for @legendEnvasos.
+  ///
+  /// In ca, this message translates to:
+  /// **'Contenidor groc: envasos de plàstic, llaunes i brics'**
+  String get legendEnvasos;
+
+  /// No description provided for @legendPaper.
+  ///
+  /// In ca, this message translates to:
+  /// **'Contenidor blau: paper i cartró'**
+  String get legendPaper;
+
+  /// No description provided for @legendVidre.
+  ///
+  /// In ca, this message translates to:
+  /// **'Contenidor verd: vidre'**
+  String get legendVidre;
+
+  /// No description provided for @legendOrganica.
+  ///
+  /// In ca, this message translates to:
+  /// **'Contenidor marró: restes de menjar (orgànica)'**
+  String get legendOrganica;
+
+  /// No description provided for @legendRebuig.
+  ///
+  /// In ca, this message translates to:
+  /// **'Contenidor gris: rebuig'**
+  String get legendRebuig;
+
+  /// No description provided for @legendIlla.
+  ///
+  /// In ca, this message translates to:
+  /// **'Illa de contenidors: diverses fraccions juntes'**
+  String get legendIlla;
+
+  /// No description provided for @legendDeixalleria.
+  ///
+  /// In ca, this message translates to:
+  /// **'Deixalleria fixa, amb horari d\'obertura'**
+  String get legendDeixalleria;
+
+  /// No description provided for @legendDeixalleriaMobil.
+  ///
+  /// In ca, this message translates to:
+  /// **'Parada de la deixalleria mòbil (un dia al mes)'**
+  String get legendDeixalleriaMobil;
+
+  /// No description provided for @legendAltres.
+  ///
+  /// In ca, this message translates to:
+  /// **'Altres punts de reciclatge (roba, oli, piles…)'**
+  String get legendAltres;
+
+  /// No description provided for @cameraNotFound.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha trobat cap càmera'**
+  String get cameraNotFound;
+
+  /// No description provided for @cameraPermission.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cal permís per fer servir la càmera. Activa\'l a la barra d\'adreces del navegador.'**
+  String get cameraPermission;
+
+  /// No description provided for @cameraOpenFailedCode.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha pogut obrir la càmera ({code})'**
+  String cameraOpenFailedCode(String code);
+
+  /// No description provided for @cameraOpenFailed.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha pogut obrir la càmera'**
+  String get cameraOpenFailed;
+
+  /// No description provided for @cameraCaptureFailed.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha pogut fer la foto'**
+  String get cameraCaptureFailed;
+
+  /// No description provided for @cameraTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Fer foto'**
+  String get cameraTitle;
+
+  /// No description provided for @cameraShutter.
+  ///
+  /// In ca, this message translates to:
+  /// **'Fer la foto'**
+  String get cameraShutter;
+
+  /// No description provided for @layerBusStop.
+  ///
+  /// In ca, this message translates to:
+  /// **'Parades bus'**
+  String get layerBusStop;
+
+  /// No description provided for @layerFood.
+  ///
+  /// In ca, this message translates to:
+  /// **'Alimentació'**
+  String get layerFood;
+
+  /// No description provided for @layerClothes.
+  ///
+  /// In ca, this message translates to:
+  /// **'Roba i complements'**
+  String get layerClothes;
+
+  /// No description provided for @layerElectro.
+  ///
+  /// In ca, this message translates to:
+  /// **'Electrodomèstics i electrònica'**
+  String get layerElectro;
+
+  /// No description provided for @layerBeauty.
+  ///
+  /// In ca, this message translates to:
+  /// **'Bellesa'**
+  String get layerBeauty;
+
+  /// No description provided for @layerOtherShops.
+  ///
+  /// In ca, this message translates to:
+  /// **'Altres botigues'**
+  String get layerOtherShops;
+
+  /// No description provided for @layerEnvasos.
+  ///
+  /// In ca, this message translates to:
+  /// **'Envasos'**
+  String get layerEnvasos;
+
+  /// No description provided for @layerPaper.
+  ///
+  /// In ca, this message translates to:
+  /// **'Paper'**
+  String get layerPaper;
+
+  /// No description provided for @layerVidre.
+  ///
+  /// In ca, this message translates to:
+  /// **'Vidre'**
+  String get layerVidre;
+
+  /// No description provided for @layerOrganica.
+  ///
+  /// In ca, this message translates to:
+  /// **'Orgànica'**
+  String get layerOrganica;
+
+  /// No description provided for @layerRebuig.
+  ///
+  /// In ca, this message translates to:
+  /// **'Rebuig'**
+  String get layerRebuig;
+
+  /// No description provided for @layerIlla.
+  ///
+  /// In ca, this message translates to:
+  /// **'Illa de contenidors'**
+  String get layerIlla;
+
+  /// No description provided for @layerDeixalleria.
+  ///
+  /// In ca, this message translates to:
+  /// **'Deixalleria'**
+  String get layerDeixalleria;
+
+  /// No description provided for @layerDeixalleriaMobil.
+  ///
+  /// In ca, this message translates to:
+  /// **'Deixalleria mòbil'**
+  String get layerDeixalleriaMobil;
+
+  /// No description provided for @layerAltres.
+  ///
+  /// In ca, this message translates to:
+  /// **'Altres'**
+  String get layerAltres;
+
+  /// No description provided for @mapPoisLoadFailed.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'han pogut carregar els punts del mapa'**
+  String get mapPoisLoadFailed;
+
+  /// No description provided for @apiErrorOffline.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hi ha connexió amb el servidor'**
+  String get apiErrorOffline;
+
+  /// No description provided for @apiErrorSignIn.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cal iniciar sessió'**
+  String get apiErrorSignIn;
+
+  /// No description provided for @apiErrorOnboarding.
+  ///
+  /// In ca, this message translates to:
+  /// **'Primer tria un nom d\'usuari'**
+  String get apiErrorOnboarding;
+
+  /// No description provided for @apiErrorForbidden.
+  ///
+  /// In ca, this message translates to:
+  /// **'No tens permís per fer això'**
+  String get apiErrorForbidden;
+
+  /// No description provided for @apiErrorRewardGone.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest premi ja no està disponible'**
+  String get apiErrorRewardGone;
+
+  /// No description provided for @apiErrorVoucherMissing.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest val no existeix'**
+  String get apiErrorVoucherMissing;
+
+  /// No description provided for @apiErrorUserMissing.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest usuari no existeix'**
+  String get apiErrorUserMissing;
+
+  /// No description provided for @apiErrorCommentGone.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest comentari ja no existeix'**
+  String get apiErrorCommentGone;
+
+  /// No description provided for @apiErrorShareGone.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquesta publicació ja no existeix'**
+  String get apiErrorShareGone;
+
+  /// No description provided for @apiErrorPoiGone.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest contenidor ja no existeix'**
+  String get apiErrorPoiGone;
+
+  /// No description provided for @apiErrorGone.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ja no existeix'**
+  String get apiErrorGone;
+
+  /// No description provided for @apiErrorUsernameTaken.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest nom d\'usuari ja existeix'**
+  String get apiErrorUsernameTaken;
+
+  /// No description provided for @apiErrorNotEnoughPoints.
+  ///
+  /// In ca, this message translates to:
+  /// **'No tens prou punts'**
+  String get apiErrorNotEnoughPoints;
+
+  /// No description provided for @apiErrorVoucherUsed.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest val ja s\'ha fet servir'**
+  String get apiErrorVoucherUsed;
+
+  /// No description provided for @apiErrorVoucherExpired.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest val ha caducat'**
+  String get apiErrorVoucherExpired;
+
+  /// No description provided for @apiErrorPoiExists.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest contenidor ja està afegit'**
+  String get apiErrorPoiExists;
+
+  /// No description provided for @apiErrorConflict.
+  ///
+  /// In ca, this message translates to:
+  /// **'Hi ha hagut un conflicte. Torna-ho a provar'**
+  String get apiErrorConflict;
+
+  /// No description provided for @apiErrorPhotoTooLarge.
+  ///
+  /// In ca, this message translates to:
+  /// **'La foto és massa gran (màxim 10 MB)'**
+  String get apiErrorPhotoTooLarge;
+
+  /// No description provided for @apiErrorPhotoFormat.
+  ///
+  /// In ca, this message translates to:
+  /// **'Format de foto no admès (JPEG, PNG o WebP)'**
+  String get apiErrorPhotoFormat;
+
+  /// No description provided for @apiErrorOwnReport.
+  ///
+  /// In ca, this message translates to:
+  /// **'No pots votar la teva pròpia incidència'**
+  String get apiErrorOwnReport;
+
+  /// No description provided for @apiErrorTooManyPhotos.
+  ///
+  /// In ca, this message translates to:
+  /// **'Massa fotos (màxim 6)'**
+  String get apiErrorTooManyPhotos;
+
+  /// No description provided for @apiErrorAutomatic.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquests punts ja te\'ls dona l\'app automàticament'**
+  String get apiErrorAutomatic;
+
+  /// No description provided for @apiErrorInvalidQr.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest QR no és vàlid'**
+  String get apiErrorInvalidQr;
+
+  /// No description provided for @apiErrorQrRequired.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cal escanejar el QR del comerç'**
+  String get apiErrorQrRequired;
+
+  /// No description provided for @apiErrorNeighborhood.
+  ///
+  /// In ca, this message translates to:
+  /// **'Primer tria el teu barri al perfil'**
+  String get apiErrorNeighborhood;
+
+  /// No description provided for @apiErrorFollowYourself.
+  ///
+  /// In ca, this message translates to:
+  /// **'No et pots seguir a tu mateix'**
+  String get apiErrorFollowYourself;
+
+  /// No description provided for @apiErrorUsernameRequired.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cal un nom d\'usuari'**
+  String get apiErrorUsernameRequired;
+
+  /// No description provided for @apiErrorOutsideLleida.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ha de ser dins del terme municipal de Lleida'**
+  String get apiErrorOutsideLleida;
+
+  /// No description provided for @apiErrorInvalid.
+  ///
+  /// In ca, this message translates to:
+  /// **'Hi ha dades que no són vàlides'**
+  String get apiErrorInvalid;
+
+  /// No description provided for @apiErrorDailyLimit.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ja has arribat al límit d\'avui per a aquesta acció'**
+  String get apiErrorDailyLimit;
+
+  /// No description provided for @apiErrorPlaceRecent.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ja has fet servir aquest QR fa poc. Torna-ho a provar més tard'**
+  String get apiErrorPlaceRecent;
+
+  /// No description provided for @apiErrorTooManyTries.
+  ///
+  /// In ca, this message translates to:
+  /// **'Massa intents seguits. Espera una mica'**
+  String get apiErrorTooManyTries;
+
+  /// No description provided for @apiErrorAuthDown.
+  ///
+  /// In ca, this message translates to:
+  /// **'L\'inici de sessió no respon. Torna-ho a provar'**
+  String get apiErrorAuthDown;
+
+  /// No description provided for @apiErrorServer.
+  ///
+  /// In ca, this message translates to:
+  /// **'Error del servidor ({status})'**
+  String apiErrorServer(int status);
+
+  /// No description provided for @apiErrorNoSpeech.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha sentit res. Torna-ho a provar més a prop del micròfon'**
+  String get apiErrorNoSpeech;
+
+  /// No description provided for @apiErrorAudioTooLarge.
+  ///
+  /// In ca, this message translates to:
+  /// **'La nota de veu és massa llarga'**
+  String get apiErrorAudioTooLarge;
+
+  /// No description provided for @apiErrorDictationUnavailable.
+  ///
+  /// In ca, this message translates to:
+  /// **'El dictat per veu no està disponible ara mateix'**
+  String get apiErrorDictationUnavailable;
+
+  /// No description provided for @apiErrorTranscriptionFailed.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha pogut transcriure. Torna-ho a provar'**
+  String get apiErrorTranscriptionFailed;
+
+  /// No description provided for @dictateTooltip.
+  ///
+  /// In ca, this message translates to:
+  /// **'Dicta la descripció'**
+  String get dictateTooltip;
+
+  /// No description provided for @dictateHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Dicta-la amb la veu'**
+  String get dictateHint;
+
+  /// No description provided for @dictateStop.
+  ///
+  /// In ca, this message translates to:
+  /// **'Atura i transcriu'**
+  String get dictateStop;
+
+  /// No description provided for @dictateRecording.
+  ///
+  /// In ca, this message translates to:
+  /// **'Gravant… {time} · toca ■ quan acabis'**
+  String dictateRecording(String time);
+
+  /// No description provided for @dictateTranscribing.
+  ///
+  /// In ca, this message translates to:
+  /// **'Transcrivint…'**
+  String get dictateTranscribing;
+
+  /// No description provided for @dictateNoPermission.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cal permís per fer servir el micròfon'**
+  String get dictateNoPermission;
+
+  /// No description provided for @dictateMicFailed.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha pogut obrir el micròfon'**
+  String get dictateMicFailed;
+
+  /// No description provided for @dictateTooShort.
+  ///
+  /// In ca, this message translates to:
+  /// **'La nota és massa curta. Mantén el micròfon obert mentre parles'**
+  String get dictateTooShort;
+
+  /// No description provided for @dictateFailed.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha pogut transcriure. Torna-ho a provar'**
+  String get dictateFailed;
 }
 
 class _AppLocalizationsDelegate

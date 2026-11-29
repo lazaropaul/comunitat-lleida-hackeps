@@ -151,6 +151,11 @@ class PoiLayer(StrEnum):
     """The app's map layers (PoiLayer in lleida_map/lib/models/poi.dart), names unchanged."""
 
     BUS_STOP = "busStop"
+    BOTIGA_ALIMENTACIO = "botigaAlimentacio"
+    BOTIGA_ROBA = "botigaRoba"
+    BOTIGA_ELECTRO = "botigaElectro"
+    BOTIGA_BELLESA = "botigaBellesa"
+    BOTIGA_ALTRES = "botigaAltres"
     ENVASOS = "envasos"
     PAPER = "paper"
     VIDRE = "vidre"
@@ -158,6 +163,7 @@ class PoiLayer(StrEnum):
     REBUIG = "rebuig"
     ILLA = "illa"
     DEIXALLERIA = "deixalleria"
+    DEIXALLERIA_MOBIL = "deixalleriaMobil"
     ALTRES = "altres"
 
 

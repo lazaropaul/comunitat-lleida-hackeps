@@ -951,7 +951,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get adminDemoData =>
-      'Dades de demo dels últims 30 dies, més les incidències d\'ara.';
+      'Les incidències d\'ara, segons el barri de qui les reporta.';
 
   @override
   String get officialProofPhoto => 'Prova de la resolució';
@@ -1076,4 +1076,685 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get actionFailed => 'No s\'ha pogut desar. Torna-ho a provar.';
+
+  @override
+  String get mapVoteSeen => 'Gràcies! Has confirmat que l\'has vist';
+
+  @override
+  String get mapVoteNotSeen => 'Has indicat que no l\'has vist';
+
+  @override
+  String get mapVoteRemoved => 'Has retirat el teu vot';
+
+  @override
+  String mapSaveFailed(String error) {
+    return 'No s\'ha pogut desar: $error';
+  }
+
+  @override
+  String mapDeleteFailed(String error) {
+    return 'No s\'ha pogut esborrar: $error';
+  }
+
+  @override
+  String get mapDeleteTitle => 'Esborrar la incidència?';
+
+  @override
+  String mapDeleteHasVotes(int support, int against) {
+    return 'Té vots d\'altres persones ($support a favor, $against en contra).';
+  }
+
+  @override
+  String get mapDeleteCannotUndo => 'Això no es pot desfer.';
+
+  @override
+  String get mapDelete => 'Esborrar';
+
+  @override
+  String get mapIncidentDeleted => 'Incidència esborrada';
+
+  @override
+  String get mapIncidentsLoadFailed =>
+      'No s\'han pogut carregar les incidències';
+
+  @override
+  String get mapLocationServiceOff =>
+      'La ubicació del dispositiu està desactivada';
+
+  @override
+  String get mapLocationDeniedForever => 'Permís d\'ubicació denegat';
+
+  @override
+  String get mapLocationNeeded => 'Cal permís d\'ubicació';
+
+  @override
+  String get mapSettings => 'Configuració';
+
+  @override
+  String get mapLocating =>
+      'Buscant la teva ubicació… torna-ho a provar en uns segons';
+
+  @override
+  String get mapAddContainer => 'Afegir contenidor';
+
+  @override
+  String get mapAddContainerHere => 'Afegir contenidor aquí';
+
+  @override
+  String get mapReportIncident => 'Reportar incidència';
+
+  @override
+  String get mapReportIncidentHere => 'Reportar incidència aquí';
+
+  @override
+  String get mapAtYourLocation => 'A la teva ubicació';
+
+  @override
+  String get mapAtChosenPoint => 'Al punt triat al mapa';
+
+  @override
+  String get mapAlreadyReportedSeen =>
+      'Ja està reportada. L\'has vist tu també?';
+
+  @override
+  String get mapAlreadyReported =>
+      'Aquesta incidència ja està reportada. Gràcies!';
+
+  @override
+  String get mapIncidentReported => 'Incidència reportada. Gràcies!';
+
+  @override
+  String get mapContainerDuplicate =>
+      'Ja hi ha un contenidor d\'aquest tipus a menys de 10 m';
+
+  @override
+  String get mapContainerAdded =>
+      'Contenidor afegit. Gràcies! Queda pendent de validació.';
+
+  @override
+  String get mapCenterLleida => 'Centrar a Lleida';
+
+  @override
+  String get mapLayers => 'Capes';
+
+  @override
+  String get mapLegend => 'Llegenda';
+
+  @override
+  String get mapLoadError => 'Error carregant dades';
+
+  @override
+  String get mapAddButton => 'Afegir contenidor o incidència';
+
+  @override
+  String get mapMyLocation => 'La meva ubicació';
+
+  @override
+  String get mapHoursSaved =>
+      'Gràcies! Horari desat. Queda pendent de validació.';
+
+  @override
+  String mapHours(String hours) {
+    return 'Horari: $hours';
+  }
+
+  @override
+  String get mapHoursUnavailable => 'Horari no disponible';
+
+  @override
+  String get mapHoursByCitizen =>
+      'Horari aportat per un ciutadà · pendent de validació';
+
+  @override
+  String get mapAddHours => 'Afegir horari';
+
+  @override
+  String get mapFixHours => 'Corregir horari';
+
+  @override
+  String mapMobileHours(String hours, int year) {
+    return 'Un dia al mes, $hours (calendari $year)';
+  }
+
+  @override
+  String mapMemberOf(String association) {
+    return 'Soci de: $association';
+  }
+
+  @override
+  String get mapAddedByCitizen =>
+      'Afegit per un ciutadà · pendent de validació';
+
+  @override
+  String mapAccepts(String fractions) {
+    return 'Accepta: $fractions';
+  }
+
+  @override
+  String get mapApproximateLocation => 'Ubicació aproximada';
+
+  @override
+  String mapPhone(String phone) {
+    return 'Telèfon: $phone';
+  }
+
+  @override
+  String mapSource(String source) {
+    return 'Font: $source';
+  }
+
+  @override
+  String mapLines(String lines) {
+    return 'Línies: $lines';
+  }
+
+  @override
+  String mapOperator(String operator) {
+    return 'Operador: $operator';
+  }
+
+  @override
+  String mapOpenIncidents(int count) {
+    return 'Incidències obertes ($count)';
+  }
+
+  @override
+  String get mapOnlyMembers => 'Només comerços associats';
+
+  @override
+  String get mapNoMembersList =>
+      'Encara no hi ha cap llista de socis carregada';
+
+  @override
+  String mapMembersOf(String associations) {
+    return 'Socis de: $associations';
+  }
+
+  @override
+  String get mapIncidents => 'Incidències';
+
+  @override
+  String mapOpenCount(int count) {
+    return '$count obertes';
+  }
+
+  @override
+  String mapNextDates(int year, String dates) {
+    return 'Properes dates $year: $dates';
+  }
+
+  @override
+  String mobileNoMoreVisits(int year) {
+    return 'No hi ha més visites al calendari $year';
+  }
+
+  @override
+  String mobileHereNow(String end) {
+    return 'Ara és aquí, fins a les $end h';
+  }
+
+  @override
+  String mobileToday(String hours) {
+    return 'Avui $hours';
+  }
+
+  @override
+  String mobileTomorrow(String hours) {
+    return 'Demà $hours';
+  }
+
+  @override
+  String mobileNextVisit(String date, String hours) {
+    return 'Propera visita: $date, $hours';
+  }
+
+  @override
+  String mobileHoursRange(String start, String end) {
+    return 'de $start a $end h';
+  }
+
+  @override
+  String hoursOpenNow(String time) {
+    return 'Obert ara · tanca a les $time';
+  }
+
+  @override
+  String hoursClosedOpens(String when, String time) {
+    return 'Tancat · obre $when a les $time';
+  }
+
+  @override
+  String get hoursClosed => 'Tancat';
+
+  @override
+  String get hoursToday => 'avui';
+
+  @override
+  String get hoursTomorrow => 'demà';
+
+  @override
+  String get hoursOpen24 => 'Obert 24 hores';
+
+  @override
+  String get hoursDaysShort => 'Dl,Dt,Dc,Dj,Dv,Ds,Dg';
+
+  @override
+  String get incidentMine => 'Teva';
+
+  @override
+  String get incidentExample => 'Exemple';
+
+  @override
+  String get incidentStatusOpen => 'oberta';
+
+  @override
+  String get incidentStatusInProgress => 'en curs';
+
+  @override
+  String get incidentStatusResolved => 'resolta';
+
+  @override
+  String incidentPeopleSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count persones l\'han vist',
+      one: '1 persona l\'ha vist',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String incidentPeopleNotSeen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count persones no l\'han vist',
+      one: '1 persona no l\'ha vist',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get incidentSeen => 'Sí, ho he vist';
+
+  @override
+  String get incidentNotSeen => 'No, no ho he vist';
+
+  @override
+  String get hoursEditorOpensAt => 'Obre a les';
+
+  @override
+  String get hoursEditorClosesAt => 'Tanca a les';
+
+  @override
+  String get hoursEditorCloseAfterOpen =>
+      'L\'hora de tancar ha de ser després de la d\'obrir';
+
+  @override
+  String get hoursEditorPickOneDay => 'Marca almenys un dia obert';
+
+  @override
+  String get hoursEditorTitle => 'Horari';
+
+  @override
+  String get hoursEditorHint =>
+      'Toca una franja per canviar-la. L\'horari queda pendent de validació.';
+
+  @override
+  String get hoursEditorCopyMonday =>
+      'Copia el dilluns a tots els dies feiners';
+
+  @override
+  String get hoursEditorSave => 'Desar horari';
+
+  @override
+  String get hoursEditorAddSlot => 'Afegir franja';
+
+  @override
+  String get reportPhotoError => 'No s\'ha pogut obtenir la foto';
+
+  @override
+  String get reportAtCurrentLocation => 'A la teva ubicació actual';
+
+  @override
+  String get reportDescription => 'Descripció';
+
+  @override
+  String get reportDescriptionOptional => 'Descripció (opcional)';
+
+  @override
+  String get reportRemovePhoto => 'Treure la foto';
+
+  @override
+  String get reportTakePhoto => 'Fer foto';
+
+  @override
+  String get reportGallery => 'Galeria';
+
+  @override
+  String get containerSavedAtPoint =>
+      'Es desarà al punt que has triat al mapa.';
+
+  @override
+  String get containerSavedAtLocation => 'Es desarà a la teva ubicació actual.';
+
+  @override
+  String get containerIslandHint =>
+      'Si és una illa de contenidors, marca totes les fraccions.';
+
+  @override
+  String get containerNotes => 'Indicacions (opcional)';
+
+  @override
+  String get containerNotesHint => 'Ex.: davant del número 12';
+
+  @override
+  String get containerAdd => 'Afegir';
+
+  @override
+  String get legendIntro =>
+      'De lluny, els punts propers s\'agrupen en una bombolla amb el número. Toca\'n un per veure\'n els detalls. Pots amagar tipus de punts des del botó de capes.';
+
+  @override
+  String get legendPoints => 'Punts del mapa';
+
+  @override
+  String get legendMarks => 'Marques';
+
+  @override
+  String get legendCluster =>
+      'Grup de punts propers: el número diu quants n\'hi ha. Toca\'l o fes zoom per separar-los';
+
+  @override
+  String get legendUserAdded =>
+      'Vora daurada: contenidor afegit per un ciutadà, pendent de validació';
+
+  @override
+  String get legendIncidentCount =>
+      'Número vermell: incidències obertes en aquell punt';
+
+  @override
+  String get legendStreetIncident =>
+      'Quadrat taronja: incidència al carrer. La icona indica el tipus (forat, enllumenat, abocament…)';
+
+  @override
+  String get legendYou => 'La teva ubicació';
+
+  @override
+  String get legendBusStop => 'Parada d\'autobús';
+
+  @override
+  String get legendFood =>
+      'Comerç local d\'alimentació: forns, fruiteries, carnisseries…';
+
+  @override
+  String get legendClothes => 'Comerç local de roba, calçat i complements';
+
+  @override
+  String get legendElectro =>
+      'Comerç local d\'electrodomèstics, electrònica i telefonia';
+
+  @override
+  String get legendBeauty => 'Perruqueries, estètica, perfumeria i drogueria';
+
+  @override
+  String get legendOtherShops =>
+      'Altres botigues de proximitat (ferreteries, floristeries…)';
+
+  @override
+  String get legendEnvasos =>
+      'Contenidor groc: envasos de plàstic, llaunes i brics';
+
+  @override
+  String get legendPaper => 'Contenidor blau: paper i cartró';
+
+  @override
+  String get legendVidre => 'Contenidor verd: vidre';
+
+  @override
+  String get legendOrganica => 'Contenidor marró: restes de menjar (orgànica)';
+
+  @override
+  String get legendRebuig => 'Contenidor gris: rebuig';
+
+  @override
+  String get legendIlla => 'Illa de contenidors: diverses fraccions juntes';
+
+  @override
+  String get legendDeixalleria => 'Deixalleria fixa, amb horari d\'obertura';
+
+  @override
+  String get legendDeixalleriaMobil =>
+      'Parada de la deixalleria mòbil (un dia al mes)';
+
+  @override
+  String get legendAltres => 'Altres punts de reciclatge (roba, oli, piles…)';
+
+  @override
+  String get cameraNotFound => 'No s\'ha trobat cap càmera';
+
+  @override
+  String get cameraPermission =>
+      'Cal permís per fer servir la càmera. Activa\'l a la barra d\'adreces del navegador.';
+
+  @override
+  String cameraOpenFailedCode(String code) {
+    return 'No s\'ha pogut obrir la càmera ($code)';
+  }
+
+  @override
+  String get cameraOpenFailed => 'No s\'ha pogut obrir la càmera';
+
+  @override
+  String get cameraCaptureFailed => 'No s\'ha pogut fer la foto';
+
+  @override
+  String get cameraTitle => 'Fer foto';
+
+  @override
+  String get cameraShutter => 'Fer la foto';
+
+  @override
+  String get layerBusStop => 'Parades bus';
+
+  @override
+  String get layerFood => 'Alimentació';
+
+  @override
+  String get layerClothes => 'Roba i complements';
+
+  @override
+  String get layerElectro => 'Electrodomèstics i electrònica';
+
+  @override
+  String get layerBeauty => 'Bellesa';
+
+  @override
+  String get layerOtherShops => 'Altres botigues';
+
+  @override
+  String get layerEnvasos => 'Envasos';
+
+  @override
+  String get layerPaper => 'Paper';
+
+  @override
+  String get layerVidre => 'Vidre';
+
+  @override
+  String get layerOrganica => 'Orgànica';
+
+  @override
+  String get layerRebuig => 'Rebuig';
+
+  @override
+  String get layerIlla => 'Illa de contenidors';
+
+  @override
+  String get layerDeixalleria => 'Deixalleria';
+
+  @override
+  String get layerDeixalleriaMobil => 'Deixalleria mòbil';
+
+  @override
+  String get layerAltres => 'Altres';
+
+  @override
+  String get mapPoisLoadFailed => 'No s\'han pogut carregar els punts del mapa';
+
+  @override
+  String get apiErrorOffline => 'No hi ha connexió amb el servidor';
+
+  @override
+  String get apiErrorSignIn => 'Cal iniciar sessió';
+
+  @override
+  String get apiErrorOnboarding => 'Primer tria un nom d\'usuari';
+
+  @override
+  String get apiErrorForbidden => 'No tens permís per fer això';
+
+  @override
+  String get apiErrorRewardGone => 'Aquest premi ja no està disponible';
+
+  @override
+  String get apiErrorVoucherMissing => 'Aquest val no existeix';
+
+  @override
+  String get apiErrorUserMissing => 'Aquest usuari no existeix';
+
+  @override
+  String get apiErrorCommentGone => 'Aquest comentari ja no existeix';
+
+  @override
+  String get apiErrorShareGone => 'Aquesta publicació ja no existeix';
+
+  @override
+  String get apiErrorPoiGone => 'Aquest contenidor ja no existeix';
+
+  @override
+  String get apiErrorGone => 'Ja no existeix';
+
+  @override
+  String get apiErrorUsernameTaken => 'Aquest nom d\'usuari ja existeix';
+
+  @override
+  String get apiErrorNotEnoughPoints => 'No tens prou punts';
+
+  @override
+  String get apiErrorVoucherUsed => 'Aquest val ja s\'ha fet servir';
+
+  @override
+  String get apiErrorVoucherExpired => 'Aquest val ha caducat';
+
+  @override
+  String get apiErrorPoiExists => 'Aquest contenidor ja està afegit';
+
+  @override
+  String get apiErrorConflict => 'Hi ha hagut un conflicte. Torna-ho a provar';
+
+  @override
+  String get apiErrorPhotoTooLarge => 'La foto és massa gran (màxim 10 MB)';
+
+  @override
+  String get apiErrorPhotoFormat =>
+      'Format de foto no admès (JPEG, PNG o WebP)';
+
+  @override
+  String get apiErrorOwnReport => 'No pots votar la teva pròpia incidència';
+
+  @override
+  String get apiErrorTooManyPhotos => 'Massa fotos (màxim 6)';
+
+  @override
+  String get apiErrorAutomatic =>
+      'Aquests punts ja te\'ls dona l\'app automàticament';
+
+  @override
+  String get apiErrorInvalidQr => 'Aquest QR no és vàlid';
+
+  @override
+  String get apiErrorQrRequired => 'Cal escanejar el QR del comerç';
+
+  @override
+  String get apiErrorNeighborhood => 'Primer tria el teu barri al perfil';
+
+  @override
+  String get apiErrorFollowYourself => 'No et pots seguir a tu mateix';
+
+  @override
+  String get apiErrorUsernameRequired => 'Cal un nom d\'usuari';
+
+  @override
+  String get apiErrorOutsideLleida =>
+      'Ha de ser dins del terme municipal de Lleida';
+
+  @override
+  String get apiErrorInvalid => 'Hi ha dades que no són vàlides';
+
+  @override
+  String get apiErrorDailyLimit =>
+      'Ja has arribat al límit d\'avui per a aquesta acció';
+
+  @override
+  String get apiErrorPlaceRecent =>
+      'Ja has fet servir aquest QR fa poc. Torna-ho a provar més tard';
+
+  @override
+  String get apiErrorTooManyTries => 'Massa intents seguits. Espera una mica';
+
+  @override
+  String get apiErrorAuthDown =>
+      'L\'inici de sessió no respon. Torna-ho a provar';
+
+  @override
+  String apiErrorServer(int status) {
+    return 'Error del servidor ($status)';
+  }
+
+  @override
+  String get apiErrorNoSpeech =>
+      'No s\'ha sentit res. Torna-ho a provar més a prop del micròfon';
+
+  @override
+  String get apiErrorAudioTooLarge => 'La nota de veu és massa llarga';
+
+  @override
+  String get apiErrorDictationUnavailable =>
+      'El dictat per veu no està disponible ara mateix';
+
+  @override
+  String get apiErrorTranscriptionFailed =>
+      'No s\'ha pogut transcriure. Torna-ho a provar';
+
+  @override
+  String get dictateTooltip => 'Dicta la descripció';
+
+  @override
+  String get dictateHint => 'Dicta-la amb la veu';
+
+  @override
+  String get dictateStop => 'Atura i transcriu';
+
+  @override
+  String dictateRecording(String time) {
+    return 'Gravant… $time · toca ■ quan acabis';
+  }
+
+  @override
+  String get dictateTranscribing => 'Transcrivint…';
+
+  @override
+  String get dictateNoPermission => 'Cal permís per fer servir el micròfon';
+
+  @override
+  String get dictateMicFailed => 'No s\'ha pogut obrir el micròfon';
+
+  @override
+  String get dictateTooShort =>
+      'La nota és massa curta. Mantén el micròfon obert mentre parles';
+
+  @override
+  String get dictateFailed => 'No s\'ha pogut transcriure. Torna-ho a provar';
 }

@@ -1,6 +1,7 @@
 import 'package:latlong2/latlong.dart';
 
-import '../models/catalan_dates.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/dates.dart';
 import '../models/poi.dart';
 
 /// Parades de la deixalleria mòbil de Lleida, calendari 2026.
@@ -77,18 +78,27 @@ class MobileStop {
 
   /// "Ara és aquí fins a les 19.30 h", "Avui de 14.30 a 19.30 h",
   /// "Demà de 14.30 a 19.30 h" o "Propera visita: dijous 3 de desembre".
-  String statusAt(DateTime now) {
+  /// Sense [l], en català.
+  String statusAt(DateTime now, [AppLocalizations? l]) {
+    final text = l ?? catalanL10n;
     final next = nextVisit(now);
-    if (next == null) return 'No hi ha més visites al calendari $year';
-    if (isHereAt(now)) return 'Ara és aquí, fins a les 19.30 h';
+    if (next == null) return text.mobileNoMoreVisits(year);
+    if (isHereAt(now)) return text.mobileHereNow(endText);
+    final hours = hoursIn(text);
     final today = DateTime(now.year, now.month, now.day);
     final days = DateTime(next.year, next.month, next.day).difference(today).inDays;
     return switch (days) {
-      0 => 'Avui $hoursText',
-      1 => 'Demà $hoursText',
-      _ => 'Propera visita: ${catalanDate(next)}, $hoursText',
+      0 => text.mobileToday(hours),
+      1 => text.mobileTomorrow(hours),
+      _ => text.mobileNextVisit(fullDate(next, text), hours),
     };
   }
+
+  static const startText = '14.30';
+  static const endText = '19.30';
+
+  /// "de 14.30 a 19.30 h" en l'idioma de l'app.
+  static String hoursIn(AppLocalizations l) => l.mobileHoursRange(startText, endText);
 
   Poi toPoi() => Poi(
         id: id,

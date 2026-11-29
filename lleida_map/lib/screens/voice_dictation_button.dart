@@ -6,6 +6,7 @@ import 'package:record/record.dart';
 
 import '../audio/wav.dart';
 import '../data/api/api_client.dart' show ApiException;
+import '../l10n/l10n.dart';
 
 /// Passa una nota de veu (WAV) a text. A l'app és el backend amb Gemini.
 typedef Transcribe = Future<String> Function(Uint8List wav);
@@ -52,7 +53,7 @@ class _VoiceDictationButtonState extends State<VoiceDictationButton> {
     try {
       if (!await recorder.hasPermission()) {
         await recorder.dispose();
-        _fail('Cal permís per fer servir el micròfon');
+        if (mounted) _fail(context.l10n.dictateNoPermission);
         return;
       }
       _pcm.clear();
@@ -72,7 +73,7 @@ class _VoiceDictationButtonState extends State<VoiceDictationButton> {
       setState(() => _status = _Status.recording);
     } catch (_) {
       await recorder.dispose();
-      _fail('No s\'ha pogut obrir el micròfon');
+      if (mounted) _fail(context.l10n.dictateMicFailed);
     }
   }
 
@@ -89,7 +90,7 @@ class _VoiceDictationButtonState extends State<VoiceDictationButton> {
     final pcm = _pcm.takeBytes();
     if (pcm.length < _sampleRate) {
       // Menys de mig segon (2 bytes per mostra): segurament un toc sense voler.
-      _fail('La nota és massa curta. Mantén el micròfon obert mentre parles');
+      if (mounted) _fail(context.l10n.dictateTooShort);
       return;
     }
     if (!mounted) return;
@@ -99,9 +100,9 @@ class _VoiceDictationButtonState extends State<VoiceDictationButton> {
       if (mounted) widget.onText(text);
       if (mounted) setState(() => _status = _Status.idle);
     } on ApiException catch (e) {
-      _fail(e.message);
+      if (mounted) _fail(e.localized(context.l10n));
     } catch (_) {
-      _fail('No s\'ha pogut transcriure. Torna-ho a provar');
+      if (mounted) _fail(context.l10n.dictateFailed);
     }
   }
 
@@ -124,31 +125,31 @@ class _VoiceDictationButtonState extends State<VoiceDictationButton> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final (Widget button, String? label) = switch (_status) {
       _Status.idle => (
           IconButton.filledTonal(
-            tooltip: 'Dicta la descripció',
+            tooltip: l.dictateTooltip,
             icon: const Icon(Icons.mic),
             onPressed: _start,
           ),
-          _error == null ? 'Dicta-la amb la veu' : null,
+          _error == null ? l.dictateHint : null,
         ),
       _Status.recording => (
           IconButton.filled(
-            tooltip: 'Atura i transcriu',
+            tooltip: l.dictateStop,
             style: IconButton.styleFrom(backgroundColor: theme.colorScheme.error),
             icon: const Icon(Icons.stop),
             onPressed: _stop,
           ),
-          'Gravant… ${_seconds ~/ 60}:${(_seconds % 60).toString().padLeft(2, '0')} · '
-              'toca ■ quan acabis',
+          l.dictateRecording('${_seconds ~/ 60}:${(_seconds % 60).toString().padLeft(2, '0')}'),
         ),
       _Status.transcribing => (
           const SizedBox.square(
             dimension: 40,
             child: Padding(padding: EdgeInsets.all(10), child: CircularProgressIndicator()),
           ),
-          'Transcrivint…',
+          l.dictateTranscribing,
         ),
     };
     return Row(children: [

@@ -205,14 +205,15 @@ class _RespondSheetState extends State<_RespondSheet> {
     if (!_canSend) return;
     setState(() => _sending = true);
     final messenger = ScaffoldMessenger.of(context);
-    final failed = context.l10n.actionFailed;
+    final l10n = context.l10n;
+    final failed = l10n.actionFailed;
     try {
       await widget.controller
           .respondAsCityHall(widget.post, _stage, message, photo: _needsPhoto ? _photo : null);
     } catch (e) {
       // P. ex. 403 si el compte no té el permís de l'Ajuntament.
       if (mounted) setState(() => _sending = false);
-      messenger.showSnackBar(SnackBar(content: Text(e is ApiException ? e.message : failed)));
+      messenger.showSnackBar(SnackBar(content: Text(e is ApiException ? e.localized(l10n) : failed)));
       return;
     }
     if (mounted) Navigator.pop(context, true);
