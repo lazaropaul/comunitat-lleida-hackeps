@@ -13,6 +13,7 @@ from app.models.enums import (
     EventType,
     IncidentType,
     PlaceKind,
+    PoiLayer,
     ReportCategory,
     ReportStatus,
     RewardKind,
@@ -20,6 +21,7 @@ from app.models.enums import (
 )
 
 VERSIONS_DIR = Path(__file__).resolve().parents[1] / "alembic" / "versions"
+APP_POI_MODEL = Path(__file__).resolve().parents[2] / "lleida_map" / "lib" / "models" / "poi.dart"
 
 
 def _migrations_newest_first():
@@ -57,6 +59,7 @@ def test_all_tables_are_registered():
         "civic_actions",
         "official_updates",
         "places",
+        "pois",
         "report_perspectives",
         "rewards",
         "share_likes",
@@ -79,6 +82,7 @@ def test_all_tables_are_registered():
         (PlaceKind, "PLACE_KINDS"),
         (RewardKind, "REWARD_KINDS"),
         (AISource, "AI_SOURCES"),
+        (PoiLayer, "POI_LAYERS"),
     ],
 )
 def test_enums_match_migration_check_constraints(enum, constant):
@@ -99,3 +103,12 @@ def test_hypertable_primary_key_includes_time_column(table):
 
 def test_every_incident_type_has_a_category_and_label():
     assert set(CATEGORY_OF_TYPE) == set(IncidentType) == set(TYPE_LABEL)
+
+
+def test_poi_layers_match_the_app():
+    """PoiLayer values are the app's enum names (Poi.fromJson uses PoiLayer.values.byName)."""
+    if not APP_POI_MODEL.exists():
+        pytest.skip("the Flutter app isn't next to the backend")
+    body = re.search(r"enum PoiLayer \{(.*?);", APP_POI_MODEL.read_text(), re.S).group(1)
+    names = set(re.findall(r"^\s*(\w+)\(", body, re.M))
+    assert {m.value for m in PoiLayer} == names

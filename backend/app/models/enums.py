@@ -147,6 +147,20 @@ class AISource(StrEnum):
     RULES = "rules"
 
 
+class PoiLayer(StrEnum):
+    """The app's map layers (PoiLayer in lleida_map/lib/models/poi.dart), names unchanged."""
+
+    BUS_STOP = "busStop"
+    ENVASOS = "envasos"
+    PAPER = "paper"
+    VIDRE = "vidre"
+    ORGANICA = "organica"
+    REBUIG = "rebuig"
+    ILLA = "illa"
+    DEIXALLERIA = "deixalleria"
+    ALTRES = "altres"
+
+
 def sql_in_list(enum: type[StrEnum]) -> str:
     """Render the enum's values for a CHECK, e.g. `'open', 'resolved'`."""
     return ", ".join(f"'{member.value}'" for member in enum)

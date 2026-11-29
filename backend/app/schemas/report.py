@@ -75,7 +75,7 @@ Latitude = Annotated[float, Field(ge=-90, le=90, examples=[41.6146])]
 Longitude = Annotated[float, Field(ge=-180, le=180, examples=[0.6237])]
 
 
-def _check_inside_city(lat: float | None, lng: float | None) -> None:
+def check_inside_city(lat: float | None, lng: float | None) -> None:
     if (lat is None) != (lng is None):
         raise ValueError("latitude and longitude must be sent together")
     if lat is not None and not get_settings().is_inside_city(lat, lng):
@@ -103,7 +103,7 @@ class ReportCreate(BaseModel):
 
     @model_validator(mode="after")
     def _derive(self) -> "ReportCreate":
-        _check_inside_city(self.latitude, self.longitude)
+        check_inside_city(self.latitude, self.longitude)
         if self.incident_type is not None:
             derived = CATEGORY_OF_TYPE[self.incident_type]
             if self.category is not None and self.category != derived:
@@ -153,7 +153,7 @@ class ReportUpdate(BaseModel):
         for name in required:
             if name in self.model_fields_set and getattr(self, name) is None:
                 raise ValueError(f"{name} cannot be null")
-        _check_inside_city(self.latitude, self.longitude)
+        check_inside_city(self.latitude, self.longitude)
         # Keep type and category consistent, whichever one is sent.
         if self.incident_type is not None:
             derived = CATEGORY_OF_TYPE[self.incident_type]

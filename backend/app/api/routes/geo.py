@@ -29,7 +29,7 @@ TypeFilter = Annotated[list[IncidentType] | None, Query()]
 NeighborhoodFilter = Annotated[str | None, Query(max_length=80)]
 
 
-def _parse_bbox(bbox: str) -> tuple[float, float, float, float]:
+def parse_bbox(bbox: str) -> tuple[float, float, float, float]:
     try:
         min_lng, min_lat, max_lng, max_lat = (float(v) for v in bbox.split(","))
     except ValueError:
@@ -83,7 +83,7 @@ async def map_pins(
     votes, your vote, cover photo, description), so no extra request per marker is
     needed. Uses the GIST index.
     """
-    min_lng, min_lat, max_lng, max_lat = _parse_bbox(bbox)
+    min_lng, min_lat, max_lng, max_lat = parse_bbox(bbox)
     envelope = cast(func.ST_MakeEnvelope(min_lng, min_lat, max_lng, max_lat, 4326), Geography)
     query = (
         report_summary_select(viewer.id if viewer else None)

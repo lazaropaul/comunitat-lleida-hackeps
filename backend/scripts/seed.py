@@ -1,6 +1,7 @@
 """Fill the database with demo data: users, follows, ~120 reports, likes, comments,
 status changes and placeholder photos, spread over the last 60 days. The social part
-(neighbourhoods, official updates, share posts) is in seed_social.py.
+(neighbourhoods, official updates, share posts) is in seed_social.py, points in
+seed_points.py and containers added by citizens in seed_pois.py.
 
     uv run python scripts/seed.py            # add demo data (fails if it already exists)
     uv run python scripts/seed.py --reset    # remove demo data, then add it again
@@ -42,7 +43,7 @@ from app.models import (  # noqa: E402
 )
 from app.services.reports import make_point  # noqa: E402
 from app.services.storage import LocalPhotoStorage  # noqa: E402
-from scripts import seed_points  # noqa: E402
+from scripts import seed_points, seed_pois  # noqa: E402
 from scripts.seed_social import clear_social, seed_social  # noqa: E402
 
 SEED_PREFIX = "seed|"
@@ -512,10 +513,12 @@ async def main() -> None:
     try:
         if args.clear or args.reset:
             await seed_points.clear()
+            await seed_pois.clear()
             await clear(storage)
         if not args.clear:
             await seed(storage, with_photos=not args.no_photos)
             await seed_points.seed()
+            await seed_pois.seed()
         await refresh_aggregate()
         print("Statistics refreshed.")
     finally:
