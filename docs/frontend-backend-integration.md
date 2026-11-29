@@ -49,7 +49,7 @@ All of the app's data goes through **four interfaces**, wired up in `main.dart` 
 ## The steps
 
 ### Phase 0: decisions and preparation (before any code)
-- [x] Merge `mireia` into `main`. CI then checks the app, and every deploy publishes the web app and the APK.
+- [x] Merge `mireia` into `main`. CI then checks the app, and every deploy publishes the web app.
 - [ ] Create our own API in Auth0 (for example `https://api.comunitat-lleida`) to replace the Management API audience. Without it, the city hall permission (`reports:moderate`) never reaches the token. *Pending on the Auth0 dashboard: the steps are in [auth-flow.md](auth-flow.md#auth0-dashboard-setup-for-the-app).*
 - [x] Settle the decisions listed [at the end](#decisions).
 
