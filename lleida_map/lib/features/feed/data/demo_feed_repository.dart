@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:latlong2/latlong.dart';
 
 import '../../../data/api/api_client.dart';
@@ -5,6 +7,7 @@ import '../../../data/incident_repository.dart';
 import '../../../models/incident.dart';
 import '../gamification/points_engine.dart';
 import '../models/action_outcome.dart';
+import '../models/barri_flow.dart';
 import '../models/civic_action.dart';
 import '../models/monthly_wrap.dart';
 import '../models/official_update.dart';
@@ -489,11 +492,34 @@ class DemoFeedRepository implements FeedRepository, GamificationRepository {
   // ---------------------------------------------------------------- Ajuntament
 
   @override
-  Future<void> addOfficialUpdate(String postId, TicketStage stage, String message) async {
+  Future<void> addOfficialUpdate(String postId, TicketStage stage, String message, {Uint8List? photo}) async {
+    if (stage == TicketStage.resolved && photo == null) {
+      throw ArgumentError('Per donar una incidència per resolta cal una foto de prova');
+    }
     await _init();
     // Es parteix de l'acús automàtic perquè el seguiment continuï complet.
     final current = _updates[postId] ?? _withUpdates(await _findAnyPost(postId)).updates;
-    _updates[postId] = [...current, OfficialUpdate(stage: stage, message: message, at: DateTime.now())];
+    _updates[postId] = [...current, OfficialUpdate(stage: stage, message: message, at: DateTime.now(), photo: photo)];
+  }
+
+  /// Últims 30 dies inventats però amb sentit: cadascú reporta sobretot al
+  /// seu barri, molta gent passa pel Centre i la Bordeta i el Secà en tenen pocs.
+  @override
+  Future<List<BarriFlow>> reportFlows() async {
+    await _latency();
+    const matrix = {
+      'Centre Històric': {'Centre Històric': 64, 'Cappont': 6, 'Universitat': 9, 'Pardinyes': 4},
+      'Cappont': {'Cappont': 71, 'Centre Històric': 22, 'Universitat': 5, 'Bordeta': 3},
+      'Pardinyes': {'Pardinyes': 58, 'Centre Històric': 18, 'Balàfia': 9, 'Secà de Sant Pere': 4},
+      'Universitat': {'Universitat': 39, 'Centre Històric': 27, 'Cappont': 8},
+      'Balàfia': {'Balàfia': 33, 'Pardinyes': 14, 'Centre Històric': 11},
+      'Secà de Sant Pere': {'Secà de Sant Pere': 9, 'Pardinyes': 12, 'Centre Històric': 7},
+      'Bordeta': {'Bordeta': 7, 'Cappont': 10, 'Centre Històric': 6},
+    };
+    return [
+      for (final MapEntry(key: from, value: row) in matrix.entries)
+        for (final MapEntry(key: to, value: count) in row.entries) BarriFlow(from: from, to: to, count: count),
+    ];
   }
 
   Future<Post> _findAnyPost(String id) async {

@@ -10,14 +10,14 @@ class UserAvatar extends StatelessWidget {
   final double radius;
 
   static const _palette = [
-    Color(0xFF2E7D32),
-    Color(0xFF1565C0),
-    Color(0xFF6A1B9A),
-    Color(0xFFC62828),
-    Color(0xFFEF6C00),
-    Color(0xFF00838F),
-    Color(0xFFAD1457),
-    Color(0xFF4E342E),
+    Color(0xFF5E8570),
+    Color(0xFF5B7296),
+    Color(0xFF8A6F99),
+    Color(0xFFB5654F),
+    Color(0xFFC98A5E),
+    Color(0xFF5E8C94),
+    Color(0xFFA66B7A),
+    Color(0xFF6E5A4E),
   ];
 
   @override

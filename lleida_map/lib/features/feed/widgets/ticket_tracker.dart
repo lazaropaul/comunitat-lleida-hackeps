@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../../l10n/l10n.dart';
@@ -37,7 +39,7 @@ class TicketTracker extends StatelessWidget {
         children: [
           _Steps(current: last.stage),
           const SizedBox(height: 10),
-          OfficialReplyBox(message: last.message, at: last.at, pinned: last.pinned),
+          OfficialReplyBox(message: last.message, at: last.at, pinned: last.pinned, photo: last.photo),
         ],
       ),
     );
@@ -102,9 +104,18 @@ class _Steps extends StatelessWidget {
 
 /// Caixa blava de resposta oficial (al post i als comentaris).
 class OfficialReplyBox extends StatelessWidget {
-  const OfficialReplyBox({super.key, required this.message, required this.at, required this.pinned});
+  const OfficialReplyBox({
+    super.key,
+    required this.message,
+    required this.at,
+    required this.pinned,
+    this.photo,
+  });
 
   final String message;
+
+  /// Foto de prova de la resolució.
+  final Uint8List? photo;
   final DateTime at;
   final bool pinned;
 
@@ -155,6 +166,48 @@ class OfficialReplyBox extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(message, style: theme.textTheme.bodyMedium?.copyWith(color: const Color(0xFF15305E))),
+                if (photo case final bytes?) ...[
+                  const SizedBox(height: 8),
+                  GestureDetector(
+                    onTap: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => Dialog(
+                        clipBehavior: Clip.antiAlias,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        child: InteractiveViewer(child: Image.memory(bytes, fit: BoxFit.contain)),
+                      ),
+                    ),
+                    child: Stack(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.memory(bytes, height: 150, width: double.infinity, fit: BoxFit.cover),
+                        ),
+                        Positioned(
+                          left: 8,
+                          bottom: 8,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: FeedStyle.official,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.photo_camera, size: 13, color: Colors.white),
+                                const SizedBox(width: 4),
+                                Text(l.officialProofPhoto,
+                                    style: const TextStyle(
+                                        color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

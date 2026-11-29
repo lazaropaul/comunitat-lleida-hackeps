@@ -1,0 +1,4 @@
+{
+  "_info": "Socis de les associacions de comerciants de Lleida. Només s'hi han de posar llistes facilitades per cada associació amb el seu permís. Cada soci: name (nom de la botiga) i, si es pot, osm_id (p. ex. \"osm-node-123\", es veu a la fitxa del mapa). Exemple d'associació: {\"id\": \"eix\", \"name\": \"Eix Comercial de Lleida\", \"members\": [{\"name\": \"Botiga\", \"osm_id\": \"osm-node-123\"}]}",
+  "associations": []
+}

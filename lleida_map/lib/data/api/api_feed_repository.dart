@@ -1,4 +1,8 @@
+import 'dart:typed_data';
+
 import '../../features/feed/data/feed_repository.dart';
+import '../../features/feed/data/mock_perspectives.dart';
+import '../../features/feed/models/barri_flow.dart';
 import '../../features/feed/models/civic_action.dart';
 import '../../features/feed/models/monthly_wrap.dart';
 import '../../features/feed/models/official_update.dart';
@@ -24,7 +28,8 @@ import 'api_client.dart';
 /// | [setFollow] | `POST`/`DELETE /users/{username}/follow` |
 /// | [activeNeighbours] | `GET /users/active` |
 /// | [publishStats], [publishWrap] | `POST /shares` |
-/// | [addOfficialUpdate] | `POST /reports/{id}/updates` (només l'Ajuntament) |
+/// | [addOfficialUpdate] | `POST /reports/{id}/updates` (només l'Ajuntament) + `POST /reports/{id}/photos` (foto de prova) |
+/// | [reportFlows] | encara no hi és al backend: llista buida |
 ///
 /// Sense sessió, el feed es llegeix igualment com a convidat ([guest]).
 class ApiFeedRepository implements FeedRepository {
@@ -359,9 +364,23 @@ class ApiFeedRepository implements FeedRepository {
 
   /// Canvia la fase de la incidència i hi deixa el missatge. El backend ho
   /// permet només amb el permís `reports:moderate`.
+  /// La foto de prova (per donar-la per resolta) es penja com una foto més de
+  /// la incidència; si no es pot penjar, la resposta ja queda desada igualment.
   @override
-  Future<void> addOfficialUpdate(String postId, TicketStage stage, String message) =>
-      _api.post('/reports/$postId/updates', {'stage': stage.apiName, 'message': message});
+  Future<void> addOfficialUpdate(String postId, TicketStage stage, String message, {Uint8List? photo}) async {
+    await _api.post('/reports/$postId/updates', {'stage': stage.apiName, 'message': message});
+    if (photo == null) return;
+    try {
+      await _api.upload('/reports/$postId/photos', 'files', [(photo, 'prova.jpg')]);
+    } on ApiException {
+      // Millor la resposta sense foto que perdre-la.
+    }
+  }
+
+  /// El backend encara no guarda l'històric de qui reporta on: el panell fa
+  /// servir només les incidències d'ara (les afegeix el controlador).
+  @override
+  Future<List<BarriFlow>> reportFlows() async => const [];
 
   // ---------------------------------------------------------------- JSON
 
