@@ -56,6 +56,10 @@ class Settings(BaseSettings):
     # every printed code. Required in production.
     qr_secret: str = DEV_QR_SECRET
 
+    # Claude API key for the AI texts (report perspectives, the wrap's archetype).
+    # Optional: without it the API is never called and the rule-based texts are used.
+    anthropic_api_key: str | None = Field(default=None, repr=False)
+
     @field_validator("database_url")
     @classmethod
     def normalize_database_url(cls, value: str) -> str:
@@ -73,6 +77,13 @@ class Settings(BaseSettings):
             query["ssl"] = query.pop("sslmode")
             url = url.set(query=query)
         return url.render_as_string(hide_password=False)
+
+    @field_validator("anthropic_api_key")
+    @classmethod
+    def empty_key_is_none(cls, value: str | None) -> str | None:
+        # ANTHROPIC_API_KEY= (empty, as in .env.example) means "not configured".
+        value = (value or "").strip()
+        return value or None
 
     @field_validator("auth0_domain")
     @classmethod

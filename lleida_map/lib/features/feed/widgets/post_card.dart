@@ -4,6 +4,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/incident.dart';
 import '../feed_style.dart';
 import '../l10n_labels.dart';
+import '../models/perspective.dart';
 import '../models/post.dart';
 import 'perspectives_panel.dart';
 import 'stats_card.dart';
@@ -20,6 +21,7 @@ class PostCard extends StatelessWidget {
     required this.onComments,
     required this.onOpenUser,
     this.onOpenMap,
+    this.loadPerspectives,
     this.reportLikes = true,
     this.shareComments = true,
   });
@@ -31,6 +33,10 @@ class PostCard extends StatelessWidget {
   final VoidCallback onComments;
   final VoidCallback onOpenUser;
   final void Function(Incident incident)? onOpenMap;
+
+  /// Demana les perspectives de la IA quan s'obre el panell. Sense, es mostren
+  /// les de [Post.perspectives].
+  final Future<Perspectives> Function()? loadPerspectives;
 
   /// El cor a les incidències. Amb el backend no hi és: el m'agrada d'una
   /// incidència és el vot de suport ("jo també ho he vist").
@@ -142,7 +148,7 @@ class PostCard extends StatelessWidget {
             ),
           TicketTracker(updates: post.updates),
           const SizedBox(height: 4),
-          PerspectivesPanel(impacts: post.perspectives),
+          PerspectivesPanel(impacts: post.perspectives, load: loadPerspectives),
         ];
       case PostKind.statsShare:
         return [

@@ -21,6 +21,7 @@ from app.schemas.points import (
     PointsOut,
 )
 from app.services import points, wrap
+from app.services.ai import AIClientDep
 from app.services.points_engine import challenge_for, madrid_day, madrid_midnight
 
 router = APIRouter(tags=["points"])
@@ -94,13 +95,19 @@ async def my_weekly_stats(user: CurrentUserDep, session: SessionDep) -> Activity
 async def my_monthly_wrap(
     user: CurrentUserDep,
     session: SessionDep,
+    ai_client: AIClientDep,
     month: Annotated[
         str | None,
         Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$", description="YYYY-MM; default this month"),
     ] = None,
 ) -> MonthlyWrap:
+    """`archetype` and `archetype_description` are written by Claude when an API key is
+    configured (cached per month until the numbers change), by simple rules otherwise.
+    See docs/api-ai.md."""
     if month is None:
         first = madrid_day(clock.utcnow()).replace(day=1)
     else:
         first = date(int(month[:4]), int(month[5:]), 1)
-    return await wrap.monthly_wrap(session, user, first)
+    result = await wrap.monthly_wrap(session, user, first, ai_client)
+    await session.commit()  # the archetype's cache
+    return result

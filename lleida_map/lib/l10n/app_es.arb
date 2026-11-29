@@ -76,6 +76,7 @@
   "perspectivesTitle": "Cómo afecta a cada uno",
   "perspectivesHarms": "Perjudica a {neg} de {total} perfiles",
   "perspectivesMixed": "Perjudica a {neg} perfiles y favorece a {pos}",
+  "perspectivesAiHint": "Generado con IA",
   "like": "Gracias",
   "confirmAction": "Yo también lo he visto",
   "confirmed": "Confirmada",

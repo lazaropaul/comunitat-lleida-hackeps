@@ -218,6 +218,7 @@ class _FeedScreenState extends State<FeedScreen> {
           onComments: () => showCommentsSheet(context, c, p),
           onOpenUser: () => _openUser(p.author.id),
           onOpenMap: widget.onOpenMap,
+          loadPerspectives: () => c.perspectives(p),
         );
 
     const split = 3;

@@ -6,6 +6,7 @@ from app.api.routes import (
     health,
     me,
     official_updates,
+    perspectives,
     points,
     posts,
     rankings,
@@ -24,6 +25,7 @@ api_router.include_router(users.router)
 api_router.include_router(geo.router)
 api_router.include_router(reports.router)
 api_router.include_router(official_updates.router)
+api_router.include_router(perspectives.router)
 api_router.include_router(social.router)
 api_router.include_router(posts.router)
 api_router.include_router(feed.router)

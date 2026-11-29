@@ -3,6 +3,7 @@ import '../models/action_outcome.dart';
 import '../models/civic_action.dart';
 import '../models/monthly_wrap.dart';
 import '../models/official_update.dart';
+import '../models/perspective.dart';
 import '../models/post.dart';
 import '../models/reward.dart';
 import '../models/user_profile.dart';
@@ -23,6 +24,10 @@ abstract class FeedRepository {
 
   /// Confirma ("jo també ho he vist") una incidència. Retorna la incidència actualitzada.
   Future<Incident> setSupport(Post post, {required bool value});
+
+  /// Com afecta la incidència a cada perfil. Al backend les escriu la IA la
+  /// primera vegada que algú les demana: l'app les demana quan s'obre el panell.
+  Future<Perspectives> perspectives(String postId);
 
   Future<List<Comment>> comments(String postId);
   Future<Comment> addComment(String postId, String body);

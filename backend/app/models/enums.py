@@ -130,6 +130,23 @@ class RewardKind(StrEnum):
     TRANSPORT = "transport"
 
 
+class CitizenProfile(StrEnum):
+    """The kinds of citizen a report's perspectives talk about (the app's CitizenProfile)."""
+
+    NEIGHBOUR = "neighbour"
+    YOUTH = "youth"
+    SHOPKEEPER = "shopkeeper"
+    NIGHT_WOMAN = "night_woman"
+    ELDERLY = "elderly"
+
+
+class AISource(StrEnum):
+    """Who wrote a generated text: Claude, or the rules used without it."""
+
+    AI = "ai"
+    RULES = "rules"
+
+
 def sql_in_list(enum: type[StrEnum]) -> str:
     """Render the enum's values for a CHECK, e.g. `'open', 'resolved'`."""
     return ", ".join(f"'{member.value}'" for member in enum)

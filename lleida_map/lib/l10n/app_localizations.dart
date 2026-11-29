@@ -556,6 +556,12 @@ abstract class AppLocalizations {
   /// **'Perjudica {neg} perfils i n\'afavoreix {pos}'**
   String perspectivesMixed(int neg, int pos);
 
+  /// Sota les perspectives, quan les ha escrit la IA del backend
+  ///
+  /// In ca, this message translates to:
+  /// **'Generat amb IA'**
+  String get perspectivesAiHint;
+
   /// No description provided for @like.
   ///
   /// In ca, this message translates to:

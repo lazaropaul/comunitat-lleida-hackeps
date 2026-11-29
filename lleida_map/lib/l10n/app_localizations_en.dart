@@ -286,6 +286,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get perspectivesAiHint => 'AI-generated';
+
+  @override
   String get like => 'Thanks';
 
   @override

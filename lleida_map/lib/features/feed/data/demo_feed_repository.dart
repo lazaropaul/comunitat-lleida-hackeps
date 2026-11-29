@@ -8,6 +8,7 @@ import '../models/action_outcome.dart';
 import '../models/civic_action.dart';
 import '../models/monthly_wrap.dart';
 import '../models/official_update.dart';
+import '../models/perspective.dart';
 import '../models/post.dart';
 import '../models/qr_place.dart';
 import '../models/reward.dart';
@@ -268,6 +269,14 @@ class DemoFeedRepository implements FeedRepository, GamificationRepository {
       if (p.id == id) return p;
     }
     return null;
+  }
+
+  /// Sense backend no hi ha IA: els textos fixos per tipus d'incidència.
+  @override
+  Future<Perspectives> perspectives(String postId) async {
+    await _latency();
+    final post = _findPost(postId) ?? await _findAnyPost(postId);
+    return Perspectives(items: post.perspectives);
   }
 
   // ---------------------------------------------------------------- comentaris

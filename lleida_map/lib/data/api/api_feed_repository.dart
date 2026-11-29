@@ -3,6 +3,7 @@ import '../../features/feed/data/mock_perspectives.dart';
 import '../../features/feed/models/civic_action.dart';
 import '../../features/feed/models/monthly_wrap.dart';
 import '../../features/feed/models/official_update.dart';
+import '../../features/feed/models/perspective.dart';
 import '../../features/feed/models/post.dart';
 import '../../features/feed/models/user_profile.dart';
 import '../../models/incident.dart';
@@ -17,6 +18,7 @@ import 'api_client.dart';
 /// | [fetchFeed] | `GET /posts?scope=…` (incidències i publicacions barrejades) |
 /// | [setLike] | publicacions: `POST`/`DELETE /shares/{id}/like`; incidències: el vot de suport |
 /// | [setSupport] | `PUT /reports/{id}/vote`, a través del repositori del mapa |
+/// | [perspectives] | `GET /reports/{id}/perspectives` (escrites per la IA) |
 /// | [comments], [addComment], [editComment], [deleteComment] | `/reports/{id}/comments` |
 /// | [userProfile] | `GET /users/by-id/{id}` |
 /// | [userPosts] | `GET /users/{username}/posts` |
@@ -218,7 +220,8 @@ class ApiFeedRepository implements FeedRepository {
       createdAt: incident.createdAt,
       text: description.isEmpty ? null : description,
       incident: incident,
-      // La IA ho generarà per a cada incidència; mentrestant, per tipus.
+      // Els textos fixos per tipus, fins que s'obre el panell i es demanen les de la IA
+      // ([perspectives]). Si la petició falla, es queden aquests.
       perspectives: mockPerspectives(incident.type),
       likeCount: _int(r['like_count']),
       likedByMe: r['liked_by_me'] as bool? ?? false,
@@ -276,6 +279,12 @@ class ApiFeedRepository implements FeedRepository {
   // ---------------------------------------------------------------- comentaris
 
   /// Les publicacions (estadístiques, resum del mes) no tenen comentaris al backend.
+  @override
+  Future<Perspectives> perspectives(String postId) async {
+    final body = await _api.get('/reports/${Uri.encodeComponent(postId)}/perspectives') as Map<String, dynamic>;
+    return Perspectives.fromJson(body);
+  }
+
   @override
   Future<List<Comment>> comments(String postId) async {
     if (_shareIds.contains(postId)) return const [];

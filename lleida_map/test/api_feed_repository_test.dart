@@ -516,4 +516,70 @@ void main() {
       expect(c.posts, isEmpty);
     });
   });
+
+  group('perspectives', () {
+    Map<String, dynamic> body(String source) => {
+          'items': [
+            {'profile': 'night_woman', 'score': -2, 'comment': 'De nit no hi passa.'},
+            {'profile': 'elderly', 'score': -1, 'comment': 'Risc de caure.'},
+            {'profile': 'neighbour', 'score': -1, 'comment': 'Fa lleig.'},
+            {'profile': 'shopkeeper', 'score': 0, 'comment': 'Poc canvi.'},
+            {'profile': 'youth', 'score': 1, 'comment': 'Hi queden.'},
+          ],
+          'source': source,
+        };
+
+    test('GET /reports/{id}/perspectives, with the source', () async {
+      routes['GET /reports/r1/perspectives'] = (_) => json(body('ai'));
+      final p = await repo().perspectives('r1');
+      expect(p.aiGenerated, isTrue);
+      expect([for (final i in p.items) i.profile], [
+        CitizenProfile.nightWoman,
+        CitizenProfile.elderly,
+        CitizenProfile.neighbour,
+        CitizenProfile.shopkeeper,
+        CitizenProfile.youth,
+      ]);
+      expect((p.items.first.score, p.items.first.comment), (-2, 'De nit no hi passa.'));
+
+      routes['GET /reports/r1/perspectives'] = (_) => json(body('rules'));
+      expect((await repo().perspectives('r1')).aiGenerated, isFalse);
+    });
+
+    test('an error is thrown, so the app keeps the fixed texts', () async {
+      routes['GET /reports/r1/perspectives'] = (_) => json({'detail': 'report_not_found'}, 404);
+      await expectLater(repo().perspectives('r1'), throwsA(isA<ApiException>()));
+    });
+
+    test('the controller asks once per report, and again after a failure', () async {
+      signedIn = false; // a guest can read them too
+      var fail = true;
+      routes['GET /users/active'] = (_) => json({'items': []});
+      routes['GET /reports/r1/perspectives'] =
+          (_) => fail ? json({'detail': 'boom'}, 500) : json(body('ai'));
+      routes['GET /posts'] = (_) => json({
+            'items': [
+              {'type': 'report', 'report': report()},
+            ],
+            'next_cursor': null,
+          });
+      final api = client();
+      final c = FeedController(
+        ApiFeedRepository(api, incidents: ApiIncidentRepository(api), signedIn: () => signedIn),
+        game: DemoFeedRepository(incidents: ApiIncidentRepository(api), userId: Future.value('local')),
+      );
+      await c.load();
+      final post = c.posts.single;
+      // Until the panel is opened, the fixed texts per type; no request.
+      expect(post.perspectives, isNotEmpty);
+      bool asked(http.Request r) => r.url.path.endsWith('/perspectives');
+      expect(sent.where(asked), isEmpty);
+
+      await expectLater(c.perspectives(post), throwsA(isA<ApiException>()));
+      fail = false;
+      expect((await c.perspectives(post)).aiGenerated, isTrue);
+      await c.perspectives(post);
+      expect(sent.where(asked), hasLength(2));
+    });
+  });
 }
