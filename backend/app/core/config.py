@@ -67,8 +67,8 @@ class Settings(BaseSettings):
     # Google Gemini, for speech to text: the app's dictated incident descriptions.
     # Optional: without a key POST /transcriptions answers 503 and the app hides the mic.
     gemini_api_key: str | None = Field(default=None, repr=False)
-    # gemini-2.5-flash is deprecated (routed to 3.5 Flash-Lite from 2026-12-01).
-    gemini_model: str = "gemini-3.5-flash-lite"
+    # Gemini's speech-to-text model (Interactions API). It must be a transcription model.
+    gemini_model: str = "gemini-3.5-transcribe"
 
     @field_validator("database_url")
     @classmethod

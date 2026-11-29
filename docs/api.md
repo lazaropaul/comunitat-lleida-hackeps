@@ -81,7 +81,7 @@ Lists return `{"items": [...], "next_cursor": "..."}`. To load more, call the sa
 
 | Method | Path | Auth | Notes |
 |---|---|---|---|
-| POST | `/transcriptions` | Profile | Multipart: `audio` (≤ 2 MB: WAV, WebM, OGG, MP3, M4A/AAC or FLAC) and optional `language` (`ca`, `es`, `en`; default `ca`). Returns `{"text": "..."}`, transcribed by Google Gemini. The audio isn't stored. Errors: 413 `audio_too_large`, 415 `unsupported_audio`, 422 `audio_empty` / `no_speech`, 502 `transcription_failed`, 503 `transcription_unavailable` (no `GEMINI_API_KEY`) |
+| POST | `/transcriptions` | Profile | Multipart: `audio` (≤ 2 MB: WAV, WebM, OGG, MP3, M4A/AAC or FLAC) and optional `language` (`ca`, `es`, `en`; default `ca`). Returns `{"text": "..."}`, transcribed by Google Gemini (`gemini-3.5-transcribe`, smart mode). The language is detected automatically (Catalan or Spanish, whatever the app's language): `language` is accepted but not used as a hint, because a wrong hint made Gemini translate. Neither Google (`store=False`) nor the backend keeps the audio. Errors: 413 `audio_too_large`, 415 `unsupported_audio`, 422 `audio_empty` / `no_speech`, 502 `transcription_failed`, 503 `transcription_unavailable` (no `GEMINI_API_KEY`) |
 
 ### City statistics (public)
 | Method | Path | Notes |
