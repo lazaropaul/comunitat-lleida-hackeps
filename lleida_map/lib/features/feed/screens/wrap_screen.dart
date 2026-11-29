@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/auth/login_prompt.dart';
 import '../feed_style.dart';
 
 import '../../../l10n/l10n.dart';
@@ -35,9 +36,16 @@ class _WrapScreenState extends State<WrapScreen> {
   }
 
   Future<void> _share(MonthlyWrap wrap) async {
+    if (!ensureSignedIn(context)) return;
     final messenger = ScaffoldMessenger.of(context);
     final toast = context.l10n.publishedToast;
-    await widget.controller.shareWrap(wrap);
+    final failed = context.l10n.actionFailed;
+    try {
+      await widget.controller.shareWrap(wrap);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+      return;
+    }
     if (!mounted) return;
     setState(() => _shared = true);
     messenger.showSnackBar(SnackBar(content: Text(toast), behavior: SnackBarBehavior.floating));

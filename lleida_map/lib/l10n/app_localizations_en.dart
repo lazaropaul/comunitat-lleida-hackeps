@@ -870,4 +870,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminTemplateResolved2 => 'Solved. If it happens again, tell us.';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String signedInAs(String username) {
+    return 'Signed in as @$username';
+  }
+
+  @override
+  String get loginRequired => 'Sign in to do this';
+
+  @override
+  String get loginUnavailable =>
+      'Sign-in isn\'t set up in this version of the app';
+
+  @override
+  String get signInFailed => 'Couldn\'t sign in. Please try again.';
+
+  @override
+  String get guestName => 'neighbour';
+
+  @override
+  String get signedOutTitle => 'Join the community';
+
+  @override
+  String get signedOutBody =>
+      'Sign in to report problems, support them, comment, follow your neighbours and earn points. Without an account, you can still browse the map and the feed.';
+
+  @override
+  String get onboardingTitle => 'Welcome!';
+
+  @override
+  String get onboardingSubtitle => 'Choose how your neighbours will see you.';
+
+  @override
+  String get onboardingUsername => 'Username';
+
+  @override
+  String get onboardingUsernameHelp =>
+      '3 to 30 characters: letters, numbers, _ and .';
+
+  @override
+  String get onboardingUsernameInvalid =>
+      'Only letters without accents, numbers, _ and . (3 to 30)';
+
+  @override
+  String get onboardingUsernameTaken => 'That username is already taken';
+
+  @override
+  String get onboardingDisplayName => 'Name (optional)';
+
+  @override
+  String get onboardingNeighborhood => 'Your neighbourhood';
+
+  @override
+  String get onboardingNeighborhoodHelp =>
+      'To see what\'s happening near you and count towards your neighbourhood\'s ranking';
+
+  @override
+  String get onboardingNeighborhoodNone => 'I\'d rather not say';
+
+  @override
+  String get onboardingStart => 'Get started';
+
+  @override
+  String get onboardingFailed =>
+      'Couldn\'t save your profile. Please try again.';
+
+  @override
+  String get actionFailed => 'Couldn\'t save. Please try again.';
 }

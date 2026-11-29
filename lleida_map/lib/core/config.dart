@@ -16,6 +16,10 @@ class AppConfig {
   static const auth0ClientId = String.fromEnvironment('AUTH0_CLIENT_ID');
   static const auth0Audience = String.fromEnvironment('AUTH0_AUDIENCE');
 
+  /// Esquema de la URL de tornada d'Auth0 a Android. Ha de coincidir amb
+  /// `auth0Scheme` d'android/app/build.gradle.kts (vegeu docs/auth-flow.md).
+  static const auth0Scheme = String.fromEnvironment('AUTH0_SCHEME', defaultValue: 'lleidacivic');
+
   /// Les incidències es llegeixen i es desen al backend.
   static bool get useApi => apiBaseUrl.isNotEmpty;
 

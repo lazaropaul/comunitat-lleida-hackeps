@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/auth/login_prompt.dart';
+import '../../../core/config.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/incident.dart';
 import '../data/feed_repository.dart';
@@ -78,7 +80,23 @@ class _FeedScreenState extends State<FeedScreen> {
     ));
   }
 
-  void _logAction() => showLogActionSheet(context, c, onReportIncident: widget.onReportIncident);
+  /// Amb el backend, totes les accions del full necessiten compte.
+  void _logAction() {
+    if (!ensureSignedIn(context)) return;
+    showLogActionSheet(context, c, onReportIncident: widget.onReportIncident);
+  }
+
+  /// Una acció sobre un post: cal sessió, i si falla es diu.
+  Future<void> _act(Future<void> Function() action) async {
+    if (!ensureSignedIn(context)) return;
+    try {
+      await action();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.actionFailed)));
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) => FeedTheme(child: Builder(builder: _build));
@@ -121,7 +139,7 @@ class _FeedScreenState extends State<FeedScreen> {
                   title: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l.greeting(c.user!.summary.name.split(' ').first),
+                      Text(l.greeting(c.isGuest ? l.guestName : c.user!.summary.name.split(' ').first),
                           style: theme.textTheme.bodyMedium
                               ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                       Text(l.feedTitle, style: theme.textTheme.headlineSmall),
@@ -144,8 +162,8 @@ class _FeedScreenState extends State<FeedScreen> {
                   child: StoriesRow(
                     me: c.user!.summary,
                     people: [
-                      for (final n in c.cityRanking)
-                        if (n.user.id != c.myId) n.user,
+                      for (final u in c.activeNeighbours)
+                        if (u.id != c.myId) u,
                     ],
                     onAdd: _logAction,
                     onOpenUser: _openUser,
@@ -193,8 +211,10 @@ class _FeedScreenState extends State<FeedScreen> {
           key: ValueKey(p.id),
           post: p,
           myId: c.myId!,
-          onLike: () => c.toggleLike(p),
-          onConfirm: () => c.confirmReport(p),
+          reportLikes: !AppConfig.useApi,
+          shareComments: !AppConfig.useApi,
+          onLike: () => _act(() => c.toggleLike(p)),
+          onConfirm: () => _act(() => c.confirmReport(p)),
           onComments: () => showCommentsSheet(context, c, p),
           onOpenUser: () => _openUser(p.author.id),
           onOpenMap: widget.onOpenMap,

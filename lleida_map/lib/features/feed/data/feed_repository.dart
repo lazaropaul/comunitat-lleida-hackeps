@@ -35,6 +35,10 @@ abstract class FeedRepository {
   Future<List<Post>> userPosts(String userId);
   Future<void> setFollow(String userId, {required bool value});
 
+  /// Veïns que han fet alguna cosa les últimes hores (la fila d'"històries"
+  /// del feed), sense l'usuari actual. Al backend: `GET /users/active`.
+  Future<List<UserSummary>> activeNeighbours();
+
   /// Publica les estadístiques o el resum del mes al feed.
   Future<Post> publishStats(ActivityStats stats, {String? text});
   Future<Post> publishWrap(MonthlyWrap wrap);

@@ -71,6 +71,9 @@ class FeedController extends ChangeNotifier {
   List<NeighbourScore> neighbourRanking = [];
   List<NeighbourScore> cityRanking = [];
 
+  /// Veïns actius les últimes hores: la fila d'"històries" de dalt del feed.
+  List<UserSummary> activeNeighbours = [];
+
   /// Mode competició: rànquings i "et falten X punts per superar…".
   /// Activat per defecte; es pot desactivar al perfil si genera ansietat.
   bool competitive = true;
@@ -122,6 +125,9 @@ class FeedController extends ChangeNotifier {
   }
 
   String? get myId => user?.summary.id;
+
+  /// Amb el backend i sense sessió, el feed es mira com a convidat (id buit).
+  bool get isGuest => user != null && user!.summary.id.isEmpty;
   LevelProgress? get level => user == null ? null : Levels.progressFor(user!.points);
 
   /// La ratxa està en perill si avui encara no s'ha fet cap acció.
@@ -154,8 +160,18 @@ class FeedController extends ChangeNotifier {
     } catch (e) {
       error = '$e';
     }
+    await _loadActiveNeighbours();
     loading = false;
     notifyListeners();
+  }
+
+  /// La fila d'històries no és imprescindible: si falla, queda buida.
+  Future<void> _loadActiveNeighbours() async {
+    try {
+      activeNeighbours = await _repo.activeNeighbours();
+    } catch (_) {
+      activeNeighbours = [];
+    }
   }
 
   Future<void> loadMore() async {
@@ -186,7 +202,12 @@ class FeedController extends ChangeNotifier {
   Future<void> toggleLike(Post post) async {
     final value = !post.likedByMe;
     _replace(post.copyWith(likedByMe: value, likeCount: post.likeCount + (value ? 1 : -1)));
-    await _repo.setLike(post.id, value: value);
+    try {
+      await _repo.setLike(post.id, value: value);
+    } catch (_) {
+      _replace(post); // no s'ha desat: es desfà
+      rethrow;
+    }
   }
 
   Future<void> confirmReport(Post post) async {

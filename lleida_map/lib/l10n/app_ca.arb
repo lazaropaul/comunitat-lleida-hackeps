@@ -708,5 +708,34 @@
   "adminTemplateProgress1": "Una brigada hi anirà aquesta setmana.",
   "adminTemplateProgress2": "Ho hem passat al servei de neteja.",
   "adminTemplateResolved1": "Ja està arreglat. Gràcies per avisar!",
-  "adminTemplateResolved2": "Resolt. Si torna a passar, avisa'ns."
+  "adminTemplateResolved2": "Resolt. Si torna a passar, avisa'ns.",
+  "signIn": "Inicia sessió",
+  "signOut": "Tanca la sessió",
+  "signedInAs": "Has iniciat sessió com a @{username}",
+  "@signedInAs": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "loginRequired": "Inicia sessió per fer-ho",
+  "loginUnavailable": "Aquesta versió de l'app no té l'inici de sessió configurat",
+  "signInFailed": "No s'ha pogut iniciar la sessió. Torna-ho a provar.",
+  "guestName": "veí",
+  "signedOutTitle": "Uneix-te a la comunitat",
+  "signedOutBody": "Inicia sessió per reportar incidències, donar-hi suport, comentar, seguir els teus veïns i guanyar punts. Sense compte, pots mirar el mapa i el feed.",
+  "onboardingTitle": "Et donem la benvinguda!",
+  "onboardingSubtitle": "Tria com et veuran els teus veïns.",
+  "onboardingUsername": "Nom d'usuari",
+  "onboardingUsernameHelp": "De 3 a 30 caràcters: lletres, números, _ i .",
+  "onboardingUsernameInvalid": "Només lletres sense accents, números, _ i . (de 3 a 30)",
+  "onboardingUsernameTaken": "Aquest nom d'usuari ja és d'algú altre",
+  "onboardingDisplayName": "Nom (opcional)",
+  "onboardingNeighborhood": "El teu barri",
+  "onboardingNeighborhoodHelp": "Per veure què passa a prop teu i sumar al rànquing del barri",
+  "onboardingNeighborhoodNone": "Prefereixo no dir-ho",
+  "onboardingStart": "Comença",
+  "onboardingFailed": "No s'ha pogut desar el perfil. Torna-ho a provar.",
+  "actionFailed": "No s'ha pogut desar. Torna-ho a provar."
 }
