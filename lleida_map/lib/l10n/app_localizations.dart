@@ -544,6 +544,18 @@ abstract class AppLocalizations {
   /// **'Com afecta a cadascú'**
   String get perspectivesTitle;
 
+  /// Capçalera tancada de les perspectives abans de carregar-les del backend
+  ///
+  /// In ca, this message translates to:
+  /// **'Toca per veure-ho'**
+  String get perspectivesTapToSee;
+
+  /// Dins del panell de perspectives, si el backend no les ha pogut donar
+  ///
+  /// In ca, this message translates to:
+  /// **'Ara no es poden carregar. Torna-ho a provar més tard.'**
+  String get perspectivesUnavailable;
+
   /// No description provided for @perspectivesHarms.
   ///
   /// In ca, this message translates to:
@@ -1215,12 +1227,6 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'de gasolina'**
   String get stepsEuros;
-
-  /// No description provided for @stepsDemo.
-  ///
-  /// In ca, this message translates to:
-  /// **'Dades d\'exemple. Al mòbil es compten els teus passos reals.'**
-  String get stepsDemo;
 
   /// No description provided for @stepsNoPermission.
   ///

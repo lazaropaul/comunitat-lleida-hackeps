@@ -6,10 +6,13 @@ import '../models/perspective.dart';
 
 /// "Com afecta a cadascú": una mateixa situació no afecta igual tots els perfils.
 ///
-/// Mostra [impacts] (els textos fixos per tipus) i, la primera vegada que
-/// s'obre, demana les de la IA amb [load]. Mentre es carreguen es veu un
-/// indicador; si la petició falla, es queden les fixes (i es torna a provar en
+/// Mostra [impacts] i, la primera vegada que s'obre, demana les del backend
+/// (les escriu la IA) amb [load]. Mentre es carreguen es veu un indicador; si
+/// la petició falla, es queden les que hi havia (i es torna a provar en
 /// tornar-lo a obrir).
+///
+/// Amb el backend, [impacts] és buit: no se n'inventa cap. Llavors la
+/// capçalera tancada diu "Toca per veure-ho" fins que arriben les de debò.
 class PerspectivesPanel extends StatefulWidget {
   const PerspectivesPanel({super.key, required this.impacts, this.load});
 
@@ -25,10 +28,16 @@ class _PerspectivesPanelState extends State<PerspectivesPanel> {
   bool _aiGenerated = false;
   bool _loading = false;
 
+  /// L'última petició ha fallat (o no n'ha tornat cap) i no hi ha res a mostrar.
+  bool _failed = false;
+
   Future<void> _onExpansionChanged(bool open) async {
     final load = widget.load;
     if (!open || load == null || _loading || _loaded != null) return;
-    setState(() => _loading = true);
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
     try {
       final result = await load();
       if (!mounted) return;
@@ -37,21 +46,31 @@ class _PerspectivesPanelState extends State<PerspectivesPanel> {
           _loaded = result.items;
           _aiGenerated = result.aiGenerated;
         }
+        _failed = result.items.isEmpty && widget.impacts.isEmpty;
         _loading = false;
       });
     } catch (_) {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() {
+          _failed = widget.impacts.isEmpty;
+          _loading = false;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final impacts = _loaded ?? widget.impacts;
-    if (impacts.isEmpty) return const SizedBox.shrink();
+    // Res a mostrar ni res a demanar.
+    if (impacts.isEmpty && widget.load == null) return const SizedBox.shrink();
     final l = context.l10n;
     final theme = Theme.of(context);
     final neg = impacts.where((i) => i.score < 0).length;
     final pos = impacts.where((i) => i.score > 0).length;
+    final summary = impacts.isEmpty
+        ? l.perspectivesTapToSee
+        : (pos == 0 ? l.perspectivesHarms(neg, impacts.length) : l.perspectivesMixed(neg, pos));
 
     return Container(
       margin: const EdgeInsets.only(top: 10),
@@ -66,13 +85,15 @@ class _PerspectivesPanelState extends State<PerspectivesPanel> {
           tilePadding: const EdgeInsets.symmetric(horizontal: 12),
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
           onExpansionChanged: _onExpansionChanged,
-          leading: _MiniFaces(impacts: impacts),
+          leading: impacts.isEmpty
+              ? SizedBox(
+                  width: 40,
+                  child: Icon(Icons.groups_outlined, color: theme.colorScheme.onSurfaceVariant),
+                )
+              : _MiniFaces(impacts: impacts),
           title: Text(l.perspectivesTitle,
               style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-          subtitle: Text(
-            pos == 0 ? l.perspectivesHarms(neg, impacts.length) : l.perspectivesMixed(neg, pos),
-            style: theme.textTheme.bodySmall,
-          ),
+          subtitle: Text(summary, style: theme.textTheme.bodySmall),
           children: _loading
               ? const [
                   Padding(
@@ -85,6 +106,11 @@ class _PerspectivesPanelState extends State<PerspectivesPanel> {
               : [
                   for (final i in impacts) _ImpactRow(impact: i),
                   if (_aiGenerated) const _AiHint(),
+                  if (impacts.isEmpty && _failed)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text(l.perspectivesUnavailable, style: theme.textTheme.bodySmall),
+                    ),
                 ],
         ),
       ),

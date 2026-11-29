@@ -43,12 +43,14 @@ uv run fastapi dev app/main.py --host 127.0.0.1 --port 8000 --proxy-headers --fo
 
 ## 5. Use it from the Flutter app
 
+All the app's data comes from the backend; there's no offline or demo mode. Without `API_BASE_URL`, the app uses the local development backend on port **8080**: `http://127.0.0.1:8080` on the web, desktop and the iOS simulator, and `http://10.0.2.2:8080` on the Android emulator (see `lib/core/config.dart`). So start the backend with `--port 8080` (or pass `API_BASE_URL` with your port).
+
 In a browser on this computer (no tunnel needed):
 ```bash
 cd lleida_map
-flutter run -d web-server --web-hostname 127.0.0.1 --web-port 5000 --dart-define=API_BASE_URL=http://127.0.0.1:8000
+flutter run -d web-server --web-hostname 127.0.0.1 --web-port 5000
 ```
-Then open http://127.0.0.1:5000. Without `API_BASE_URL`, the app uses only the data on the device.
+Then open http://127.0.0.1:5000. Release builds get `API_BASE_URL` from the deploy ([deployment.md](deployment.md)).
 
 On a phone, through the tunnel:
 ```bash

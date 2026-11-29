@@ -276,6 +276,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perspectivesTitle => 'Cómo afecta a cada uno';
 
   @override
+  String get perspectivesTapToSee => 'Toca para verlo';
+
+  @override
+  String get perspectivesUnavailable =>
+      'Ahora no se pueden cargar. Vuelve a intentarlo más tarde.';
+
+  @override
   String perspectivesHarms(int neg, int total) {
     return 'Perjudica a $neg de $total perfiles';
   }
@@ -693,10 +700,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get stepsEuros => 'de gasolina';
-
-  @override
-  String get stepsDemo =>
-      'Datos de ejemplo. En el móvil se cuentan tus pasos reales.';
 
   @override
   String get stepsNoPermission =>

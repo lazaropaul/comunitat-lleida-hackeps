@@ -232,7 +232,7 @@ void main() {
       expect(r.incident!.photoUrl, 'http://api.test/media/reports/r1/a.jpg');
       expect(r.incident!.voteOf('me'), Vote.suport);
       expect((r.likeCount, r.likedByMe, r.commentCount), (4, true, 2));
-      expect(r.perspectives, isNotEmpty);
+      expect(r.perspectives, isEmpty); // none invented: the panel asks the backend
       expect([for (final u in r.updates) u.stage], [TicketStage.received, TicketStage.inProgress]);
       expect(r.stage, TicketStage.inProgress);
       expect(r.updates.last.message, 'Hi anem demà');
@@ -377,6 +377,28 @@ void main() {
       expect(p.summary.username, 'carla');
       expect((p.followers, p.following, p.reportsCount), (12, 3, 7));
       expect(p.isFollowedByMe, isTrue);
+      // An older backend without points: 0, and no weekly activity.
+      expect((p.points, p.streakDays, p.weekStats), (0, 0, null));
+    });
+
+    test("someone else's profile has their points, streak and week from the backend", () async {
+      routes['GET /me'] = (_) => json(meJson);
+      routes['GET /users/by-id/u7'] = (_) => json({
+            ...profileResponse('u7', 'carla'),
+            'points': 340,
+            'level': 3,
+            'streak_days': 5,
+            'week_stats': {'bus_trips': 4, 'recycled_kg': 2.5, 'reports': 2, 'resolved_reports': 1},
+          });
+
+      final p = await repo().userProfile('u7');
+
+      expect((p.points, p.streakDays), (340, 5));
+      expect(Levels.progressFor(p.points).current.index, 3); // the same level the backend gives
+      expect(
+        (p.weekStats!.busTrips, p.weekStats!.recycledKg, p.weekStats!.reports, p.weekStats!.resolvedReports),
+        (4, 2.5, 2, 1),
+      );
     });
 
     test('userPosts and setFollow go by username, resolved by id once', () async {
@@ -546,7 +568,7 @@ void main() {
       expect((await repo().perspectives('r1')).aiGenerated, isFalse);
     });
 
-    test('an error is thrown, so the app keeps the fixed texts', () async {
+    test("an error is thrown, so the panel keeps what it had and retries later", () async {
       routes['GET /reports/r1/perspectives'] = (_) => json({'detail': 'report_not_found'}, 404);
       await expectLater(repo().perspectives('r1'), throwsA(isA<ApiException>()));
     });
@@ -570,8 +592,8 @@ void main() {
       );
       await c.load();
       final post = c.posts.single;
-      // Until the panel is opened, the fixed texts per type; no request.
-      expect(post.perspectives, isNotEmpty);
+      // Until the panel is opened, no perspectives (none invented) and no request.
+      expect(post.perspectives, isEmpty);
       bool asked(http.Request r) => r.url.path.endsWith('/perspectives');
       expect(sent.where(asked), isEmpty);
 
