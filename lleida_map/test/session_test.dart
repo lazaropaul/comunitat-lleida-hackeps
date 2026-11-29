@@ -166,6 +166,35 @@ void main() {
       expect(s.busy, isFalse);
     });
 
+    test('if the backend refuses the new token, the login says it failed', () async {
+      final auth = FakeAuth();
+      final s = SessionController(
+        auth: auth,
+        api: ApiClient(
+          baseUrl: 'http://api.test',
+          token: auth.accessToken,
+          httpClient: MockClient((request) async => json({'detail': 'invalid_token'}, 401)),
+        ),
+      );
+      await s.start();
+      await s.signIn();
+      expect(s.status, SessionStatus.signedOut);
+      expect(s.signInFailed, isTrue);
+    });
+
+    test('a token the backend refuses does not block public reads', () async {
+      final api = ApiClient(
+        baseUrl: 'http://api.test',
+        token: () async => 'expired',
+        httpClient: MockClient((request) async => request.headers.containsKey('Authorization')
+            ? json({'detail': 'invalid_token'}, 401)
+            : json({'items': []})),
+      );
+      expect(await api.get('/posts'), {'items': []});
+      await expectLater(api.post('/reports', {}),
+          throwsA(isA<ApiException>().having((e) => e.isUnauthorized, 'isUnauthorized', isTrue)));
+    });
+
     test('username rules are the backend ones', () {
       expect(SessionController.isValidUsername('paul.lleida'), isTrue);
       expect(SessionController.isValidUsername(' Paul_99 '), isTrue);

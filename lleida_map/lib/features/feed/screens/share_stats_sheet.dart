@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/errors.dart';
 import '../../../l10n/l10n.dart';
 import '../models/civic_action.dart';
 import '../state/feed_controller.dart';
@@ -50,8 +51,9 @@ class _ShareStatsSheetState extends State<ShareStatsSheet> {
       return;
     }
     // Publicat, però potser sense punts (compartir només es premia un cop al dia).
-    final error = widget.controller.actionError;
     if (!mounted) return;
+    final failure = widget.controller.actionFailure;
+    final error = failure == null ? null : errorText(failure, context.l10n);
     Navigator.of(context).pop();
     messenger.showSnackBar(SnackBar(
         content: Text(error == null ? toast : '$toast · $error'), behavior: SnackBarBehavior.floating));

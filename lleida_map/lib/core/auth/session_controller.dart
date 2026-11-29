@@ -68,7 +68,12 @@ class SessionController extends ChangeNotifier {
     signInFailed = false;
     notifyListeners();
     try {
-      if (await auth!.login()) await _loadMe();
+      if (await auth!.login()) {
+        await _loadMe();
+        // Auth0 ha dit que sí però el backend no accepta el token (p. ex. una
+        // audience o un domini mal configurats): cal dir-ho, no quedar-se callat.
+        if (status == SessionStatus.signedOut) signInFailed = true;
+      }
     } catch (e) {
       debugPrint('Inici de sessió: $e');
       signInFailed = true;

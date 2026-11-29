@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+
 /// Pantalla de cámara con vista previa en directo. Se usa en web, donde
 /// image_picker no puede abrir la webcam (solo un selector de archivos).
 /// Devuelve los bytes de la foto con Navigator.pop, o null si se cancela.
@@ -28,7 +30,7 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen> {
     try {
       final cameras = await availableCameras();
       if (cameras.isEmpty) {
-        setState(() => _error = 'No s\'ha trobat cap càmera');
+        if (mounted) setState(() => _error = context.l10n.cameraNotFound);
         return;
       }
       // En el móvil, mejor la trasera; en el portátil solo suele haber una.
@@ -48,11 +50,11 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen> {
       if (mounted) {
         setState(() => _error = e.code == 'CameraAccessDenied' ||
                 e.code == 'cameraPermission'
-            ? 'Cal permís per fer servir la càmera. Activa\'l a la barra d\'adreces del navegador.'
-            : 'No s\'ha pogut obrir la càmera (${e.code})');
+            ? context.l10n.cameraPermission
+            : context.l10n.cameraOpenFailedCode(e.code));
       }
     } catch (e) {
-      if (mounted) setState(() => _error = 'No s\'ha pogut obrir la càmera');
+      if (mounted) setState(() => _error = context.l10n.cameraOpenFailed);
     }
   }
 
@@ -68,7 +70,7 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen> {
       if (mounted) {
         setState(() => _taking = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No s\'ha pogut fer la foto')),
+          SnackBar(content: Text(context.l10n.cameraCaptureFailed)),
         );
       }
     }
@@ -88,7 +90,7 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        title: const Text('Fer foto'),
+        title: Text(context.l10n.cameraTitle),
       ),
       body: Center(
         child: _error != null
@@ -105,7 +107,7 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen> {
       floatingActionButton: controller == null
           ? null
           : FloatingActionButton.large(
-              tooltip: 'Fer la foto',
+              tooltip: context.l10n.cameraShutter,
               onPressed: _taking ? null : _take,
               child: _taking
                   ? const CircularProgressIndicator()

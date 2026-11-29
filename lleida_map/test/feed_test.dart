@@ -553,30 +553,33 @@ void main() {
 
   group('QR amb geolocalització', () {
     const rambla = LatLng(41.6146, 0.6205);
+    // Codis signats com els que imprimeix el backend (l'app sempre en té).
+    const bus = 'lleida:bus:L3-12:3f9a0c41d2b7e865';
+    const shop = 'lleida:comerc:fleca-cappont:0123456789abcdef';
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
     test('al lloc: vàlid; i el mateix QR no torna a comptar fins passat el temps', () async {
       var now = DateTime(2026, 11, 29, 10);
       final v = QrVerifier(locate: () async => rambla, clock: () => now);
-      expect((await v.check(QrPlace.demoBus)).result, QrCheck.ok);
-      expect((await v.check(QrPlace.demoBus)).result, QrCheck.alreadyUsed);
+      expect((await v.check(bus)).result, QrCheck.ok);
+      expect((await v.check(bus)).result, QrCheck.alreadyUsed);
       now = now.add(const Duration(hours: 3));
-      expect((await v.check(QrPlace.demoBus)).result, QrCheck.ok);
+      expect((await v.check(bus)).result, QrCheck.ok);
     });
 
     test('una foto del QR des de casa no serveix', () async {
       final v = QrVerifier(locate: () async => const LatLng(41.6310, 0.6215));
-      final r = await v.check(QrPlace.demoBus);
+      final r = await v.check(bus);
       expect(r.result, QrCheck.tooFar);
       expect(r.distance, greaterThan(QrVerifier.maxDistance));
     });
 
     test('sense ubicació, codi equivocat i val', () async {
       final v = QrVerifier(locate: () async => null);
-      expect((await v.check(QrPlace.demoShop)).result, QrCheck.noLocation);
-      expect((await v.check(QrPlace.demoShop, expected: CivicActionType.publicTransport)).result,
-          QrCheck.wrongCode);
-      expect((await v.check('lleida:bus:inventat:Enlloc')).result, QrCheck.wrongCode);
+      expect((await v.check(shop)).result, QrCheck.noLocation);
+      expect((await v.check(shop, expected: CivicActionType.publicTransport)).result, QrCheck.wrongCode);
+      expect((await v.check('lleida:bus:inventat:Enlloc')).result, QrCheck.wrongCode,
+          reason: 'sense signar: el servidor el rebutjaria');
       final val = await v.check('lleida:val:LL-123-456');
       expect(val.result, QrCheck.voucher);
       expect(val.voucherCode, 'LL-123-456');

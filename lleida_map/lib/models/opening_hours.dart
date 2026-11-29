@@ -1,4 +1,5 @@
-import 'catalan_dates.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/dates.dart';
 
 /// Franja horaria en minutos desde medianoche: [start, end).
 class TimeRange {
@@ -29,11 +30,12 @@ class OpeningHours {
       .any((r) => _minutes(t) >= r.start && _minutes(t) < r.end);
 
   /// Frase corta para la ficha: "Obert ara · tanca a les 20:00" o
-  /// "Tancat · obre demà a les 9:00".
-  String statusAt(DateTime t) {
+  /// "Tancat · obre demà a les 9:00". Sense [l], en català.
+  String statusAt(DateTime t, [AppLocalizations? l]) {
+    final text = l ?? catalanL10n;
     final now = _minutes(t);
     for (final r in byWeekday[t.weekday] ?? const <TimeRange>[]) {
-      if (now >= r.start && now < r.end) return 'Obert ara · tanca a les ${_clock(r.end)}';
+      if (now >= r.start && now < r.end) return text.hoursOpenNow(_clock(r.end));
     }
     for (var d = 0; d < 8; d++) {
       final day = DateTime(t.year, t.month, t.day + d);
@@ -41,14 +43,14 @@ class OpeningHours {
       for (final r in ranges) {
         if (d == 0 && r.start <= now) continue;
         final when = switch (d) {
-          0 => 'avui',
-          1 => 'demà',
-          _ => catalanWeekday(day.weekday),
+          0 => text.hoursToday,
+          1 => text.hoursTomorrow,
+          _ => weekdayName(day.weekday, text),
         };
-        return 'Tancat · obre $when a les ${_clock(r.start)}';
+        return text.hoursClosedOpens(when, _clock(r.start));
       }
     }
-    return 'Tancat';
+    return text.hoursClosed;
   }
 
   /// {"1": [[540, 810], [960, 1200]], ...}: dia → franges en minuts.
@@ -67,14 +69,17 @@ class OpeningHours {
       });
 
   /// "Dl–Dv 9:00–13:30, 16:00–19:00 · Ds 9:00–14:00"
-  String describe() {
-    const abbr = {1: 'Dl', 2: 'Dt', 3: 'Dc', 4: 'Dj', 5: 'Dv', 6: 'Ds', 7: 'Dg'};
+  /// Sense [l], en català.
+  String describe([AppLocalizations? l]) {
+    final text = l ?? catalanL10n;
+    final days = text.hoursDaysShort.split(',');
+    final abbr = {for (var i = 1; i <= 7; i++) i: days[i - 1]};
     String fmt(List<TimeRange> rs) =>
         rs.map((r) => '${_clock(r.start)}–${_clock(r.end)}').join(', ');
     final allDay = byWeekday.length == 7 &&
         byWeekday.values
             .every((rs) => rs.length == 1 && rs.single.start == 0 && rs.single.end >= 24 * 60);
-    if (allDay) return 'Obert 24 hores';
+    if (allDay) return text.hoursOpen24;
     final parts = <String>[];
     var d = 1;
     while (d <= 7) {
@@ -90,7 +95,7 @@ class OpeningHours {
       parts.add('${e == d ? abbr[d] : '${abbr[d]}–${abbr[e]}'} ${fmt(rs)}');
       d = e + 1;
     }
-    return parts.isEmpty ? 'Tancat' : parts.join(' · ');
+    return parts.isEmpty ? text.hoursClosed : parts.join(' · ');
   }
 
   static bool _same(List<TimeRange> a, List<TimeRange> b) {

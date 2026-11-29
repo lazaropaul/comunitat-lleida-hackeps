@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:lleida_civic/l10n/l10n.dart';
 import 'package:lleida_civic/models/incident.dart';
 import 'package:lleida_civic/screens/incident_card.dart';
 
@@ -13,6 +14,9 @@ void main() {
 
     final votes = <Vote>[];
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('ca'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: Padding(
           padding: const EdgeInsets.all(20),

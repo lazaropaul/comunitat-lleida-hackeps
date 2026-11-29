@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../models/catalan_dates.dart';
+import '../l10n/dates.dart';
+import '../l10n/l10n.dart';
 import '../models/opening_hours.dart';
 
 /// Editor d'horari setmanal d'un comerç. Retorna l'[OpeningHours] amb
@@ -56,15 +57,15 @@ class _HoursEditorSheetState extends State<HoursEditorSheet> {
 
   /// Demana l'hora d'obrir i la de tancar. null si es cancel·la o no és vàlid.
   Future<TimeRange?> _pickRange(TimeRange current) async {
-    final open = await _pickTime(current.start, 'Obre a les');
+    final open = await _pickTime(current.start, context.l10n.hoursEditorOpensAt);
     if (open == null || !mounted) return null;
-    final close = await _pickTime(current.end, 'Tanca a les');
+    final close = await _pickTime(current.end, context.l10n.hoursEditorClosesAt);
     if (close == null) return null;
     final start = open.hour * 60 + open.minute;
     var end = close.hour * 60 + close.minute;
     if (end == 0) end = 24 * 60; // tanca a mitjanit
     if (end <= start) {
-      setState(() => _error = 'L\'hora de tancar ha de ser després de la d\'obrir');
+      setState(() => _error = context.l10n.hoursEditorCloseAfterOpen);
       return null;
     }
     setState(() => _error = null);
@@ -97,7 +98,7 @@ class _HoursEditorSheetState extends State<HoursEditorSheet> {
         if (rs.isNotEmpty) d: [...rs]..sort((a, b) => a.start.compareTo(b.start)),
     };
     if (result.isEmpty) {
-      setState(() => _error = 'Marca almenys un dia obert');
+      setState(() => _error = context.l10n.hoursEditorPickOneDay);
       return;
     }
     Navigator.pop(context, OpeningHours(result));
@@ -106,6 +107,7 @@ class _HoursEditorSheetState extends State<HoursEditorSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),
       child: SingleChildScrollView(
@@ -114,10 +116,10 @@ class _HoursEditorSheetState extends State<HoursEditorSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Horari', style: theme.textTheme.titleLarge),
+            Text(l.hoursEditorTitle, style: theme.textTheme.titleLarge),
             Text(widget.placeName),
             const SizedBox(height: 4),
-            Text('Toca una franja per canviar-la. L\'horari queda pendent de validació.',
+            Text(l.hoursEditorHint,
                 style: theme.textTheme.bodySmall),
             const SizedBox(height: 8),
             for (var d = 1; d <= 7; d++) _dayRow(d),
@@ -125,7 +127,7 @@ class _HoursEditorSheetState extends State<HoursEditorSheet> {
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 icon: const Icon(Icons.content_copy, size: 18),
-                label: const Text('Copia el dilluns a tots els dies feiners'),
+                label: Text(l.hoursEditorCopyMonday),
                 onPressed: _copyMondayToWeekdays,
               ),
             ),
@@ -136,7 +138,7 @@ class _HoursEditorSheetState extends State<HoursEditorSheet> {
               ),
             FilledButton.icon(
               icon: const Icon(Icons.save),
-              label: const Text('Desar horari'),
+              label: Text(l.hoursEditorSave),
               onPressed: _save,
             ),
           ],
@@ -153,7 +155,7 @@ class _HoursEditorSheetState extends State<HoursEditorSheet> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          SizedBox(width: 82, child: Text(_capital(catalanWeekday(day)))),
+          SizedBox(width: 82, child: Text(_capital(weekdayName(day, context.l10n)))),
           Switch(
             value: open,
             onChanged: (on) => setState(() {
@@ -179,13 +181,13 @@ class _HoursEditorSheetState extends State<HoursEditorSheet> {
                         ),
                       if (ranges.length < 3)
                         IconButton(
-                          tooltip: 'Afegir franja',
+                          tooltip: context.l10n.hoursEditorAddSlot,
                           icon: const Icon(Icons.add_circle_outline),
                           onPressed: () => _addRange(day),
                         ),
                     ],
                   )
-                : Text('Tancat', style: Theme.of(context).textTheme.bodyMedium),
+                : Text(context.l10n.hoursClosed, style: Theme.of(context).textTheme.bodyMedium),
           ),
         ],
       ),
