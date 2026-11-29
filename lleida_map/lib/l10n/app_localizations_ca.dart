@@ -606,7 +606,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get competitiveModeSubtitle =>
-      'Rànquings i avisos de qui t\'avança. Desactiva-ho si et genera estrès.';
+      'Rànquing individual i avisos de qui t\'avança. Si l\'apagues, només veuràs la lliga de barris.';
 
   @override
   String rankCity(int position) {
@@ -845,4 +845,108 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get adminTemplateResolved2 => 'Resolt. Si torna a passar, avisa\'ns.';
+
+  @override
+  String get logScanQr => 'Escaneja un QR';
+
+  @override
+  String get logScanQrSubtitle => 'Parada de bus o comerç: punts dobles';
+
+  @override
+  String get qrReaderTitle => 'Lector QR';
+
+  @override
+  String get qrReaderHint => 'Escaneja el QR d\'una parada o d\'un comerç';
+
+  @override
+  String get qrReaderPoints =>
+      'Reconeixem sols si és bus o comerç i et donem el doble de punts.';
+
+  @override
+  String qrGeoNote(int max) {
+    return 'Perquè una foto del QR no serveixi, comprovem que ets a menys de $max m.';
+  }
+
+  @override
+  String get qrLocating => 'Comprovant que ets al lloc…';
+
+  @override
+  String qrTooFar(int distance, int max) {
+    return 'Ets a $distance m del QR. Cal ser a menys de $max m per validar-lo.';
+  }
+
+  @override
+  String get qrNoLocation =>
+      'No sabem on ets. Activa la ubicació per validar el QR.';
+
+  @override
+  String qrAlreadyUsed(String place) {
+    return 'Ja has validat $place fa poc. Torna-hi més tard.';
+  }
+
+  @override
+  String qrIsVoucher(String code) {
+    return 'És un val de premi ($code). L\'ha d\'escanejar el comerç.';
+  }
+
+  @override
+  String get adminTabReports => 'Incidències';
+
+  @override
+  String get adminTabBarris => 'Barris';
+
+  @override
+  String get adminFlowsTitle => 'Qui reporta on';
+
+  @override
+  String get adminFlowsSubtitle =>
+      'Cada línia va del barri on viu qui reporta al barri on ho fa. Com més gruixuda, més reports. El cercle és el total de reports del barri.';
+
+  @override
+  String get adminFlowsTapHint =>
+      'Toca un barri per veure per on es mouen els seus veïns.';
+
+  @override
+  String adminFlowsFrom(String barri) {
+    return 'Fora del barri, els veïns de $barri reporten a:';
+  }
+
+  @override
+  String adminLocalShare(int pct) {
+    return 'El $pct% dels seus reports són al mateix barri';
+  }
+
+  @override
+  String get adminMatrixTitle => 'Taula creuada';
+
+  @override
+  String get adminMatrixHint =>
+      'Files: on viu qui reporta. Columnes: on reporta. La diagonal és el propi barri.';
+
+  @override
+  String get adminLowTitle => 'On cal reforçar';
+
+  @override
+  String get adminLowSubtitle =>
+      'Els barris amb menys reports. Més premis o reptes diaris hi poden animar la gent.';
+
+  @override
+  String adminReportsIn(int count) {
+    return '$count reports';
+  }
+
+  @override
+  String get adminAddReward => 'Més premis';
+
+  @override
+  String get adminAddChallenge => 'Repte diari';
+
+  @override
+  String adminBoosted(String barri) {
+    return 'Fet: $barri tindrà més premis i reptes';
+  }
+
+  @override
+  String get adminDemoData =>
+      'Dades de demo dels últims 30 dies, més les incidències d\'ara.';
 }

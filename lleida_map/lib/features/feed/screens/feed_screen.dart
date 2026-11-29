@@ -15,6 +15,7 @@ import '../widgets/stories_row.dart';
 import 'comments_sheet.dart';
 import 'log_action_sheet.dart';
 import 'profile_screen.dart';
+import 'qr_scan_screen.dart';
 import 'wrap_screen.dart';
 
 class FeedScreen extends StatefulWidget {
@@ -85,7 +86,6 @@ class _FeedScreenState extends State<FeedScreen> {
 
   Widget _build(BuildContext context) {
     final l = context.l10n;
-    final theme = Theme.of(context);
     return Scaffold(
       floatingActionButton: GradientPillButton(
         icon: Icons.add_rounded,
@@ -118,16 +118,13 @@ class _FeedScreenState extends State<FeedScreen> {
                   floating: true,
                   toolbarHeight: 72,
                   titleSpacing: 20,
-                  title: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l.greeting(c.user!.summary.name.split(' ').first),
-                          style: theme.textTheme.bodyMedium
-                              ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                      Text(l.feedTitle, style: theme.textTheme.headlineSmall),
-                    ],
-                  ),
+                  title: PaeriaBrand(title: l.feedTitle),
                   actions: [
+                    IconButton(
+                      tooltip: l.qrReaderTitle,
+                      icon: const Icon(Icons.qr_code_scanner),
+                      onPressed: () => openQrReader(context, c),
+                    ),
                     Padding(
                       padding: const EdgeInsets.only(right: 16),
                       child: GradientPillButton(
@@ -136,6 +133,7 @@ class _FeedScreenState extends State<FeedScreen> {
                         label: l.yourMonth,
                         onPressed: _openWrap,
                         gradient: FeedStyle.accentGradient,
+                        foreground: FeedStyle.onAccent,
                       ),
                     ),
                   ],
@@ -161,6 +159,19 @@ class _FeedScreenState extends State<FeedScreen> {
                       onAct: _logAction,
                     ),
                   ),
+                // Rànquing a dalt, sense haver-lo de buscar entre les publicacions.
+                // Sense mode competició només queda la lliga de barris.
+                SliverToBoxAdapter(
+                  child: RankingsCard(
+                    city: c.cityRanking,
+                    neighbours: c.neighbourRanking,
+                    barris: c.barriRanking,
+                    myId: c.myId!,
+                    myBarri: c.user!.summary.neighborhood ?? 'Lleida',
+                    onOpenUser: _openUser,
+                    showPeople: c.competitive,
+                  ),
+                ),
                 if (c.challenge != null)
                   SliverToBoxAdapter(child: DailyChallengeCard(challenge: c.challenge!)),
                 SliverToBoxAdapter(child: StepsCard(tracker: c.steps)),
@@ -186,7 +197,6 @@ class _FeedScreenState extends State<FeedScreen> {
 
   String _emptyText(AppLocalizations l) => c.scope == FeedScope.following ? l.emptyFollowing : l.emptyFeed;
 
-  /// Posts amb els rànquings intercalats després del tercer.
   List<Widget> _postSlivers(BuildContext context) {
     final posts = c.posts;
     Widget card(Post p) => PostCard(
@@ -200,25 +210,7 @@ class _FeedScreenState extends State<FeedScreen> {
           onOpenMap: widget.onOpenMap,
         );
 
-    const split = 3;
-    final first = posts.take(split).toList();
-    final rest = posts.skip(split).toList();
-
-    return [
-      SliverList.builder(itemCount: first.length, itemBuilder: (_, i) => card(first[i])),
-      if (posts.length >= split && c.competitive)
-        SliverToBoxAdapter(
-          child: RankingsCard(
-            city: c.cityRanking,
-            neighbours: c.neighbourRanking,
-            barris: c.barriRanking,
-            myId: c.myId!,
-            myBarri: c.user!.summary.neighborhood ?? 'Lleida',
-            onOpenUser: _openUser,
-          ),
-        ),
-      SliverList.builder(itemCount: rest.length, itemBuilder: (_, i) => card(rest[i])),
-    ];
+    return [SliverList.builder(itemCount: posts.length, itemBuilder: (_, i) => card(posts[i]))];
   }
 }
 

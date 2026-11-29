@@ -607,7 +607,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get competitiveModeSubtitle =>
-      'Rankings and alerts when someone overtakes you. Turn it off if it stresses you.';
+      'Individual ranking and alerts when someone overtakes you. Turn it off to see only the neighbourhood league.';
 
   @override
   String rankCity(int position) {
@@ -847,4 +847,108 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminTemplateResolved2 => 'Solved. If it happens again, tell us.';
+
+  @override
+  String get logScanQr => 'Scan a QR code';
+
+  @override
+  String get logScanQrSubtitle => 'Bus stop or local shop: double points';
+
+  @override
+  String get qrReaderTitle => 'QR reader';
+
+  @override
+  String get qrReaderHint => 'Scan the QR code at a bus stop or shop';
+
+  @override
+  String get qrReaderPoints =>
+      'We\'ll tell whether it\'s a bus or a shop and give you double points.';
+
+  @override
+  String qrGeoNote(int max) {
+    return 'So a photo of the code won\'t work, we check you\'re within $max m.';
+  }
+
+  @override
+  String get qrLocating => 'Checking you\'re there…';
+
+  @override
+  String qrTooFar(int distance, int max) {
+    return 'You\'re $distance m from the code. You need to be within $max m.';
+  }
+
+  @override
+  String get qrNoLocation =>
+      'We can\'t tell where you are. Turn on location to validate the code.';
+
+  @override
+  String qrAlreadyUsed(String place) {
+    return 'You validated $place recently. Try again later.';
+  }
+
+  @override
+  String qrIsVoucher(String code) {
+    return 'That\'s a reward voucher ($code). The shop scans it.';
+  }
+
+  @override
+  String get adminTabReports => 'Reports';
+
+  @override
+  String get adminTabBarris => 'Neighbourhoods';
+
+  @override
+  String get adminFlowsTitle => 'Who reports where';
+
+  @override
+  String get adminFlowsSubtitle =>
+      'Each line goes from where the reporter lives to where they reported. Thicker means more reports. The circle is the area\'s total.';
+
+  @override
+  String get adminFlowsTapHint =>
+      'Tap an area to see where its residents move around.';
+
+  @override
+  String adminFlowsFrom(String barri) {
+    return 'Outside their area, $barri residents report in:';
+  }
+
+  @override
+  String adminLocalShare(int pct) {
+    return '$pct% of their reports are in their own area';
+  }
+
+  @override
+  String get adminMatrixTitle => 'Cross table';
+
+  @override
+  String get adminMatrixHint =>
+      'Rows: where the reporter lives. Columns: where they report. The diagonal is their own area.';
+
+  @override
+  String get adminLowTitle => 'Where to boost';
+
+  @override
+  String get adminLowSubtitle =>
+      'Areas with the fewest reports. More rewards or daily challenges can get people going.';
+
+  @override
+  String adminReportsIn(int count) {
+    return '$count reports';
+  }
+
+  @override
+  String get adminAddReward => 'More rewards';
+
+  @override
+  String get adminAddChallenge => 'Daily challenge';
+
+  @override
+  String adminBoosted(String barri) {
+    return 'Done: $barri will get more rewards and challenges';
+  }
+
+  @override
+  String get adminDemoData =>
+      'Demo data for the last 30 days, plus current reports.';
 }

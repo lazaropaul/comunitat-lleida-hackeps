@@ -1,4 +1,5 @@
 import '../../../models/incident.dart';
+import '../models/barri_flow.dart';
 import '../models/civic_action.dart';
 import '../models/monthly_wrap.dart';
 import '../models/official_update.dart';
@@ -65,4 +66,7 @@ abstract class FeedRepository {
   /// Resposta oficial a una incidència (canvi de fase + missatge).
   /// Al backend, només un usuari amb rol d'Ajuntament a Auth0.
   Future<void> addOfficialUpdate(String postId, TicketStage stage, String message);
+
+  /// Històric agregat de qui reporta on (barri de qui reporta → barri de la incidència).
+  Future<List<BarriFlow>> reportFlows();
 }

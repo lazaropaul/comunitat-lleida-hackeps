@@ -10,6 +10,7 @@ import '../core/config.dart';
 import '../data/deixalleria_mobil_2026.dart';
 import '../data/deixalleries_lleida.dart';
 import '../data/demo_incidents.dart';
+import '../features/feed/feed_style.dart';
 import '../data/incident_repository.dart';
 import '../data/poi_repository.dart';
 import '../data/user_identity.dart';
@@ -452,7 +453,7 @@ class _MapScreenState extends State<MapScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Lleida'),
+        title: const PaeriaBrand(title: 'Lleida', compact: true),
         actions: [
           IconButton(
             tooltip: 'Centrar a Lleida',

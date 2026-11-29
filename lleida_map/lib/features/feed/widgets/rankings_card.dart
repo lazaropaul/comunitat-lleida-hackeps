@@ -15,7 +15,11 @@ class RankingsCard extends StatefulWidget {
     required this.myId,
     required this.myBarri,
     this.onOpenUser,
+    this.showPeople = true,
   });
+
+  /// Amb el mode competició apagat només queda la lliga de barris.
+  final bool showPeople;
 
   final List<NeighbourScore> city;
   final List<NeighbourScore> neighbours;
@@ -43,6 +47,17 @@ class _RankingsCardState extends State<RankingsCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (!widget.showPeople) ...[
+              Row(
+                children: [
+                  Icon(Icons.flag_outlined, size: 20, color: Theme.of(context).colorScheme.primary),
+                  const SizedBox(width: 8),
+                  Text(l.barriLeagueTitle, style: Theme.of(context).textTheme.titleMedium),
+                ],
+              ),
+              const SizedBox(height: 8),
+              _barris(context),
+            ] else ...[
             SegmentedButton<int>(
               showSelectedIcon: false,
               segments: [
@@ -67,6 +82,7 @@ class _RankingsCardState extends State<RankingsCard> {
                 _ => _barris(context),
               },
             ),
+            ],
           ],
         ),
       ),

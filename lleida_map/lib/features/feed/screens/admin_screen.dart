@@ -7,6 +7,7 @@ import '../models/official_update.dart';
 import '../models/post.dart';
 import '../state/feed_controller.dart';
 import '../widgets/ticket_tracker.dart';
+import 'admin_flows.dart';
 
 /// Panell de l'Ajuntament: totes les incidències per fase i resposta oficial.
 /// Ara s'hi entra amb el "Mode Ajuntament" del perfil; amb el backend,
@@ -53,14 +54,31 @@ class _AdminScreenState extends State<AdminScreen> {
 
   Widget _build(BuildContext context) {
     final l = context.l10n;
-    final theme = Theme.of(context);
     final reports = _reports;
     final counts = {for (final s in TicketStage.values) s: reports?.where((p) => _stageOf(p) == s).length ?? 0};
     final shown = reports?.where((p) => _stageOf(p) == _filter).toList() ?? [];
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l.adminTitle)),
-      body: reports == null
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l.adminTitle),
+          bottom: TabBar(tabs: [Tab(text: l.adminTabReports), Tab(text: l.adminTabBarris)]),
+        ),
+        body: TabBarView(
+          children: [
+            _reportsTab(context, reports, counts, shown),
+            AdminFlowsView(controller: widget.controller),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _reportsTab(BuildContext context, List<Post>? reports, Map<TicketStage, int> counts, List<Post> shown) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    return reports == null
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: _load,
@@ -124,8 +142,7 @@ class _AdminScreenState extends State<AdminScreen> {
                     ),
                 ],
               ),
-            ),
-    );
+            );
   }
 }
 

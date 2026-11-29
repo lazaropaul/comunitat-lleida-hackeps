@@ -606,7 +606,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get competitiveModeSubtitle =>
-      'Rankings y avisos de quién te adelanta. Desactívalo si te genera estrés.';
+      'Ranking individual y avisos de quién te adelanta. Si lo apagas, solo verás la liga de barrios.';
 
   @override
   String rankCity(int position) {
@@ -848,4 +848,108 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get adminTemplateResolved2 => 'Resuelto. Si vuelve a pasar, avísanos.';
+
+  @override
+  String get logScanQr => 'Escanear un QR';
+
+  @override
+  String get logScanQrSubtitle => 'Parada de bus o comercio: puntos dobles';
+
+  @override
+  String get qrReaderTitle => 'Lector QR';
+
+  @override
+  String get qrReaderHint => 'Escanea el QR de una parada o de un comercio';
+
+  @override
+  String get qrReaderPoints =>
+      'Reconocemos solos si es bus o comercio y te damos el doble de puntos.';
+
+  @override
+  String qrGeoNote(int max) {
+    return 'Para que una foto del QR no sirva, comprobamos que estás a menos de $max m.';
+  }
+
+  @override
+  String get qrLocating => 'Comprobando que estás en el sitio…';
+
+  @override
+  String qrTooFar(int distance, int max) {
+    return 'Estás a $distance m del QR. Tienes que estar a menos de $max m para validarlo.';
+  }
+
+  @override
+  String get qrNoLocation =>
+      'No sabemos dónde estás. Activa la ubicación para validar el QR.';
+
+  @override
+  String qrAlreadyUsed(String place) {
+    return 'Ya has validado $place hace poco. Vuelve más tarde.';
+  }
+
+  @override
+  String qrIsVoucher(String code) {
+    return 'Es un vale de premio ($code). Lo tiene que escanear el comercio.';
+  }
+
+  @override
+  String get adminTabReports => 'Incidencias';
+
+  @override
+  String get adminTabBarris => 'Barrios';
+
+  @override
+  String get adminFlowsTitle => 'Quién reporta dónde';
+
+  @override
+  String get adminFlowsSubtitle =>
+      'Cada línea va del barrio donde vive quien reporta al barrio donde lo hace. Cuanto más gruesa, más reportes. El círculo es el total de reportes del barrio.';
+
+  @override
+  String get adminFlowsTapHint =>
+      'Toca un barrio para ver por dónde se mueven sus vecinos.';
+
+  @override
+  String adminFlowsFrom(String barri) {
+    return 'Fuera del barrio, los vecinos de $barri reportan en:';
+  }
+
+  @override
+  String adminLocalShare(int pct) {
+    return 'El $pct% de sus reportes son en el mismo barrio';
+  }
+
+  @override
+  String get adminMatrixTitle => 'Tabla cruzada';
+
+  @override
+  String get adminMatrixHint =>
+      'Filas: dónde vive quien reporta. Columnas: dónde reporta. La diagonal es el propio barrio.';
+
+  @override
+  String get adminLowTitle => 'Dónde reforzar';
+
+  @override
+  String get adminLowSubtitle =>
+      'Los barrios con menos reportes. Más premios o retos diarios pueden animar a la gente.';
+
+  @override
+  String adminReportsIn(int count) {
+    return '$count reportes';
+  }
+
+  @override
+  String get adminAddReward => 'Más premios';
+
+  @override
+  String get adminAddChallenge => 'Reto diario';
+
+  @override
+  String adminBoosted(String barri) {
+    return 'Hecho: $barri tendrá más premios y retos';
+  }
+
+  @override
+  String get adminDemoData =>
+      'Datos de demo de los últimos 30 días, más las incidencias actuales.';
 }

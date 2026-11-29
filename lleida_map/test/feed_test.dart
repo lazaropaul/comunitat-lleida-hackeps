@@ -7,7 +7,9 @@ import 'package:latlong2/latlong.dart';
 import 'package:lleida_civic/core/locale_controller.dart';
 import 'package:lleida_civic/data/incident_repository.dart';
 import 'package:lleida_civic/features/feed/feed.dart';
+import 'package:lleida_civic/features/feed/models/barri_flow.dart';
 import 'package:lleida_civic/features/feed/models/qr_place.dart';
+import 'package:lleida_civic/features/feed/state/qr_verifier.dart';
 import 'package:lleida_civic/features/feed/models/walk_savings.dart';
 import 'package:lleida_civic/models/incident.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -312,6 +314,68 @@ void main() {
       expect(updated.pinned, isTrue);
       expect(updated.updates.length, 2, reason: "es manté l'acús de rebuda");
       expect(c.user!.points, greaterThan(before), reason: 'incidència pròpia resolta');
+    });
+  });
+
+  group('QR amb geolocalització', () {
+    const rambla = LatLng(41.6146, 0.6205);
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test('al lloc: vàlid; i el mateix QR no torna a comptar fins passat el temps', () async {
+      var now = DateTime(2026, 11, 29, 10);
+      final v = QrVerifier(locate: () async => rambla, clock: () => now);
+      expect((await v.check(QrPlace.demoBus)).result, QrCheck.ok);
+      expect((await v.check(QrPlace.demoBus)).result, QrCheck.alreadyUsed);
+      now = now.add(const Duration(hours: 3));
+      expect((await v.check(QrPlace.demoBus)).result, QrCheck.ok);
+    });
+
+    test('una foto del QR des de casa no serveix', () async {
+      final v = QrVerifier(locate: () async => const LatLng(41.6310, 0.6215));
+      final r = await v.check(QrPlace.demoBus);
+      expect(r.result, QrCheck.tooFar);
+      expect(r.distance, greaterThan(QrVerifier.maxDistance));
+    });
+
+    test('sense ubicació, codi equivocat i val', () async {
+      final v = QrVerifier(locate: () async => null);
+      expect((await v.check(QrPlace.demoShop)).result, QrCheck.noLocation);
+      expect((await v.check(QrPlace.demoShop, expected: CivicActionType.publicTransport)).result,
+          QrCheck.wrongCode);
+      expect((await v.check('lleida:bus:inventat:Enlloc')).result, QrCheck.wrongCode);
+      final val = await v.check('lleida:val:LL-123-456');
+      expect(val.result, QrCheck.voucher);
+      expect(val.voucherCode, 'LL-123-456');
+    });
+  });
+
+  group('Barris al panell', () {
+    test('creua barri de qui reporta i on reporta', () {
+      final s = FlowStats(const [
+        BarriFlow(from: 'Cappont', to: 'Cappont', count: 6),
+        BarriFlow(from: 'Cappont', to: 'Centre Històric', count: 4),
+        BarriFlow(from: 'Pardinyes', to: 'Centre Històric', count: 2),
+      ]);
+      expect(s.reportsIn('Centre Històric'), 6);
+      expect(s.reportsBy('Cappont'), 10);
+      expect(s.localShare('Cappont'), 0.6);
+      expect(s.destinations('Cappont').single.key, 'Centre Històric');
+      expect(s.leastReported().last, anyOf('Cappont', 'Centre Històric'));
+      expect(s.reportsIn(s.leastReported().first), 0);
+    });
+
+    test('cada punt cau al barri més proper', () {
+      expect(Barris.nearest(const LatLng(41.6072, 0.6325)), 'Cappont');
+    });
+
+    test('el controlador suma l\'històric i les incidències actuals', () async {
+      SharedPreferences.setMockInitialValues({});
+      final c = FeedController(DemoFeedRepository(incidents: _MemoryIncidents(), userId: Future.value('me')));
+      await c.load();
+      final stats = await c.barriFlows();
+      expect(stats.reportsIn('Centre Històric'), greaterThan(0));
+      c.boostBarri('Bordeta', BarriBoost.challenge);
+      expect(c.boostedBarris['Bordeta'], contains(BarriBoost.challenge));
     });
   });
 }

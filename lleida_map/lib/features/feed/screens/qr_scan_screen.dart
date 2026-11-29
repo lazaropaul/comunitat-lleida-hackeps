@@ -1,41 +1,91 @@
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../location/location_service.dart';
 import '../feed_style.dart';
 import '../gamification/points_engine.dart';
 import '../models/civic_action.dart';
 import '../models/qr_place.dart';
 import '../state/feed_controller.dart';
+import '../state/qr_verifier.dart';
+
+/// Què ha tornat l'escàner: el text del QR i si era una simulació de la demo.
+class QrScan {
+  const QrScan(this.raw, {this.simulated = false});
+
+  final String raw;
+  final bool simulated;
+}
 
 /// Obre l'escàner per verificar una acció (bus o comerç) i en suma els punts.
-/// Amb QR vàlid els punts base es doblen; sense QR es registra igualment.
-Future<void> verifyWithQr(BuildContext context, FeedController controller, CivicActionType action) async {
-  final raw = await Navigator.of(context).push<String>(MaterialPageRoute(
+/// Amb QR vàlid i al lloc, els punts base es doblen; sense QR es registra igualment.
+Future<void> verifyWithQr(BuildContext context, FeedController controller, CivicActionType action) =>
+    _scanAndReward(context, controller, action);
+
+/// Lector QR genèric: reconeix sol si és una parada, un comerç o un val.
+Future<void> openQrReader(BuildContext context, FeedController controller) =>
+    _scanAndReward(context, controller, null);
+
+Future<void> _scanAndReward(BuildContext context, FeedController controller, CivicActionType? action) async {
+  final scan = await Navigator.of(context).push<QrScan>(MaterialPageRoute(
     fullscreenDialog: true,
     builder: (_) => QrScanScreen(action: action),
   ));
-  if (raw == null || !context.mounted) return;
+  if (scan == null || !context.mounted) return;
   final l = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
+  void say(String text) => messenger.showSnackBar(SnackBar(content: Text(text)));
 
-  if (raw.isEmpty) {
-    await controller.registerAction(action);
+  if (scan.raw.isEmpty) {
+    if (action != null) await controller.registerAction(action);
     return;
   }
-  final place = QrPlace.parse(raw);
-  if (place == null || place.action != action) {
-    messenger.showSnackBar(SnackBar(content: Text(l.qrWrongCode)));
-    return;
+
+  // A la demo, "simula" vol dir escanejar el QR estant al lloc.
+  final simulatedAt = scan.simulated ? QrPlace.parse(scan.raw)?.location : null;
+  say(l.qrLocating);
+  final v = await QrVerifier(locate: _currentPosition)
+      .check(scan.raw, expected: action, simulatedAt: simulatedAt);
+  messenger.hideCurrentSnackBar();
+
+  switch (v.result) {
+    case QrCheck.ok:
+      await controller.registerAction(v.place!.action, verified: true);
+      say(l.qrVerifiedAt(v.place!.name));
+    case QrCheck.voucher:
+      say(l.qrIsVoucher(v.voucherCode!));
+    case QrCheck.wrongCode:
+      say(l.qrWrongCode);
+    case QrCheck.alreadyUsed:
+      say(l.qrAlreadyUsed(v.place!.name));
+    case QrCheck.noLocation:
+      say(l.qrNoLocation);
+    case QrCheck.tooFar:
+      say(l.qrTooFar(v.distance!.round(), QrVerifier.maxDistance.round()));
   }
-  await controller.registerAction(action, verified: true);
-  messenger.showSnackBar(SnackBar(content: Text(l.qrVerifiedAt(place.name))));
+}
+
+/// Posició actual, o null si no hi ha GPS o permís.
+Future<LatLng?> _currentPosition() async {
+  try {
+    if (await LocationService().ensurePermission() != LocationStatus.ok) return null;
+    final p = await Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 10)),
+    );
+    return LatLng(p.latitude, p.longitude);
+  } catch (_) {
+    return null;
+  }
 }
 
 class QrScanScreen extends StatefulWidget {
-  const QrScanScreen({super.key, required this.action});
+  const QrScanScreen({super.key, this.action});
 
-  final CivicActionType action;
+  /// Null: lector genèric (bus, comerç o val).
+  final CivicActionType? action;
 
   @override
   State<QrScanScreen> createState() => _QrScanScreenState();
@@ -47,10 +97,10 @@ class _QrScanScreenState extends State<QrScanScreen> {
 
   bool get _isBus => widget.action == CivicActionType.publicTransport;
 
-  void _finish(String value) {
+  void _finish(String value, {bool simulated = false}) {
     if (_done) return;
     _done = true;
-    Navigator.of(context).pop(value);
+    Navigator.of(context).pop(QrScan(value, simulated: simulated));
   }
 
   void _onDetect(BarcodeCapture capture) {
@@ -73,7 +123,18 @@ class _QrScanScreenState extends State<QrScanScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    final base = PointsEngine.basePoints[widget.action] ?? 0;
+    final action = widget.action;
+    final base = action == null ? 0 : PointsEngine.basePoints[action] ?? 0;
+    final title = switch (action) {
+      null => l.qrReaderTitle,
+      CivicActionType.publicTransport => l.qrTitleBus,
+      _ => l.qrTitleShop,
+    };
+    final hint = switch (action) {
+      null => l.qrReaderHint,
+      CivicActionType.publicTransport => l.qrHintBus,
+      _ => l.qrHintShop,
+    };
 
     return FeedTheme(
       child: Scaffold(
@@ -81,7 +142,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
         appBar: AppBar(
           backgroundColor: Colors.black,
           foregroundColor: Colors.white,
-          title: Text(_isBus ? l.qrTitleBus : l.qrTitleShop),
+          title: Text(title),
         ),
         body: Column(
           children: [
@@ -134,19 +195,33 @@ class _QrScanScreenState extends State<QrScanScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(_isBus ? l.qrHintBus : l.qrHintShop,
+                    Text(hint,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
-                    Text(l.qrDoublePoints(base * 2, base), style: theme.textTheme.bodyMedium),
+                    Text(action == null ? l.qrReaderPoints : l.qrDoublePoints(base * 2, base),
+                        style: theme.textTheme.bodyMedium),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Icon(Icons.location_on_outlined, size: 16, color: theme.colorScheme.onSurfaceVariant),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(l.qrGeoNote(QrVerifier.maxDistance.round()),
+                              style: theme.textTheme.bodySmall
+                                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 16),
                     // A la demo no hi ha QR enganxats a les parades: es pot simular.
                     FilledButton.tonalIcon(
-                      onPressed: () => _finish(_isBus ? QrPlace.demoBus : QrPlace.demoShop),
+                      onPressed: () => _finish(_isBus ? QrPlace.demoBus : QrPlace.demoShop, simulated: true),
                       icon: const Icon(Icons.qr_code_2),
                       label: Text(l.qrSimulate),
                     ),
                     const SizedBox(height: 4),
-                    TextButton(onPressed: () => _finish(''), child: Text(l.qrSkip(base))),
+                    if (action != null)
+                      TextButton(onPressed: () => _finish(''), child: Text(l.qrSkip(base))),
                   ],
                 ),
               ),
