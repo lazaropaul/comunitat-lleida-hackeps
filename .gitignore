@@ -34,3 +34,6 @@ deploy/edge/site/
 
 # Git worktrees used by Claude Code agents
 .claude/worktrees/
+
+# Configuració local de l'app (Auth0, backend): no es puja
+lleida_map/config/local.json
