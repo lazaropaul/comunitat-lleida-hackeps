@@ -9,6 +9,8 @@ import 'core/config.dart';
 import 'core/locale_controller.dart';
 import 'data/api/api_client.dart';
 import 'data/api/api_incident_repository.dart';
+import 'data/deixalleria_mobil_2026.dart';
+import 'data/deixalleries_lleida.dart';
 import 'data/incident_repository.dart';
 import 'data/overpass_poi_repository.dart';
 import 'data/user_poi_repository.dart';
@@ -34,9 +36,8 @@ void main() {
     locale: locale,
     api: api,
     session: session,
+    // Amb backend, el mapa i el feed comparteixen les incidències (Tiger Data).
     incidents: api != null ? ApiIncidentRepository(api) : LocalIncidentRepository(),
-    // El mapa es queda amb les seves dades al dispositiu, com el va deixar qui el va fer.
-    mapIncidents: api != null ? LocalIncidentRepository() : null,
   ));
 }
 
@@ -84,6 +85,10 @@ class LleidaCivicApp extends StatelessWidget {
           pois: CombinedPoiRepository(
             base: OverpassPoiRepository(),
             userStore: LocalUserPoiStore(),
+            official: [
+              for (final d in deixalleriesLleida) d.toPoi(),
+              for (final s in deixalleriaMobil2026) s.toPoi(),
+            ],
           ),
           incidents: incidents,
           mapIncidents: mapIncidents,

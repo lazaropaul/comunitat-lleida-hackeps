@@ -6,6 +6,7 @@ import 'core/locale_controller.dart';
 import 'data/api/api_client.dart';
 import 'data/api/api_feed_repository.dart';
 import 'data/api/api_gamification_repository.dart';
+import 'data/hours_repository.dart';
 import 'data/incident_repository.dart';
 import 'data/poi_repository.dart';
 import 'data/user_identity.dart';
@@ -51,6 +52,7 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   late final FeedController _feed;
   late final IncidentRepository _mapIncidents;
+  final _hours = LocalHoursRepository();
   late final IncidentRepository _feedIncidents;
   int _tab = 1;
 
@@ -181,6 +183,9 @@ class _AppShellState extends State<AppShell> {
             key: ValueKey(_mapVersion),
             repository: widget.pois,
             incidents: _mapIncidents,
+            // Els horaris aportats encara no són al backend: es queden al dispositiu.
+            hours: _hours,
+            demoData: widget.api == null,
           ),
           FeedScreen(
             controller: _feed,

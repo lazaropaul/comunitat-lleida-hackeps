@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/incident.dart';
 
 /// Tarjeta de una incidencia: contadores de apoyo, votar la de otro
-/// ("Hi dono suport" / "No hi dono suport") o borrar la propia.
+/// ("Sí, ho he vist" / "No, no ho he vist") o borrar la propia.
 class IncidentCard extends StatelessWidget {
   const IncidentCard({
     super.key,
@@ -53,13 +53,14 @@ class IncidentCard extends StatelessWidget {
               const SizedBox(height: 6),
               Text(i.description),
             ],
-            if (i.photo case final photo?) ...[
+            // La foto: al dispositiu (bytes) o al backend (adreça).
+            if (_photoImage(i) case final image?) ...[
               const SizedBox(height: 8),
               GestureDetector(
-                onTap: () => _showPhoto(context, photo),
+                onTap: () => _showPhoto(context, image),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: Image.memory(photo, height: 160, width: double.infinity, fit: BoxFit.cover),
+                  child: Image(image: image, height: 160, width: double.infinity, fit: BoxFit.cover),
                 ),
               ),
             ],
@@ -93,7 +94,7 @@ class IncidentCard extends StatelessWidget {
                     selected: myVote == Vote.suport,
                     icon: Icons.thumb_up_alt_outlined,
                     selectedIcon: Icons.thumb_up_alt,
-                    label: 'Hi dono suport',
+                    label: 'Sí, ho he vist',
                     onPressed: onVote == null ? null : () => onVote!(Vote.suport),
                   ),
                 ),
@@ -103,7 +104,7 @@ class IncidentCard extends StatelessWidget {
                     selected: myVote == Vote.noSuport,
                     icon: Icons.thumb_down_alt_outlined,
                     selectedIcon: Icons.thumb_down_alt,
-                    label: 'No hi dono suport',
+                    label: 'No, no ho he vist',
                     onPressed: onVote == null ? null : () => onVote!(Vote.noSuport),
                   ),
                 ),
@@ -118,13 +119,19 @@ class IncidentCard extends StatelessWidget {
   static String _people(int n, String one, String many) =>
       n == 1 ? '1 persona $one' : '$n persones $many';
 
-  static void _showPhoto(BuildContext context, Uint8List photo) => showDialog<void>(
+  static ImageProvider? _photoImage(Incident i) {
+    if (i.photo case final Uint8List bytes) return MemoryImage(bytes);
+    if (i.photoUrl case final String url) return NetworkImage(url);
+    return null;
+  }
+
+  static void _showPhoto(BuildContext context, ImageProvider photo) => showDialog<void>(
         context: context,
         builder: (dialogContext) => Dialog(
           clipBehavior: Clip.antiAlias,
           child: GestureDetector(
             onTap: () => Navigator.pop(dialogContext),
-            child: InteractiveViewer(child: Image.memory(photo)),
+            child: InteractiveViewer(child: Image(image: photo)),
           ),
         ),
       );
@@ -166,7 +173,7 @@ class _VoteButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Text(label, overflow: TextOverflow.ellipsis);
+    final text = Text(label, maxLines: 2, textAlign: TextAlign.center);
     return selected
         ? FilledButton.icon(icon: Icon(selectedIcon), label: text, onPressed: onPressed)
         : OutlinedButton.icon(icon: Icon(icon), label: text, onPressed: onPressed);
