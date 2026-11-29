@@ -1,6 +1,8 @@
 # Contract for removing the app's mock data
 
-The API that replaces everything the Flutter app still fakes (see the list in [frontend-backend-integration.md](frontend-backend-integration.md)). The backend and the app are built against this at the same time, so **don't change a name here without changing it on both sides**. When it's all merged, this moves into [api.md](api.md).
+> **Implemented.** This was the plan agreed before building it. The current API is documented in [api.md](api.md) and its area guides ([api-social.md](api-social.md), [api-points.md](api-points.md), [api-ai.md](api-ai.md)), which also list the small choices made where this contract was silent. Section 3's containers added by users were left out on purpose: the map section of the app isn't changed.
+
+The API that replaces everything the Flutter app still fakes (see the list in [frontend-backend-integration.md](frontend-backend-integration.md)). The backend and the app were built against this at the same time.
 
 Same rules as the existing API: errors are `{"detail": "<code>"}`, lists are `{"items": [...], "next_cursor": ...}`, times are UTC ISO 8601, and ids are UUID strings. "Profile" means a token plus a finished onboarding; "Staff" means the `reports:moderate` permission.
 
