@@ -238,6 +238,10 @@
       }
     }
   },
+  "perspectivesAiHint": "Generat amb IA",
+  "@perspectivesAiHint": {
+    "description": "Sota les perspectives, quan les ha escrit la IA del backend"
+  },
   "like": "Gràcies",
   "confirmAction": "Jo també ho he vist",
   "confirmed": "Confirmada",

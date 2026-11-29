@@ -310,6 +310,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         onConfirm: () => _act(() => c.confirmReport(post)),
                         onComments: () => showCommentsSheet(context, c, post),
                         onOpenUser: () {},
+                        loadPerspectives: () => c.perspectives(post),
                       ),
                 ],
               ),

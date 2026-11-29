@@ -201,6 +201,10 @@ void main() {
       await c.load();
       final post = c.posts.firstWhere((p) => p.id == 'real-1');
       expect(post.perspectives, isNotEmpty);
+      // Sense backend no hi ha IA: les mateixes, sense l'avís.
+      final loaded = await c.perspectives(post);
+      expect([for (final i in loaded.items) i.comment], [for (final i in post.perspectives) i.comment]);
+      expect(loaded.aiGenerated, isFalse);
 
       await c.confirmReport(post);
       expect(incidents.items.single.supporters, contains('me'));

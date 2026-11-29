@@ -7,6 +7,7 @@ import '../models/action_outcome.dart';
 import '../models/civic_action.dart';
 import '../models/monthly_wrap.dart';
 import '../models/official_update.dart';
+import '../models/perspective.dart';
 import '../models/post.dart';
 import '../models/qr_place.dart';
 import '../models/reward.dart';
@@ -220,6 +221,22 @@ class FeedController extends ChangeNotifier {
   }
 
   Future<List<Comment>> comments(Post post) => _repo.comments(post.id);
+
+  final Map<String, Future<Perspectives>> _perspectives = {};
+
+  /// Les perspectives d'una incidència, demanades un cop per incidència i
+  /// sessió (el backend les escriu amb IA la primera vegada). Si fallen, la
+  /// propera vegada es tornen a demanar.
+  Future<Perspectives> perspectives(Post post) {
+    final cached = _perspectives[post.id];
+    if (cached != null) return cached;
+    final request = _repo.perspectives(post.id);
+    _perspectives[post.id] = request;
+    request.then((_) {}, onError: (Object _) {
+      _perspectives.remove(post.id);
+    });
+    return request;
+  }
 
   Future<Comment> addComment(Post post, String body) async {
     final c = await _repo.addComment(post.id, body);

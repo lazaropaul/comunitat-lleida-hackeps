@@ -5,13 +5,48 @@ import '../l10n_labels.dart';
 import '../models/perspective.dart';
 
 /// "Com afecta a cadascú": una mateixa situació no afecta igual tots els perfils.
-class PerspectivesPanel extends StatelessWidget {
-  const PerspectivesPanel({super.key, required this.impacts});
+///
+/// Mostra [impacts] (els textos fixos per tipus) i, la primera vegada que
+/// s'obre, demana les de la IA amb [load]. Mentre es carreguen es veu un
+/// indicador; si la petició falla, es queden les fixes (i es torna a provar en
+/// tornar-lo a obrir).
+class PerspectivesPanel extends StatefulWidget {
+  const PerspectivesPanel({super.key, required this.impacts, this.load});
 
   final List<PerspectiveImpact> impacts;
+  final Future<Perspectives> Function()? load;
+
+  @override
+  State<PerspectivesPanel> createState() => _PerspectivesPanelState();
+}
+
+class _PerspectivesPanelState extends State<PerspectivesPanel> {
+  List<PerspectiveImpact>? _loaded;
+  bool _aiGenerated = false;
+  bool _loading = false;
+
+  Future<void> _onExpansionChanged(bool open) async {
+    final load = widget.load;
+    if (!open || load == null || _loading || _loaded != null) return;
+    setState(() => _loading = true);
+    try {
+      final result = await load();
+      if (!mounted) return;
+      setState(() {
+        if (result.items.isNotEmpty) {
+          _loaded = result.items;
+          _aiGenerated = result.aiGenerated;
+        }
+        _loading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final impacts = _loaded ?? widget.impacts;
     if (impacts.isEmpty) return const SizedBox.shrink();
     final l = context.l10n;
     final theme = Theme.of(context);
@@ -30,6 +65,7 @@ class PerspectivesPanel extends StatelessWidget {
           shape: const RoundedRectangleBorder(),
           tilePadding: const EdgeInsets.symmetric(horizontal: 12),
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+          onExpansionChanged: _onExpansionChanged,
           leading: _MiniFaces(impacts: impacts),
           title: Text(l.perspectivesTitle,
               style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
@@ -37,8 +73,41 @@ class PerspectivesPanel extends StatelessWidget {
             pos == 0 ? l.perspectivesHarms(neg, impacts.length) : l.perspectivesMixed(neg, pos),
             style: theme.textTheme.bodySmall,
           ),
-          children: [for (final i in impacts) _ImpactRow(impact: i)],
+          children: _loading
+              ? const [
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Center(
+                      child: SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2)),
+                    ),
+                  ),
+                ]
+              : [
+                  for (final i in impacts) _ImpactRow(impact: i),
+                  if (_aiGenerated) const _AiHint(),
+                ],
         ),
+      ),
+    );
+  }
+}
+
+/// "Generat amb IA", només quan les ha escrit la IA del backend.
+class _AiHint extends StatelessWidget {
+  const _AiHint();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        children: [
+          Icon(Icons.auto_awesome, size: 14, color: color),
+          const SizedBox(width: 4),
+          Text(context.l10n.perspectivesAiHint, style: theme.textTheme.labelSmall?.copyWith(color: color)),
+        ],
       ),
     );
   }
