@@ -24,6 +24,7 @@ from app.core.config import get_settings  # noqa: E402
 from app.core.security import Auth0TokenVerifier  # noqa: E402
 from app.db.session import get_session  # noqa: E402
 from app.main import app  # noqa: E402
+from app.services.ai import get_ai_client  # noqa: E402
 from app.services.storage import LocalPhotoStorage, get_storage  # noqa: E402
 
 TEST_KID = "test-key-1"
@@ -150,11 +151,24 @@ async def client(db_session, verifier, storage):
     app.dependency_overrides[get_session] = lambda: db_session
     app.dependency_overrides[get_verifier] = lambda: verifier
     app.dependency_overrides[get_storage] = lambda: storage
+    # Never the real Claude API, even with ANTHROPIC_API_KEY set: no key unless a test
+    # installs a fake (tests/ai/conftest.py).
+    app.dependency_overrides[get_ai_client] = lambda: None
     try:
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
             yield c
     finally:
         app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def claude(client):
+    """A fake Claude API as the app's client (tests/fake_claude.py). Never the real one."""
+    from tests.fake_claude import FakeClaude, restore_key
+
+    fake = FakeClaude()
+    restore_key(fake)
+    return fake
 
 
 def bearer(token: str) -> dict[str, str]:
