@@ -6,8 +6,11 @@ from app.api.routes import (
     health,
     me,
     official_updates,
+    points,
     posts,
+    rankings,
     reports,
+    rewards,
     social,
     stats,
     users,
@@ -25,3 +28,6 @@ api_router.include_router(social.router)
 api_router.include_router(posts.router)
 api_router.include_router(feed.router)
 api_router.include_router(stats.router)
+api_router.include_router(points.router)
+api_router.include_router(rankings.router)
+api_router.include_router(rewards.router)

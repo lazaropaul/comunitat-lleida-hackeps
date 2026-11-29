@@ -102,6 +102,34 @@ class EventType(StrEnum):
     FOLLOWED = "followed"
 
 
+class CivicActionType(StrEnum):
+    """Actions that earn points: the app's CivicActionType names in snake_case."""
+
+    REPORT = "report"
+    CONFIRM_REPORT = "confirm_report"
+    REPORT_RESOLVED = "report_resolved"
+    RECYCLE = "recycle"
+    PUBLIC_TRANSPORT = "public_transport"
+    WALK = "walk"
+    LOCAL_SHOP = "local_shop"
+    SHARE_STATS = "share_stats"
+
+
+class PlaceKind(StrEnum):
+    """Places with a QR code. The value is the `<kind>` in `lleida:<kind>:<id>:<sig>`."""
+
+    BUS = "bus"
+    COMERC = "comerc"
+
+
+class RewardKind(StrEnum):
+    FOOD = "food"
+    CULTURE = "culture"
+    SPORT = "sport"
+    SHOP = "shop"
+    TRANSPORT = "transport"
+
+
 def sql_in_list(enum: type[StrEnum]) -> str:
     """Render the enum's values for a CHECK, e.g. `'open', 'resolved'`."""
     return ", ".join(f"'{member.value}'" for member in enum)
