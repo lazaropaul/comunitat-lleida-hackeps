@@ -20,6 +20,10 @@ Future<void> showLogActionSheet(
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
+    // Sense això el full no passa de 9/16 de la pantalla i les últimes opcions
+    // quedaven tallades; amb això creix fins al 90% i, si cal, es desplaça.
+    isScrollControlled: true,
+    constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),
     builder: (sheetContext) {
       final l = sheetContext.l10n;
       final theme = Theme.of(sheetContext);
@@ -39,8 +43,8 @@ Future<void> showLogActionSheet(
       }
 
       return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
