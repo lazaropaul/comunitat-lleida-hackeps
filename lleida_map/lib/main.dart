@@ -14,18 +14,22 @@ import 'l10n/l10n.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final locale = LocaleController()..load();
-  runApp(LleidaCivicApp(locale: locale, incidents: _incidentRepository()));
+  // Amb API_BASE_URL, les dades són al backend; si no, al dispositiu.
+  final api = AppConfig.useApi ? ApiClient(baseUrl: AppConfig.apiBaseUrl) : null;
+  runApp(LleidaCivicApp(
+    locale: locale,
+    api: api,
+    incidents: api != null ? ApiIncidentRepository(api) : LocalIncidentRepository(),
+  ));
 }
 
-/// Amb API_BASE_URL, les incidències són al backend; si no, al dispositiu.
-IncidentRepository _incidentRepository() => AppConfig.useApi
-    ? ApiIncidentRepository(ApiClient(baseUrl: AppConfig.apiBaseUrl))
-    : LocalIncidentRepository();
-
 class LleidaCivicApp extends StatelessWidget {
-  const LleidaCivicApp({super.key, required this.locale, required this.incidents});
+  const LleidaCivicApp({super.key, required this.locale, required this.api, required this.incidents});
 
   final LocaleController locale;
+
+  /// El client del backend, compartit per tots els repositoris (null = sense backend).
+  final ApiClient? api;
   final IncidentRepository incidents;
 
   @override
@@ -52,6 +56,7 @@ class LleidaCivicApp extends StatelessWidget {
             userStore: LocalUserPoiStore(),
           ),
           incidents: incidents,
+          api: api,
           locale: locale,
         ),
       ),

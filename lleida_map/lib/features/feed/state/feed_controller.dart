@@ -25,9 +25,14 @@ class RewardEvent {
 }
 
 class FeedController extends ChangeNotifier {
-  FeedController(this._repo, {PointsEngine? engine}) : _engine = engine ?? PointsEngine();
+  /// [game] són els punts i premis; si no es dona, [_repo] ha d'implementar-los
+  /// també (com DemoFeedRepository).
+  FeedController(this._repo, {GamificationRepository? game, PointsEngine? engine})
+      : _game = game ?? _repo as GamificationRepository,
+        _engine = engine ?? PointsEngine();
 
   final FeedRepository _repo;
+  final GamificationRepository _game;
   final PointsEngine _engine;
 
   /// La UI hi escolta per mostrar "+20 punts".
@@ -114,10 +119,10 @@ class FeedController extends ChangeNotifier {
       final results = await Future.wait([
         _repo.currentUser(),
         _repo.fetchFeed(scope: scope),
-        _repo.dailyChallenge(),
-        _repo.barriRanking(),
-        _repo.neighbourRanking(),
-        _repo.neighbourRanking(cityWide: true),
+        _game.dailyChallenge(),
+        _game.barriRanking(),
+        _game.neighbourRanking(),
+        _game.neighbourRanking(cityWide: true),
       ]);
       user = results[0] as UserProfile;
       final page = results[1] as FeedPage;
@@ -128,7 +133,7 @@ class FeedController extends ChangeNotifier {
       barriRanking = results[3] as List<BarriScore>;
       neighbourRanking = results[4] as List<NeighbourScore>;
       cityRanking = results[5] as List<NeighbourScore>;
-      balance = await _repo.balance();
+      balance = await _game.balance();
     } catch (e) {
       error = '$e';
     }
@@ -215,8 +220,8 @@ class FeedController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<ActivityStats> weeklyStats() => _repo.weeklyStats();
-  Future<MonthlyWrap> monthlyWrap() => _repo.monthlyWrap();
+  Future<ActivityStats> weeklyStats() => _game.weeklyStats();
+  Future<MonthlyWrap> monthlyWrap() => _game.monthlyWrap();
 
   /// Suma punts per una acció. El mapa hi arriba a través de
   /// GamifiedIncidentRepository; reciclar i bus, des del botó "Registra".
@@ -238,12 +243,12 @@ class FeedController extends ChangeNotifier {
 
     final total = result.total + challengeBonus;
     final before = current.points;
-    await _repo.registerAction(action, total);
+    await _game.registerAction(action, total);
     user = await _repo.currentUser();
-    neighbourRanking = await _repo.neighbourRanking();
-    cityRanking = await _repo.neighbourRanking(cityWide: true);
-    barriRanking = await _repo.barriRanking();
-    balance = await _repo.balance();
+    neighbourRanking = await _game.neighbourRanking();
+    cityRanking = await _game.neighbourRanking(cityWide: true);
+    barriRanking = await _game.barriRanking();
+    balance = await _game.balance();
 
     rewards.value = RewardEvent(
       result,
@@ -261,12 +266,12 @@ class FeedController extends ChangeNotifier {
 
   // ---------------------------------------------------------------- premis
 
-  Future<List<Reward>> availableRewards() => _repo.rewards();
-  Future<List<Voucher>> myVouchers() => _repo.vouchers();
+  Future<List<Reward>> availableRewards() => _game.rewards();
+  Future<List<Voucher>> myVouchers() => _game.vouchers();
 
   Future<Voucher> redeem(Reward reward) async {
-    final voucher = await _repo.redeem(reward.id);
-    balance = await _repo.balance();
+    final voucher = await _game.redeem(reward.id);
+    balance = await _game.balance();
     notifyListeners();
     return voucher;
   }
