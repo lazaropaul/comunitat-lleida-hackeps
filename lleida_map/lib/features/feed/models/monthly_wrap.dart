@@ -41,7 +41,8 @@ class MonthlyWrap {
         points: (json['points'] as num).toInt(),
         kudosReceived: (json['kudos_received'] as num).toInt(),
         longestStreak: (json['longest_streak'] as num).toInt(),
-        topCategory: IncidentType.values.byName(json['top_category'] as String),
+        // Un tipus que aquesta versió de l'app no coneix surt com a "altres".
+        topCategory: IncidentType.values.asNameMap()[json['top_category']] ?? IncidentType.altres,
         favouriteStop: json['favourite_stop'] as String,
         neighborhood: json['neighborhood'] as String,
         topPercent: (json['top_percent'] as num).toInt(),

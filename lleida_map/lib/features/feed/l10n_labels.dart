@@ -60,6 +60,10 @@ extension ChallengeL10n on DailyChallenge {
         CivicActionType.confirmReport => l.challengeConfirm(goal),
         CivicActionType.recycle => l.challengeRecycle(goal),
         CivicActionType.publicTransport => l.challengeBus(goal),
+        // El repte del dia el tria el servidor: pot ser qualsevol acció.
+        CivicActionType.walk => l.challengeWalk(goal),
+        CivicActionType.localShop => l.challengeShop(goal),
+        CivicActionType.shareStats => l.challengeShare,
         _ => l.challengeReport(goal),
       };
 }

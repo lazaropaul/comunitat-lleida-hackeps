@@ -21,15 +21,26 @@ enum RewardKind { food, culture, sport, shop, transport }
 
 /// Val bescanviat. El comerç escaneja el QR (o llegeix el codi) per validar-lo.
 class Voucher {
-  const Voucher({required this.code, required this.reward, required this.createdAt});
+  /// Sense [expiresAt] (sense backend), caduca als [validity] dies.
+  Voucher({required this.code, required this.reward, required this.createdAt, DateTime? expiresAt, this.usedAt})
+      : expiresAt = expiresAt ?? createdAt.add(validity);
 
   final String code;
   final Reward reward;
   final DateTime createdAt;
+  final DateTime expiresAt;
+
+  /// Quan el comerç el va validar (null si encara no).
+  final DateTime? usedAt;
+
+  bool get used => usedAt != null;
+  bool get expired => !used && DateTime.now().isAfter(expiresAt);
+
+  /// Es pot fer servir a la botiga.
+  bool get valid => !used && !expired;
 
   /// Text que porta el QR.
   String get qrData => 'lleida:val:$code';
 
   static const validity = Duration(days: 30);
-  DateTime get expiresAt => createdAt.add(validity);
 }

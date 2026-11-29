@@ -1,4 +1,5 @@
 import '../../../models/incident.dart';
+import '../models/action_outcome.dart';
 import '../models/civic_action.dart';
 import '../models/monthly_wrap.dart';
 import '../models/official_update.dart';
@@ -46,11 +47,20 @@ abstract class FeedRepository {
 }
 
 /// Punts, nivells, rànquings, reptes i premis. Implementacions:
-/// DemoFeedRepository (calcula els punts al mòbil) i ApiGamificationRepository
-/// (els calcula el backend).
+/// DemoFeedRepository (calcula els punts al mòbil amb PointsEngine) i
+/// ApiGamificationRepository (els calcula el backend).
 abstract class GamificationRepository {
-  /// Desa els punts guanyats per una acció.
-  Future<void> registerAction(CivicActionType action, int points);
+  /// Registra una acció i torna els punts que ha donat i els totals de després.
+  ///
+  /// [qrCode] és el codi escanejat tal qual (parada o comerç): la verifica.
+  /// Les accions automàtiques (reportar, confirmar, incidència resolta) les
+  /// premia el backend sol quan passen: aquí només se'n llegeix el resultat, i
+  /// torna null si no n'ha donat cap (p. ex. ja s'havia confirmat abans).
+  /// Si no es pot (límit del dia, QR dolent…) llança una ApiException.
+  Future<ActionOutcome?> registerAction(CivicActionType action, {String? qrCode});
+
+  /// Punts guanyats, saldo, ratxa i accions d'avui.
+  Future<PointsStatus> pointsStatus();
 
   Future<ActivityStats> weeklyStats();
 

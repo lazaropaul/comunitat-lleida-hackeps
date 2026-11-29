@@ -5,9 +5,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:lleida_civic/core/locale_controller.dart';
+import 'package:lleida_civic/data/api/api_client.dart';
 import 'package:lleida_civic/data/incident_repository.dart';
 import 'package:lleida_civic/features/feed/feed.dart';
 import 'package:lleida_civic/features/feed/models/qr_place.dart';
+import 'package:lleida_civic/features/feed/models/reward.dart';
 import 'package:lleida_civic/features/feed/models/walk_savings.dart';
 import 'package:lleida_civic/models/incident.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -52,10 +54,60 @@ class _MemoryIncidents implements IncidentRepository {
   Future<void> delete(String incidentId) async => items.removeWhere((x) => x.id == incidentId);
 }
 
-FeedController _controller(IncidentRepository incidents) => FeedController(
-      DemoFeedRepository(incidents: incidents, userId: Future.value('me')),
+/// Sense backend: DemoFeedRepository és el feed i també calcula els punts
+/// (amb un PointsEngine sense sorpreses, perquè els totals siguin previsibles).
+DemoFeedRepository _demo(IncidentRepository incidents) => DemoFeedRepository(
+      incidents: incidents,
+      userId: Future.value('me'),
       engine: PointsEngine(random: _FixedRandom(0.99)),
     );
+
+FeedController _controller(IncidentRepository incidents) => FeedController(_demo(incidents));
+
+/// Punts i premis de mentida, per provar el controlador amb el que "respon el servidor".
+class _FakeGame implements GamificationRepository {
+  _FakeGame({required this.status});
+
+  PointsStatus status;
+  ActionOutcome? next;
+  Object? error;
+  final calls = <(CivicActionType, String?)>[];
+
+  @override
+  Future<ActionOutcome?> registerAction(CivicActionType action, {String? qrCode}) async {
+    calls.add((action, qrCode));
+    if (error != null) throw error!;
+    final o = next;
+    if (o != null) {
+      status = PointsStatus(
+          points: o.points, balance: o.balance, level: o.level, streakDays: o.streakDays, streakFreezes: 0, actionsToday: 1);
+    }
+    return o;
+  }
+
+  @override
+  Future<PointsStatus> pointsStatus() async => status;
+  @override
+  Future<int> balance() async => status.balance;
+  @override
+  Future<ActivityStats> weeklyStats() async =>
+      const ActivityStats(busTrips: 0, recycledKg: 0, reports: 0, resolvedReports: 0);
+  @override
+  Future<MonthlyWrap> monthlyWrap() => throw UnimplementedError();
+  @override
+  Future<List<BarriScore>> barriRanking() async => const [];
+  @override
+  Future<List<NeighbourScore>> neighbourRanking({bool cityWide = false}) async => const [];
+  @override
+  Future<DailyChallenge> dailyChallenge() async =>
+      const DailyChallenge(action: CivicActionType.walk, goal: 3, progress: 1, rewardPoints: 15);
+  @override
+  Future<List<Reward>> rewards() async => const [];
+  @override
+  Future<List<Voucher>> vouchers() async => const [];
+  @override
+  Future<Voucher> redeem(String rewardId) => throw UnimplementedError();
+}
 
 void main() {
   group('PointsEngine', () {
@@ -167,6 +219,30 @@ void main() {
         authorId: 'me',
       ));
       expect(c.user!.points, before + 20 + 20 * 4 ~/ 10);
+      final event = c.rewards.value!;
+      expect((event.result.action, event.result.basePoints, event.result.streakBonus), (CivicActionType.report, 20, 8));
+      expect(event.total, 28);
+      expect(c.balance, c.user!.points, reason: 'sense vals, el saldo és tot el guanyat');
+    });
+
+    test('sense backend, completar el repte suma el bonus una sola vegada', () async {
+      final c = _controller(_MemoryIncidents());
+      await c.load();
+      expect((c.challenge!.action, c.challenge!.goal, c.challenge!.progress), (CivicActionType.confirmReport, 2, 0));
+
+      final first = (await c.registerAction(CivicActionType.confirmReport))!;
+      expect(first.challengeBonus, 0);
+      final second = (await c.registerAction(CivicActionType.confirmReport))!;
+      expect(second.challengeBonus, 25);
+      expect(second.total, second.reward.total + 25);
+      expect(c.rewards.value!.challengeBonus, 25);
+      expect(c.challenge!.completed, isTrue);
+      final third = (await c.registerAction(CivicActionType.confirmReport))!;
+      expect(third.challengeBonus, 0);
+      expect(c.user!.points, third.points);
+
+      await c.load();
+      expect(c.challenge!.completed, isTrue, reason: 'tornar a carregar no reinicia el repte');
     });
 
     test('es poden editar i esborrar els comentaris propis', () async {
@@ -204,6 +280,90 @@ void main() {
 
       final official = await c.comments(c.posts.firstWhere((p) => p.id == 'seed-1'));
       expect(official.where((x) => x.official && x.pinned), isNotEmpty);
+    });
+
+    test('amb backend, el toast i els totals són els del servidor', () async {
+      final game = _FakeGame(
+          status: const PointsStatus(
+              points: 95, balance: 40, level: 1, streakDays: 2, streakFreezes: 0, actionsToday: 0));
+      final c = FeedController(_demo(_MemoryIncidents()), game: game);
+      await c.load();
+      expect((c.user!.points, c.user!.streakDays, c.balance), (95, 2, 40),
+          reason: 'els punts del perfil vénen de /me/points');
+      expect(c.challenge!.action, CivicActionType.walk);
+
+      // El servidor dona uns punts que l'app no hauria calculat igual.
+      game.next = ActionOutcome(
+        reward: const RewardResult(
+            action: CivicActionType.publicTransport,
+            basePoints: 8,
+            streakBonus: 2,
+            surpriseBonus: 16,
+            verifiedBonus: 8),
+        challengeBonus: 6,
+        total: 40,
+        verified: true,
+        place: const QrPlace(action: CivicActionType.publicTransport, id: 'L3-12', name: 'Parada Rambla Ferran'),
+        occurredAt: DateTime.now(),
+        points: 135,
+        balance: 80,
+        level: 2,
+        streakDays: 3,
+      );
+      const code = 'lleida:bus:L3-12:3f9a0c41d2b7e865';
+      final outcome = await c.registerAction(CivicActionType.publicTransport, qrCode: code);
+
+      expect(game.calls.single, (CivicActionType.publicTransport, code));
+      expect(outcome!.place!.name, 'Parada Rambla Ferran');
+      final event = c.rewards.value!;
+      expect(event.total, 40);
+      expect(event.challengeBonus, 6);
+      expect(event.result.isSurprise, isTrue);
+      expect(event.place!.id, 'L3-12');
+      expect(event.levelUp?.index, 2, reason: '95 → 135 passa el llindar de 100');
+      expect((c.user!.points, c.user!.streakDays, c.balance), (135, 3, 80));
+      expect(c.actionError, isNull);
+    });
+
+    test('amb backend, una acció sense punts no mostra cap toast', () async {
+      final game = _FakeGame(
+          status: const PointsStatus(
+              points: 300, balance: 300, level: 3, streakDays: 0, streakFreezes: 0, actionsToday: 0));
+      final c = FeedController(_demo(_MemoryIncidents()), game: game);
+      await c.load();
+      expect(await c.registerAction(CivicActionType.confirmReport), isNull);
+      expect(c.rewards.value, isNull);
+      expect(c.actionError, isNull);
+    });
+
+    test('si el servidor no deixa registrar l\'acció, el motiu queda per mostrar-lo', () async {
+      final game = _FakeGame(
+          status: const PointsStatus(
+              points: 50, balance: 50, level: 1, streakDays: 1, streakFreezes: 0, actionsToday: 3));
+      final c = FeedController(_demo(_MemoryIncidents()), game: game);
+      await c.load();
+      game.error = const ApiException(429, 'daily_limit_reached');
+
+      expect(await c.registerAction(CivicActionType.recycle), isNull);
+      expect(c.actionError, "Ja has arribat al límit d'avui per a aquesta acció");
+      expect(c.rewards.value, isNull);
+      expect(c.user!.points, 50);
+
+      game
+        ..error = null
+        ..next = ActionOutcome(
+          reward: const RewardResult(
+              action: CivicActionType.walk, basePoints: 5, streakBonus: 1, surpriseBonus: 0),
+          total: 6,
+          occurredAt: DateTime.now(),
+          points: 56,
+          balance: 56,
+          level: 1,
+          streakDays: 1,
+        );
+      await c.registerAction(CivicActionType.walk);
+      expect(c.actionError, isNull, reason: 'una acció bona esborra l\'error anterior');
+      expect(c.rewards.value!.levelUp, isNull);
     });
 
     test('rànquing individual de tota Lleida', () async {
@@ -260,13 +420,74 @@ void main() {
   });
 
   group('QR, premis i Ajuntament', () {
-    test('llegeix els QR de parades i comerços', () {
+    test('llegeix els QR de parades i comerços (format antic, només la demo)', () {
       final bus = QrPlace.parse(QrPlace.demoBus)!;
       expect(bus.action, CivicActionType.publicTransport);
       expect(bus.name, 'Parada Rambla Ferran');
+      expect(bus.signed, isFalse);
       expect(QrPlace.parse(QrPlace.demoShop)!.action, CivicActionType.localShop);
-      expect(QrPlace.parse('https://example.com'), isNull);
-      expect(QrPlace.parse('lleida:altre:1'), isNull);
+      expect(QrPlace.parse('lleida:bus:L3-12')!.name, 'L3-12', reason: 'sense nom, el nom és l\'id');
+      // Amb backend, els codis sense signar no valen: el servidor els rebutjaria.
+      expect(QrPlace.parse(QrPlace.demoBus, allowLegacy: false), isNull);
+    });
+
+    test('llegeix els QR signats del backend', () {
+      const raw = 'lleida:comerc:fleca-cappont:3f9a0c41d2b7e865';
+      for (final legacy in [true, false]) {
+        final shop = QrPlace.parse(raw, allowLegacy: legacy)!;
+        expect(shop.action, CivicActionType.localShop);
+        expect(shop.kind, 'comerc');
+        expect(shop.id, 'fleca-cappont');
+        expect(shop.signed, isTrue);
+        expect(shop.signature, '3f9a0c41d2b7e865');
+        expect(shop.name, 'fleca-cappont', reason: 'el nom el diu el servidor');
+      }
+      final bus = QrPlace.parse(' lleida:bus:L3-12:ABCDEF0123456789 ', allowLegacy: false)!;
+      expect((bus.action, bus.kind, bus.id), (CivicActionType.publicTransport, 'bus', 'L3-12'));
+    });
+
+    test('els QR que no són de Lleida no valen', () {
+      for (final raw in [
+        null,
+        '',
+        'https://example.com',
+        'lleida:altre:1',
+        'lleida:altre:1:3f9a0c41d2b7e865',
+        'lleida:bus::3f9a0c41d2b7e865',
+        'lleida:val:LL-ABC-123',
+        'barcelona:bus:L3-12:3f9a0c41d2b7e865',
+        'lleida:bus',
+      ]) {
+        expect(QrPlace.parse(raw, allowLegacy: true), isNull, reason: raw);
+      }
+      // Una signatura que no és de 16 hex és el format antic: el nom.
+      expect(QrPlace.parse('lleida:bus:L3-12:3f9a', allowLegacy: false), isNull);
+      expect(QrPlace.parse('lleida:bus:L3-12:3f9a', allowLegacy: true)!.name, '3f9a');
+    });
+
+    test('el lloc que torna el servidor', () {
+      final p = QrPlace.fromJson({'id': 'L3-12', 'kind': 'bus', 'name': 'Parada Rambla Ferran'})!;
+      expect((p.action, p.id, p.name), (CivicActionType.publicTransport, 'L3-12', 'Parada Rambla Ferran'));
+      expect(QrPlace.fromJson({'id': 'x', 'kind': 'tren', 'name': 'Estació'}), isNull);
+    });
+
+    test('sense backend, verificar amb QR dobla la base i el QR dolent no val', () async {
+      final repo = _demo(_MemoryIncidents());
+      final o = (await repo.registerAction(CivicActionType.publicTransport, qrCode: QrPlace.demoBus))!;
+      expect(o.verified, isTrue);
+      expect(o.reward.verifiedBonus, 8);
+      expect(o.place!.name, 'Parada Rambla Ferran');
+      // També un codi signat (la demo no en pot comprovar la signatura).
+      final signed = (await repo.registerAction(CivicActionType.localShop,
+          qrCode: 'lleida:comerc:fleca-cappont:3f9a0c41d2b7e865'))!;
+      expect(signed.place!.id, 'fleca-cappont');
+      await expectLater(
+        repo.registerAction(CivicActionType.publicTransport, qrCode: QrPlace.demoShop),
+        throwsA(predicate((e) => e is ApiException && e.code == 'invalid_qr')),
+      );
+      // Sense backend, la compra es pot registrar sense QR (com sempre).
+      final plain = (await repo.registerAction(CivicActionType.localShop))!;
+      expect((plain.verified, plain.place), (false, null));
     });
 
     test('verificar amb QR dobla els punts base', () {

@@ -1,12 +1,15 @@
 import 'package:latlong2/latlong.dart';
 
+import '../../../data/api/api_client.dart';
 import '../../../data/incident_repository.dart';
 import '../../../models/incident.dart';
 import '../gamification/points_engine.dart';
+import '../models/action_outcome.dart';
 import '../models/civic_action.dart';
 import '../models/monthly_wrap.dart';
 import '../models/official_update.dart';
 import '../models/post.dart';
+import '../models/qr_place.dart';
 import '../models/reward.dart';
 import '../models/user_profile.dart';
 import 'feed_repository.dart';
@@ -16,12 +19,18 @@ import 'mock_perspectives.dart';
 /// amb veïns i publicacions d'exemple perquè el feed es vegi viu.
 /// Quan hi hagi backend, se substitueix per una implementació HTTP.
 class DemoFeedRepository implements FeedRepository, GamificationRepository {
-  DemoFeedRepository({required IncidentRepository incidents, required Future<String> userId})
-      : _incidents = incidents,
-        _userIdFuture = userId;
+  /// [engine] calcula els punts al mòbil (els tests n'hi posen un sense sorpreses).
+  DemoFeedRepository({
+    required IncidentRepository incidents,
+    required Future<String> userId,
+    PointsEngine? engine,
+  })  : _incidents = incidents,
+        _userIdFuture = userId,
+        _engine = engine ?? PointsEngine();
 
   final IncidentRepository _incidents;
   final Future<String> _userIdFuture;
+  final PointsEngine _engine;
 
   static const _pageSize = 8;
   static const _maxGenerated = 120;
@@ -372,14 +381,66 @@ class DemoFeedRepository implements FeedRepository, GamificationRepository {
 
   int _sessionCount(CivicActionType a) => _sessionActions[a] ?? 0;
 
+  /// El repte del dia, amb el progrés d'aquesta sessió.
+  DailyChallenge _challenge = const DailyChallenge(
+    action: CivicActionType.confirmReport,
+    goal: 2,
+    progress: 0,
+    rewardPoints: 25,
+  );
+
+  /// Sense backend, els punts es calculen aquí amb les mateixes regles que el
+  /// servidor (PointsEngine) i es perden en tancar l'app.
   @override
-  Future<void> registerAction(CivicActionType action, int points) async {
+  Future<ActionOutcome?> registerAction(CivicActionType action, {String? qrCode}) async {
     await _init();
+    QrPlace? place;
+    if (qrCode != null) {
+      place = QrPlace.parse(qrCode, allowLegacy: true);
+      if (place == null || place.action != action) throw const ApiException(422, 'invalid_qr');
+    }
+    final result = _engine.reward(action, streakDays: _profile.streakDays, verified: place != null);
+
+    var challengeBonus = 0;
+    final c = _challenge;
+    if (!c.completed && c.action == action) {
+      _challenge = c.withProgress(c.progress + 1);
+      if (_challenge.completed) challengeBonus = c.rewardPoints;
+    }
+
+    final total = result.total + challengeBonus;
     _sessionActions[action] = _sessionCount(action) + 1;
     _profile = _profile.copyWith(
-      points: _profile.points + points,
+      points: _profile.points + total,
       actionsToday: _profile.actionsToday + 1,
       streakDays: _profile.actionsToday == 0 ? _profile.streakDays + 1 : _profile.streakDays,
+    );
+    return ActionOutcome(
+      reward: result,
+      challengeBonus: challengeBonus,
+      total: total,
+      verified: place != null,
+      place: place,
+      occurredAt: DateTime.now(),
+      points: _profile.points,
+      balance: _profile.points - _spent,
+      level: Levels.progressFor(_profile.points).current.index,
+      streakDays: _profile.streakDays,
+    );
+  }
+
+  @override
+  Future<PointsStatus> pointsStatus() async {
+    await _init();
+    final level = Levels.progressFor(_profile.points);
+    return PointsStatus(
+      points: _profile.points,
+      balance: _profile.points - _spent,
+      level: level.current.index,
+      nextLevelPoints: level.next?.minPoints,
+      streakDays: _profile.streakDays,
+      streakFreezes: _profile.streakFreezes,
+      actionsToday: _profile.actionsToday,
     );
   }
 
@@ -400,7 +461,7 @@ class DemoFeedRepository implements FeedRepository, GamificationRepository {
   @override
   Future<Voucher> redeem(String rewardId) async {
     final reward = _rewards.firstWhere((r) => r.id == rewardId);
-    if (await balance() < reward.cost) throw StateError('No hi ha prou punts');
+    if (await balance() < reward.cost) throw const ApiException(409, 'not_enough_points');
     _spent += reward.cost;
     final n = (DateTime.now().millisecondsSinceEpoch % 1000000).toString().padLeft(6, '0');
     final voucher = Voucher(code: 'LL-${n.substring(0, 3)}-${n.substring(3)}', reward: reward, createdAt: DateTime.now());
@@ -521,12 +582,7 @@ class DemoFeedRepository implements FeedRepository, GamificationRepository {
   @override
   Future<DailyChallenge> dailyChallenge() async {
     await _latency();
-    return const DailyChallenge(
-      action: CivicActionType.confirmReport,
-      goal: 2,
-      progress: 0,
-      rewardPoints: 25,
-    );
+    return _challenge;
   }
 
   // ---------------------------------------------------------------- dades d'exemple

@@ -113,6 +113,23 @@
       }
     }
   },
+  "challengeWalk": "Camina {goal} trams de 2.000 passos",
+  "@challengeWalk": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeShop": "Compra {goal} vegades al comerç del barri",
+  "@challengeShop": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeShare": "Comparteix la teva setmana",
   "challengeDone": "Repte completat! +{points} punts",
   "@challengeDone": {
     "placeholders": {
@@ -588,6 +605,7 @@
     }
   },
   "qrNoCamera": "No es pot obrir la càmera. Dona permís o fes servir la simulació.",
+  "qrNoCameraNoDemo": "No es pot obrir la càmera. Dona-li permís per escanejar el QR.",
   "qrWrongCode": "Aquest QR no correspon a aquesta acció.",
   "qrVerifiedAt": "Verificat a {place}",
   "@qrVerifiedAt": {
@@ -667,6 +685,8 @@
       }
     }
   },
+  "voucherUsed": "Ja utilitzat",
+  "voucherExpired": "Caducat",
   "adminMode": "Mode Ajuntament (demo)",
   "adminModeSubtitle": "Respon les incidències com ho faria l'equip municipal.",
   "adminOpen": "Obre el panell de l'Ajuntament",
