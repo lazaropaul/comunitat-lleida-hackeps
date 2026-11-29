@@ -3473,6 +3473,158 @@
           }
         }
       }
+    },
+    "/pois": {
+      "get": {
+        "tags": [
+          "pois"
+        ],
+        "summary": "List Pois",
+        "description": "Containers citizens added in the visible part of the map, newest first.\n\nEach item is what the app's `Poi.fromJson` reads, plus `author` and `created_at`.",
+        "operationId": "list_pois_pois_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bbox",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The visible map area: minLng,minLat,maxLng,maxLat",
+              "examples": [
+                "0.58,41.59,0.66,41.64"
+              ],
+              "title": "Bbox"
+            },
+            "description": "The visible map area: minLng,minLat,maxLng,maxLat"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 500,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PoiMapResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`invalid_bbox`"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "pois"
+        ],
+        "summary": "Create Poi",
+        "description": "Add a container that OpenStreetMap lacks, with the id the app made.\n\n`tags.source` is always saved as `\"user\"`. At most 20 per person per day\n(Europe/Madrid).",
+        "operationId": "create_poi_pois_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PoiIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PoiOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`onboarding_required`"
+          },
+          "409": {
+            "description": "`poi_exists`"
+          },
+          "422": {
+            "description": "Invalid fields, `location_outside_lleida` or `too_many_tags`"
+          },
+          "429": {
+            "description": "`daily_limit_reached`"
+          }
+        }
+      }
+    },
+    "/pois/{poi_id}": {
+      "delete": {
+        "tags": [
+          "pois"
+        ],
+        "summary": "Delete Poi",
+        "description": "Its author, or staff with `reports:moderate`.",
+        "operationId": "delete_poi_pois__poi_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "poi_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Poi Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "`not_allowed` or `onboarding_required`"
+          },
+          "404": {
+            "description": "`poi_not_found`"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4862,6 +5014,187 @@
         ],
         "title": "PlaceQr"
       },
+      "PoiIn": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^user-[0-9A-Za-z_-]{1,60}$",
+            "title": "Id",
+            "description": "Made by the app: `user-<microseconds>`",
+            "examples": [
+              "user-1764420000000000"
+            ]
+          },
+          "layer": {
+            "$ref": "#/components/schemas/PoiLayer"
+          },
+          "lat": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat",
+            "examples": [
+              41.6146
+            ]
+          },
+          "lon": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon",
+            "examples": [
+              0.6237
+            ]
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "tags": {
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "propertyNames": {
+              "maxLength": 64,
+              "minLength": 1
+            },
+            "type": "object",
+            "title": "Tags",
+            "description": "OSM-style tags, string → string, at most 30 (counting `source`). The server always sets `source` to \"user\".",
+            "examples": [
+              {
+                "amenity": "recycling",
+                "note": "Al costat de la farmàcia",
+                "recycling:glass": "yes",
+                "recycling_type": "container"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "layer",
+          "lat",
+          "lon",
+          "tags"
+        ],
+        "title": "PoiIn",
+        "description": "Body of POST /pois: what the app's Poi.toJson sends."
+      },
+      "PoiLayer": {
+        "type": "string",
+        "enum": [
+          "busStop",
+          "envasos",
+          "paper",
+          "vidre",
+          "organica",
+          "rebuig",
+          "illa",
+          "deixalleria",
+          "altres"
+        ],
+        "title": "PoiLayer",
+        "description": "The app's map layers (PoiLayer in lleida_map/lib/models/poi.dart), names unchanged."
+      },
+      "PoiMapResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PoiOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "description": "There are more in the area than `limit`: zoom in"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "truncated"
+        ],
+        "title": "PoiMapResponse"
+      },
+      "PoiOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "layer": {
+            "$ref": "#/components/schemas/PoiLayer"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "title": "Lon"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "tags": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Tags"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuthorSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null if the account was deleted"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "layer",
+          "lat",
+          "lon",
+          "name",
+          "tags",
+          "author",
+          "created_at"
+        ],
+        "title": "PoiOut"
+      },
       "PointsOut": {
         "properties": {
           "points": {
@@ -5043,6 +5376,24 @@
             "type": "boolean",
             "title": "Follows You",
             "description": "They follow you"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points",
+            "description": "Everything earned, including the welcome points"
+          },
+          "level": {
+            "type": "integer",
+            "title": "Level",
+            "description": "1 to 5"
+          },
+          "streak_days": {
+            "type": "integer",
+            "title": "Streak Days"
+          },
+          "week_stats": {
+            "$ref": "#/components/schemas/ActivityStats",
+            "description": "The last 7 days, including today"
           }
         },
         "type": "object",
@@ -5059,7 +5410,11 @@
           "following_count",
           "is_me",
           "is_following",
-          "follows_you"
+          "follows_you",
+          "points",
+          "level",
+          "streak_days",
+          "week_stats"
         ],
         "title": "ProfileResponse",
         "description": "A public profile, as seen by the caller."
