@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'data/deixalleria_mobil_2026.dart';
 import 'data/deixalleries_lleida.dart';
 import 'data/incident_repository.dart';
 import 'data/overpass_poi_repository.dart';
@@ -22,7 +23,10 @@ class LleidaCivicApp extends StatelessWidget {
         repository: CombinedPoiRepository(
           base: OverpassPoiRepository(),
           userStore: LocalUserPoiStore(),
-          official: [for (final d in deixalleriesLleida) d.toPoi()],
+          official: [
+            for (final d in deixalleriesLleida) d.toPoi(),
+            for (final s in deixalleriaMobil2026) s.toPoi(),
+          ],
         ),
         incidents: LocalIncidentRepository(),
       ),

@@ -22,9 +22,12 @@ class OverpassPoiRepository implements PoiRepository {
     'https://overpass.kumi.systems/api/interpreter',
   ];
 
+  // Botigues de tot Lleida: sense locals buits ni cadenes (les que OSM
+  // etiqueta amb marca), per mostrar només el comerç local.
   static const _query = '''
-[out:json][timeout:60];
+[out:json][timeout:90];
 (
+  nwr["shop"]["shop"!="vacant"][!"brand"][!"brand:wikidata"]($_bbox);
   nwr["amenity"="recycling"]($_bbox);
   nwr["amenity"="waste_disposal"]($_bbox);
   node["highway"="bus_stop"]($_bbox);
@@ -41,7 +44,7 @@ out center tags;
       try {
         final res = await _client
             .post(Uri.parse(url), body: {'data': _query})
-            .timeout(const Duration(seconds: 40));
+            .timeout(const Duration(seconds: 90));
         if (res.statusCode != 200) {
           lastError = 'HTTP ${res.statusCode}';
           continue;
