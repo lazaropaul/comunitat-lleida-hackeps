@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../core/config.dart';
 import '../data/demo_incidents.dart';
 import '../data/incident_repository.dart';
 import '../data/poi_repository.dart';
@@ -333,16 +332,15 @@ class _MapScreenState extends State<MapScreen> {
       authorId: _userId ?? '',
       photo: draft.photo,
     );
-    final Incident saved;
     try {
-      saved = await widget.incidents.add(incident);
+      await widget.incidents.add(incident);
     } catch (e) {
       if (mounted) _snack('No s\'ha pogut desar: $e');
       return;
     }
     if (!mounted) return;
     setState(() {
-      _incidents = [..._incidents, saved];
+      _incidents = [..._incidents, incident];
       _showIncidents = true;
     });
     _snack('Incidència reportada. Gràcies!');
@@ -683,7 +681,7 @@ class _MapScreenState extends State<MapScreen> {
                 setSheet(() {});
               },
             ),
-            if (kDebugMode && !AppConfig.useApi) // amb el backend, les dades d'exemple són allà
+            if (kDebugMode)
               ListTile(
                 leading: const Icon(Icons.science_outlined),
                 title: Text(_incidents.any((i) => i.isDemo)
