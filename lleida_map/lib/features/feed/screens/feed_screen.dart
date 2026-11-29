@@ -74,7 +74,10 @@ class _FeedScreenState extends State<FeedScreen> {
     ));
   }
 
+  /// El resum és personal: un convidat hi veuria un mes buit i inventat
+  /// ("top 100%"), així que primer ha d'iniciar sessió.
   void _openWrap() {
+    if (!ensureSignedIn(context)) return;
     Navigator.of(context).push(MaterialPageRoute<void>(
       fullscreenDialog: true,
       builder: (_) => WrapScreen(controller: c),

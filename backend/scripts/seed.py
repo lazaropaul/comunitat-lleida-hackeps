@@ -1,6 +1,7 @@
 """Fill the database with demo data: users, follows, ~120 reports, likes, comments,
 status changes and placeholder photos, spread over the last 60 days. The social part
-(neighbourhoods, official updates, share posts) is in seed_social.py.
+(neighbourhoods, official updates, share posts) is in seed_social.py, points in
+seed_points.py and containers added by citizens in seed_pois.py.
 
     uv run python scripts/seed.py            # add demo data (fails if it already exists)
     uv run python scripts/seed.py --reset    # remove demo data, then add it again
@@ -8,7 +9,8 @@ status changes and placeholder photos, spread over the last 60 days. The social 
 
 Every demo user's auth0_sub starts with "seed|", so --clear removes exactly the demo
 data, along with its reports, photos and activity events, and nothing else. The data is
-reproducible (fixed random seed).
+reproducible (fixed random seed). Photos go where MEDIA_STORAGE says: the database by
+default.
 
 Neighbourhood locations and street names are approximate: good enough for a demo map,
 not real reports. Demo usernames never clash with the names the tests use.
@@ -27,8 +29,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 from sqlalchemy import delete, func, or_, select, text  # noqa: E402
+from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
 
-from app.core.config import get_settings  # noqa: E402
 from app.db.session import dispose_engine, get_engine  # noqa: E402
 from app.models import (  # noqa: E402
     ActivityEvent,
@@ -41,8 +43,8 @@ from app.models import (  # noqa: E402
     User,
 )
 from app.services.reports import make_point  # noqa: E402
-from app.services.storage import LocalPhotoStorage  # noqa: E402
-from scripts import seed_points  # noqa: E402
+from app.services.storage import LocalPhotoStorage, get_storage  # noqa: E402
+from scripts import seed_points, seed_pois  # noqa: E402
 from scripts.seed_social import clear_social, seed_social  # noqa: E402
 
 SEED_PREFIX = "seed|"
@@ -257,144 +259,126 @@ async def refresh_aggregate() -> None:
         )
 
 
-async def clear(storage: LocalPhotoStorage) -> None:
-    engine = get_engine()
-    async with engine.begin() as conn:
-        users = select(User.id).where(User.auth0_sub.like(f"{SEED_PREFIX}%"))
-        reports = select(Report.id).where(Report.author_id.in_(users))
-        report_ids = (await conn.execute(reports)).scalars().all()
-        await clear_social(conn, users)
-        await conn.execute(
-            delete(ActivityEvent).where(
-                or_(
-                    ActivityEvent.actor_id.in_(users),
-                    ActivityEvent.report_id.in_(reports),
-                    ActivityEvent.target_user_id.in_(users),
-                )
+async def clear(session: AsyncSession) -> None:
+    """Remove the demo data, and commit."""
+    storage = get_storage(session)
+    conn = await session.connection()
+    users = select(User.id).where(User.auth0_sub.like(f"{SEED_PREFIX}%"))
+    reports = select(Report.id).where(Report.author_id.in_(users))
+    report_ids = (await conn.execute(reports)).scalars().all()
+    photo_count = await conn.scalar(
+        select(func.count()).select_from(ReportPhoto).where(ReportPhoto.report_id.in_(reports))
+    )
+    await clear_social(conn, users)
+    await conn.execute(
+        delete(ActivityEvent).where(
+            or_(
+                ActivityEvent.actor_id.in_(users),
+                ActivityEvent.report_id.in_(reports),
+                ActivityEvent.target_user_id.in_(users),
             )
         )
-        deleted = (await conn.execute(delete(User).where(User.id.in_(users)))).rowcount
-    for report_id in report_ids:
-        shutil.rmtree(storage.root / "reports" / str(report_id), ignore_errors=True)
-    print(f"Removed {deleted} demo users and {len(report_ids)} reports (with their activity).")
+    )
+    # Reports and photos go with their authors (cascade). Photos stored in the database
+    # go with their rows (trigger, migration 0010).
+    deleted = (await conn.execute(delete(User).where(User.id.in_(users)))).rowcount
+    await session.commit()
+    if isinstance(storage, LocalPhotoStorage):
+        for report_id in report_ids:
+            shutil.rmtree(storage.root / "reports" / str(report_id), ignore_errors=True)
+    print(
+        f"Removed {deleted} demo users and {len(report_ids)} reports "
+        f"(with their {photo_count} photos and activity)."
+    )
 
 
-async def seed(storage: LocalPhotoStorage, with_photos: bool) -> None:
-    from sqlalchemy.ext.asyncio import AsyncSession
+async def seed(session: AsyncSession, with_photos: bool) -> None:
+    """Add the demo data, and commit. Photos go to the configured storage (`get_storage`)."""
+    storage = get_storage(session)
+    if await seed_users_exist(session):
+        sys.exit("Demo data already exists. Use --reset to recreate it, or --clear.")
+    now = await session.scalar(select(func.now()))
+    start = now - timedelta(days=DAYS)
+    events: list[ActivityEvent] = []
 
-    async with AsyncSession(get_engine(), expire_on_commit=False) as session:
-        if await seed_users_exist(session):
-            sys.exit("Demo data already exists. Use --reset to recreate it, or --clear.")
-        now = await session.scalar(select(func.now()))
-        start = now - timedelta(days=DAYS)
-        events: list[ActivityEvent] = []
+    # Users
+    users = []
+    for username, name, bio in USERS:
+        user = User(
+            auth0_sub=f"{SEED_PREFIX}{username}",
+            username=username,
+            display_name=name,
+            bio=bio,
+            created_at=start - timedelta(days=rng.randint(1, 30)),
+        )
+        session.add(user)
+        users.append(user)
+    await session.flush()
 
-        # Users
-        users = []
-        for username, name, bio in USERS:
-            user = User(
-                auth0_sub=f"{SEED_PREFIX}{username}",
-                username=username,
-                display_name=name,
-                bio=bio,
-                created_at=start - timedelta(days=rng.randint(1, 30)),
-            )
-            session.add(user)
-            users.append(user)
-        await session.flush()
-
-        # Follows
-        follow_count = 0
-        for user in users:
-            for other in rng.sample([u for u in users if u is not user], rng.randint(3, 7)):
-                when = at(start + timedelta(hours=rng.uniform(0, DAYS * 24)), now)
-                session.add(Follow(follower_id=user.id, followee_id=other.id, created_at=when))
-                events.append(
-                    ActivityEvent(
-                        event_type="followed",
-                        actor_id=user.id,
-                        target_user_id=other.id,
-                        occurred_at=when,
-                    )
-                )
-                follow_count += 1
-
-        # Reports
-        hood_weights = [n[3] for n in NEIGHBORHOODS]
-        cat_names = list(CATEGORIES)
-        cat_weights = [CATEGORIES[c][0] for c in cat_names]
-        reporters = [u for u in users if u.username != "equip.manteniment"]
-        staff = next(u for u in users if u.username == "equip.manteniment")
-        totals = {"likes": 0, "rejections": 0, "comments": 0, "photos": 0, "resolved": 0}
-
-        for _ in range(REPORT_COUNT):
-            hood, lat, lng, _, streets = weighted(NEIGHBORHOODS, hood_weights)
-            category = weighted(cat_names, cat_weights)
-            _, (min_h, max_h), titles, descriptions = CATEGORIES[category]
-            # More reports recently: the app is growing.
-            age_days = DAYS * (rng.random() ** 1.4)
-            created = now - timedelta(days=age_days, minutes=rng.randint(0, 600))
-            author = rng.choice(reporters)
-            title = rng.choice(titles)
-            report = Report(
-                author_id=author.id,
-                title=title,
-                description=rng.choice(descriptions),
-                category=category,
-                incident_type=rng.choice(APP_TYPES[category]),
-                location=make_point(lat + rng.gauss(0, 0.0018), lng + rng.gauss(0, 0.0022)),
-                address=f"{rng.choice(streets)}, {rng.randint(1, 80)}",
-                neighborhood=hood,
-                created_at=created,
-                updated_at=created,
-            )
-            session.add(report)
-            await session.flush()
+    # Follows
+    follow_count = 0
+    for user in users:
+        for other in rng.sample([u for u in users if u is not user], rng.randint(3, 7)):
+            when = at(start + timedelta(hours=rng.uniform(0, DAYS * 24)), now)
+            session.add(Follow(follower_id=user.id, followee_id=other.id, created_at=when))
             events.append(
                 ActivityEvent(
-                    event_type="report_created",
-                    actor_id=author.id,
-                    report_id=report.id,
-                    category=category,
-                    neighborhood=hood,
-                    status="open",
-                    occurred_at=created,
+                    event_type="followed",
+                    actor_id=user.id,
+                    target_user_id=other.id,
+                    occurred_at=when,
                 )
             )
+            follow_count += 1
 
-            # Status: older reports are more likely to be fixed.
-            delay = timedelta(hours=rng.uniform(min_h, max_h))
-            if created + delay < now and rng.random() < 0.75:
-                if rng.random() < 0.5:
-                    t = created + delay * 0.4
-                    events.append(
-                        ActivityEvent(
-                            event_type="status_changed",
-                            actor_id=staff.id,
-                            report_id=report.id,
-                            category=category,
-                            neighborhood=hood,
-                            status="in_progress",
-                            occurred_at=t,
-                        )
-                    )
-                report.status = "resolved"
-                report.updated_at = created + delay
-                events.append(
-                    ActivityEvent(
-                        event_type="status_changed",
-                        actor_id=staff.id,
-                        report_id=report.id,
-                        category=category,
-                        neighborhood=hood,
-                        status="resolved",
-                        occurred_at=created + delay,
-                    )
-                )
-                totals["resolved"] += 1
-            elif created + delay * 0.4 < now and rng.random() < 0.4:
-                report.status = "in_progress"
-                report.updated_at = created + delay * 0.4
+    # Reports
+    hood_weights = [n[3] for n in NEIGHBORHOODS]
+    cat_names = list(CATEGORIES)
+    cat_weights = [CATEGORIES[c][0] for c in cat_names]
+    reporters = [u for u in users if u.username != "equip.manteniment"]
+    staff = next(u for u in users if u.username == "equip.manteniment")
+    totals = {"likes": 0, "rejections": 0, "comments": 0, "photos": 0, "resolved": 0}
+
+    for _ in range(REPORT_COUNT):
+        hood, lat, lng, _, streets = weighted(NEIGHBORHOODS, hood_weights)
+        category = weighted(cat_names, cat_weights)
+        _, (min_h, max_h), titles, descriptions = CATEGORIES[category]
+        # More reports recently: the app is growing.
+        age_days = DAYS * (rng.random() ** 1.4)
+        created = now - timedelta(days=age_days, minutes=rng.randint(0, 600))
+        author = rng.choice(reporters)
+        title = rng.choice(titles)
+        report = Report(
+            author_id=author.id,
+            title=title,
+            description=rng.choice(descriptions),
+            category=category,
+            incident_type=rng.choice(APP_TYPES[category]),
+            location=make_point(lat + rng.gauss(0, 0.0018), lng + rng.gauss(0, 0.0022)),
+            address=f"{rng.choice(streets)}, {rng.randint(1, 80)}",
+            neighborhood=hood,
+            created_at=created,
+            updated_at=created,
+        )
+        session.add(report)
+        await session.flush()
+        events.append(
+            ActivityEvent(
+                event_type="report_created",
+                actor_id=author.id,
+                report_id=report.id,
+                category=category,
+                neighborhood=hood,
+                status="open",
+                occurred_at=created,
+            )
+        )
+
+        # Status: older reports are more likely to be fixed.
+        delay = timedelta(hours=rng.uniform(min_h, max_h))
+        if created + delay < now and rng.random() < 0.75:
+            if rng.random() < 0.5:
+                t = created + delay * 0.4
                 events.append(
                     ActivityEvent(
                         event_type="status_changed",
@@ -403,94 +387,120 @@ async def seed(storage: LocalPhotoStorage, with_photos: bool) -> None:
                         category=category,
                         neighborhood=hood,
                         status="in_progress",
-                        occurred_at=created + delay * 0.4,
+                        occurred_at=t,
                     )
                 )
+            report.status = "resolved"
+            report.updated_at = created + delay
+            events.append(
+                ActivityEvent(
+                    event_type="status_changed",
+                    actor_id=staff.id,
+                    report_id=report.id,
+                    category=category,
+                    neighborhood=hood,
+                    status="resolved",
+                    occurred_at=created + delay,
+                )
+            )
+            totals["resolved"] += 1
+        elif created + delay * 0.4 < now and rng.random() < 0.4:
+            report.status = "in_progress"
+            report.updated_at = created + delay * 0.4
+            events.append(
+                ActivityEvent(
+                    event_type="status_changed",
+                    actor_id=staff.id,
+                    report_id=report.id,
+                    category=category,
+                    neighborhood=hood,
+                    status="in_progress",
+                    occurred_at=created + delay * 0.4,
+                )
+            )
 
-            # Likes ("I've seen it too") and comments, in the days after the report.
-            others = [u for u in reporters if u is not author]
-            likers = rng.sample(others, min(len(others), int(rng.expovariate(0.35))))
-            for liker in likers:
-                when = at(created + timedelta(hours=rng.uniform(0.2, 96)), now)
-                session.add(Like(user_id=liker.id, report_id=report.id, created_at=when))
-                events.append(
-                    ActivityEvent(
-                        event_type="liked",
-                        actor_id=liker.id,
-                        report_id=report.id,
-                        category=category,
-                        neighborhood=hood,
-                        status=report.status,
-                        occurred_at=when,
-                    )
+        # Likes ("I've seen it too") and comments, in the days after the report.
+        others = [u for u in reporters if u is not author]
+        likers = rng.sample(others, min(len(others), int(rng.expovariate(0.35))))
+        for liker in likers:
+            when = at(created + timedelta(hours=rng.uniform(0.2, 96)), now)
+            session.add(Like(user_id=liker.id, report_id=report.id, created_at=when))
+            events.append(
+                ActivityEvent(
+                    event_type="liked",
+                    actor_id=liker.id,
+                    report_id=report.id,
+                    category=category,
+                    neighborhood=hood,
+                    status=report.status,
+                    occurred_at=when,
                 )
-            report.like_count = len(likers)
-            totals["likes"] += len(likers)
+            )
+        report.like_count = len(likers)
+        totals["likes"] += len(likers)
 
-            # A few "I don't support this" votes, from people who didn't support it.
-            doubters = [u for u in others if u not in likers]
-            for doubter in rng.sample(doubters, min(len(doubters), int(rng.expovariate(1.5)))):
-                when = at(created + timedelta(hours=rng.uniform(0.5, 72)), now)
-                session.add(Rejection(user_id=doubter.id, report_id=report.id, created_at=when))
-                events.append(
-                    ActivityEvent(
-                        event_type="rejected",
-                        actor_id=doubter.id,
-                        report_id=report.id,
-                        category=category,
-                        neighborhood=hood,
-                        status=report.status,
-                        occurred_at=when,
-                    )
+        # A few "I don't support this" votes, from people who didn't support it.
+        doubters = [u for u in others if u not in likers]
+        for doubter in rng.sample(doubters, min(len(doubters), int(rng.expovariate(1.5)))):
+            when = at(created + timedelta(hours=rng.uniform(0.5, 72)), now)
+            session.add(Rejection(user_id=doubter.id, report_id=report.id, created_at=when))
+            events.append(
+                ActivityEvent(
+                    event_type="rejected",
+                    actor_id=doubter.id,
+                    report_id=report.id,
+                    category=category,
+                    neighborhood=hood,
+                    status=report.status,
+                    occurred_at=when,
                 )
-                report.no_support_count += 1
-                totals["rejections"] += 1
+            )
+            report.no_support_count += 1
+            totals["rejections"] += 1
 
-            for _ in range(int(rng.expovariate(0.8))):
-                commenter = rng.choice(others)
-                when = at(created + timedelta(hours=rng.uniform(0.5, 120)), now)
-                session.add(
-                    Comment(
-                        report_id=report.id,
-                        author_id=commenter.id,
-                        body=rng.choice(COMMENTS),
-                        created_at=when,
-                    )
+        for _ in range(int(rng.expovariate(0.8))):
+            commenter = rng.choice(others)
+            when = at(created + timedelta(hours=rng.uniform(0.5, 120)), now)
+            session.add(
+                Comment(
+                    report_id=report.id,
+                    author_id=commenter.id,
+                    body=rng.choice(COMMENTS),
+                    created_at=when,
                 )
-                events.append(
-                    ActivityEvent(
-                        event_type="commented",
-                        actor_id=commenter.id,
-                        report_id=report.id,
-                        category=category,
-                        neighborhood=hood,
-                        status=report.status,
-                        occurred_at=when,
-                    )
+            )
+            events.append(
+                ActivityEvent(
+                    event_type="commented",
+                    actor_id=commenter.id,
+                    report_id=report.id,
+                    category=category,
+                    neighborhood=hood,
+                    status=report.status,
+                    occurred_at=when,
                 )
-                report.comment_count += 1
-                totals["comments"] += 1
+            )
+            report.comment_count += 1
+            totals["comments"] += 1
 
-            if with_photos and rng.random() < 0.6:
-                url = await storage.save(
-                    placeholder_photo(category, title), folder=f"reports/{report.id}"
-                )
-                session.add(
-                    ReportPhoto(report_id=report.id, url=url, position=0, created_at=created)
-                )
-                totals["photos"] += 1
+        if with_photos and rng.random() < 0.6:
+            url = await storage.save(
+                placeholder_photo(category, title), folder=f"reports/{report.id}"
+            )
+            session.add(ReportPhoto(report_id=report.id, url=url, position=0, created_at=created))
+            totals["photos"] += 1
 
-        await seed_social(
-            session,
-            users=users,
-            staff=staff,
-            events=events,
-            neighborhoods=[n[0] for n in NEIGHBORHOODS],
-            now=now,
-            rng=rng,
-        )
-        session.add_all(events)
-        await session.commit()
+    await seed_social(
+        session,
+        users=users,
+        staff=staff,
+        events=events,
+        neighborhoods=[n[0] for n in NEIGHBORHOODS],
+        now=now,
+        rng=rng,
+    )
+    session.add_all(events)
+    await session.commit()
 
     print(
         f"Added {len(users)} users, {follow_count} follows, {REPORT_COUNT} reports "
@@ -508,14 +518,17 @@ async def main() -> None:
     parser.add_argument("--no-photos", action="store_true", help="skip placeholder photos")
     args = parser.parse_args()
 
-    storage = LocalPhotoStorage(get_settings().media_dir)
     try:
         if args.clear or args.reset:
             await seed_points.clear()
-            await clear(storage)
+            await seed_pois.clear()
+            async with AsyncSession(get_engine(), expire_on_commit=False) as session:
+                await clear(session)
         if not args.clear:
-            await seed(storage, with_photos=not args.no_photos)
+            async with AsyncSession(get_engine(), expire_on_commit=False) as session:
+                await seed(session, with_photos=not args.no_photos)
             await seed_points.seed()
+            await seed_pois.seed()
         await refresh_aggregate()
         print("Statistics refreshed.")
     finally:

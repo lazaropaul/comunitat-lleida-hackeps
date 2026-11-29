@@ -428,14 +428,17 @@ void main() {
 
   group('QR, premis i Ajuntament', () {
     test('llegeix els QR de parades i comerços (format antic, només la demo)', () {
-      final bus = QrPlace.parse(QrPlace.demoBus)!;
+      final bus = QrPlace.parse(QrPlace.demoBus, allowLegacy: true)!;
       expect(bus.action, CivicActionType.publicTransport);
       expect(bus.name, 'Parada Rambla Ferran');
       expect(bus.signed, isFalse);
-      expect(QrPlace.parse(QrPlace.demoShop)!.action, CivicActionType.localShop);
-      expect(QrPlace.parse('lleida:bus:L3-12')!.name, 'L3-12', reason: 'sense nom, el nom és l\'id');
+      expect(QrPlace.parse(QrPlace.demoShop, allowLegacy: true)!.action, CivicActionType.localShop);
+      expect(QrPlace.parse('lleida:bus:L3-12', allowLegacy: true)!.name, 'L3-12',
+          reason: 'sense nom, el nom és l\'id');
       // Amb backend, els codis sense signar no valen: el servidor els rebutjaria.
       expect(QrPlace.parse(QrPlace.demoBus, allowLegacy: false), isNull);
+      // I l'app sempre té backend (AppConfig.useApi), així que per defecte tampoc.
+      expect(QrPlace.parse(QrPlace.demoBus), isNull);
     });
 
     test('llegeix els QR signats del backend', () {

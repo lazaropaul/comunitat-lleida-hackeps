@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/api/api_client.dart';
 import '../../features/feed/models/user_profile.dart';
@@ -20,10 +21,15 @@ enum SessionStatus {
 /// Sense [auth] (no hi ha AUTH0_DOMAIN / AUTH0_CLIENT_ID) sempre està
 /// [SessionStatus.signedOut]: l'app llegeix del backend però no pot escriure-hi.
 class SessionController extends ChangeNotifier {
-  SessionController({required ApiClient api, this.auth}) : _api = api;
+  SessionController({required ApiClient api, this.auth, this.saveMapUserId}) : _api = api;
 
   final AuthService? auth;
   final ApiClient _api;
+
+  /// Desa l'id de l'usuari al backend (null = sense sessió) perquè el mapa
+  /// sàpiga qui és: a l'app, [writeMapUserId]. Es crida abans d'avisar de
+  /// cada canvi d'estat. Null (als tests): no es desa enlloc.
+  final Future<void> Function(String? backendUserId)? saveMapUserId;
 
   /// El permís de l'Ajuntament (Auth0 RBAC): respondre i canviar l'estat de les incidències.
   static const staffPermission = 'reports:moderate';
@@ -53,7 +59,7 @@ class SessionController extends ChangeNotifier {
     try {
       if (await auth!.restore()) return await _loadMe();
     } catch (_) {}
-    _set(SessionStatus.signedOut);
+    await _set(SessionStatus.signedOut);
   }
 
   Future<void> signIn() async {
@@ -80,7 +86,7 @@ class SessionController extends ChangeNotifier {
     user = null;
     permissions = const {};
     busy = false;
-    _set(SessionStatus.signedOut);
+    await _set(SessionStatus.signedOut);
   }
 
   /// Torna a llegir `GET /me` (p. ex. després de canviar el perfil).
@@ -88,16 +94,16 @@ class SessionController extends ChangeNotifier {
 
   Future<void> _loadMe() async {
     try {
-      _applyMe(await _api.get('/me') as Map<String, dynamic>);
+      await _applyMe(await _api.get('/me') as Map<String, dynamic>);
     } on ApiException catch (e) {
       debugPrint('GET /me: $e');
       signInFailed = !e.isUnauthorized;
       user = null;
-      _set(SessionStatus.signedOut);
+      await _set(SessionStatus.signedOut);
     }
   }
 
-  void _applyMe(Map<String, dynamic> me) {
+  Future<void> _applyMe(Map<String, dynamic> me) async {
     permissions = {...?(me['permissions'] as List?)?.cast<String>()};
     final profile = me['user'] as Map<String, dynamic>?;
     if (me['needs_onboarding'] == true || profile == null) {
@@ -111,7 +117,7 @@ class SessionController extends ChangeNotifier {
       avatarUrl: profile['avatar_url'] as String?,
       neighborhood: profile['neighborhood'] as String?,
     );
-    _set(SessionStatus.signedIn);
+    await _set(SessionStatus.signedIn);
   }
 
   /// Crea el perfil (`PUT /me`). Llança [ApiException] si falla; amb 409
@@ -127,7 +133,7 @@ class SessionController extends ChangeNotifier {
       if (name.isNotEmpty) 'display_name': name,
       'neighborhood': neighborhood,
     });
-    _applyMe(body as Map<String, dynamic>);
+    await _applyMe(body as Map<String, dynamic>);
   }
 
   // ---------------------------------------------------------------- noms d'usuari
@@ -139,9 +145,42 @@ class SessionController extends ChangeNotifier {
   static String normalizeUsername(String value) => value.trim().toLowerCase();
   static bool isValidUsername(String value) => usernamePattern.hasMatch(normalizeUsername(value));
 
-  void _set(SessionStatus value) {
+  Future<void> _set(SessionStatus value) async {
+    // Abans d'avisar: AppShell torna a crear el mapa quan canvia l'usuari, i
+    // el mapa nou ha de llegir ja l'id bo (vegeu [saveMapUserId]).
+    if (saveMapUserId case final save? when value != SessionStatus.starting) {
+      try {
+        await save(value == SessionStatus.signedIn ? user?.id : null);
+      } catch (e) {
+        debugPrint('No s\'ha pogut desar qui és l\'usuari per al mapa: $e');
+      }
+    }
     status = value;
     notifyListeners();
+  }
+
+  // ---------------------------------------------------------------- qui és "jo" al mapa
+
+  /// La clau de SharedPreferences on el mapa llegeix qui és l'usuari
+  /// (`UserIdentity.load()`, lib/data/user_identity.dart).
+  static const mapUserIdKey = 'user_id';
+
+  /// El mapa (lib/screens/map_screen.dart, que no es toca) decideix quines
+  /// incidències són "meves" (botó d'esborrar, sense votar) comparant-ne
+  /// l'autor amb `UserIdentity.load()`, un id que guarda a SharedPreferences
+  /// (`user_id`). Amb el backend, aquest id ha de ser el de l'usuari al
+  /// backend: en iniciar sessió s'hi escriu el de `GET /me`, i en sortir (o
+  /// abans de l'onboarding) s'esborra, i el mapa en genera llavors un d'anònim
+  /// que no coincideix amb cap autor.
+  ///
+  /// main.dart passa aquesta funció com a [saveMapUserId].
+  static Future<void> writeMapUserId(String? backendUserId) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (backendUserId != null) {
+      await prefs.setString(mapUserIdKey, backendUserId);
+    } else if (prefs.containsKey(mapUserIdKey)) {
+      await prefs.remove(mapUserIdKey);
+    }
   }
 }
 

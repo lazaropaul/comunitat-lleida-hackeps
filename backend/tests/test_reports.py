@@ -5,7 +5,7 @@ import uuid
 import pytest
 from sqlalchemy import select
 
-from app.models import ActivityEvent
+from app.models import ActivityEvent, MediaFile
 from tests.conftest import MODERATOR, bearer
 from tests.factories import make_like, make_report, make_user
 from tests.test_storage import image_bytes
@@ -27,6 +27,15 @@ async def events_for(db_session, report_id):
             select(ActivityEvent.event_type)
             .where(ActivityEvent.report_id == uuid.UUID(str(report_id)))
             .order_by(ActivityEvent.occurred_at, ActivityEvent.id)
+        )
+    ).all()
+
+
+async def media_paths(db_session, report_id):
+    """Paths of the files stored in the database for this report's photos."""
+    return (
+        await db_session.scalars(
+            select(MediaFile.path).where(MediaFile.path.startswith(f"reports/{report_id}/"))
         )
     ).all()
 
@@ -201,7 +210,7 @@ async def test_invalid_update_is_422(client, anna, as_user, body):
 # --- Delete --------------------------------------------------------------------------------
 
 
-async def test_author_deletes_report_and_photos(client, db_session, anna, as_user, storage):
+async def test_author_deletes_report_and_photos(client, db_session, anna, as_user):
     report_id = (await create(client, as_user(anna))).json()["id"]
     photo = (
         await client.post(
@@ -210,13 +219,13 @@ async def test_author_deletes_report_and_photos(client, db_session, anna, as_use
             files=[("files", ("a.jpg", image_bytes(), "image/jpeg"))],
         )
     ).json()[0]
-    photo_path = storage.root / photo["url"].removeprefix("/media/")
-    assert photo_path.exists()
+    assert await media_paths(db_session, report_id) == [photo["url"].removeprefix("/media/")]
 
     r = await client.delete(f"/reports/{report_id}", headers=as_user(anna))
     assert r.status_code == 204
     assert (await client.get(f"/reports/{report_id}")).status_code == 404
-    assert not photo_path.exists()
+    assert await media_paths(db_session, report_id) == []
+    assert (await client.get(photo["url"])).status_code == 404
     # The history stays for statistics.
     assert await events_for(db_session, report_id) == ["report_created"]
 
@@ -238,7 +247,7 @@ async def test_other_users_cannot_delete(client, anna, bernat, as_user):
 # --- Photos --------------------------------------------------------------------------------
 
 
-async def test_upload_photos(client, anna, as_user, storage):
+async def test_upload_photos(client, anna, as_user):
     report_id = (await create(client, as_user(anna))).json()["id"]
     r = await client.post(
         f"/reports/{report_id}/photos",
@@ -266,8 +275,8 @@ async def test_upload_photos(client, anna, as_user, storage):
     assert more.json()[0]["position"] == 2
 
 
-async def test_uploaded_photo_is_served(client, anna, as_user, storage):
-    """The file on disk is a clean JPEG (the /media route itself is plain StaticFiles)."""
+async def test_uploaded_photo_is_served(client, anna, as_user):
+    """The returned URL serves a clean JPEG from the database."""
     report_id = (await create(client, as_user(anna))).json()["id"]
     url = (
         await client.post(
@@ -276,13 +285,17 @@ async def test_uploaded_photo_is_served(client, anna, as_user, storage):
             files=[("files", ("1.jpg", image_bytes(exif_gps=True), "image/jpeg"))],
         )
     ).json()[0]["url"]
+    import io
+
     from PIL import Image
 
-    with Image.open(storage.root / url.removeprefix("/media/")) as img:
+    r = await client.get(url)
+    assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg"
+    with Image.open(io.BytesIO(r.content)) as img:
         assert img.format == "JPEG" and dict(img.getexif()) == {}
 
 
-async def test_upload_rejects_non_images_and_stores_nothing(client, anna, as_user, storage):
+async def test_upload_rejects_non_images_and_stores_nothing(client, db_session, anna, as_user):
     report_id = (await create(client, as_user(anna))).json()["id"]
     r = await client.post(
         f"/reports/{report_id}/photos",
@@ -293,7 +306,7 @@ async def test_upload_rejects_non_images_and_stores_nothing(client, anna, as_use
         ],
     )
     assert r.status_code == 415 and r.json()["detail"] == "unsupported_image"
-    assert not storage.root.exists() or not any(storage.root.rglob("*.jpg"))
+    assert await media_paths(db_session, report_id) == []
     assert (await client.get(f"/reports/{report_id}")).json()["photos"] == []
 
 
@@ -325,7 +338,7 @@ async def test_only_author_uploads(client, anna, bernat, as_user):
         assert r.status_code == 403
 
 
-async def test_delete_photo(client, anna, bernat, as_user, storage):
+async def test_delete_photo(client, db_session, anna, bernat, as_user):
     report_id = (await create(client, as_user(anna))).json()["id"]
     photos = (
         await client.post(
@@ -338,7 +351,8 @@ async def test_delete_photo(client, anna, bernat, as_user, storage):
     url = f"/reports/{report_id}/photos/{photos[0]['id']}"
     assert (await client.delete(url, headers=as_user(bernat))).status_code == 403
     assert (await client.delete(url, headers=as_user(anna))).status_code == 204
-    assert not (storage.root / photos[0]["url"].removeprefix("/media/")).exists()
+    assert await media_paths(db_session, report_id) == [photos[1]["url"].removeprefix("/media/")]
+    assert (await client.get(photos[0]["url"])).status_code == 404
     assert (await client.delete(url, headers=as_user(anna))).status_code == 404
 
     detail = (await client.get(f"/reports/{report_id}")).json()

@@ -199,6 +199,14 @@
   "profileNightWoman": "Dona que hi passa de nit",
   "profileElderly": "Gent gran i mobilitat reduïda",
   "perspectivesTitle": "Com afecta a cadascú",
+  "perspectivesTapToSee": "Toca per veure-ho",
+  "@perspectivesTapToSee": {
+    "description": "Capçalera tancada de les perspectives abans de carregar-les del backend"
+  },
+  "perspectivesUnavailable": "Ara no es poden carregar. Torna-ho a provar més tard.",
+  "@perspectivesUnavailable": {
+    "description": "Dins del panell de perspectives, si el backend no les ha pogut donar"
+  },
   "perspectivesHarms": "Perjudica {neg} de {total} perfils",
   "@perspectivesHarms": {
     "placeholders": {
@@ -558,7 +566,6 @@
   "stepsKm": "caminats",
   "stepsCo2": "CO₂ estalviat",
   "stepsEuros": "de gasolina",
-  "stepsDemo": "Dades d'exemple. Al mòbil es compten els teus passos reals.",
   "stepsNoPermission": "Activa el permís d'activitat física per comptar els teus passos.",
   "actionShop": "Compra al comerç del barri",
   "logShop": "He comprat al comerç del barri",
