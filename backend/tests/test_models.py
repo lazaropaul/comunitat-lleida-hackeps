@@ -12,6 +12,7 @@ from app.models.enums import (
     IncidentType,
     ReportCategory,
     ReportStatus,
+    ShareKind,
 )
 
 VERSIONS_DIR = Path(__file__).resolve().parents[1] / "alembic" / "versions"
@@ -49,6 +50,9 @@ def test_all_tables_are_registered():
         "rejections",
         "comments",
         "activity_events",
+        "official_updates",
+        "shares",
+        "share_likes",
     }
 
 
@@ -59,6 +63,8 @@ def test_all_tables_are_registered():
         (ReportStatus, "STATUSES"),
         (EventType, "EVENT_TYPES"),
         (IncidentType, "INCIDENT_TYPES"),
+        (ReportStatus, "STAGES"),
+        (ShareKind, "SHARE_KINDS"),
     ],
 )
 def test_enums_match_migration_check_constraints(enum, constant):

@@ -119,7 +119,9 @@ async def test_reports_newest_first_with_summary_fields(client, db_session, make
         "username": "anna",
         "display_name": "Anna",
         "avatar_url": None,
+        "neighborhood": None,
     }
+    assert first["updates"] == []
     assert items[1]["cover_photo_url"] is None and items[1]["liked_by_me"] is False
 
 

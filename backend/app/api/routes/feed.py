@@ -18,7 +18,8 @@ from app.api.pagination import (
 from app.models import Follow, Report
 from app.models.enums import ReportCategory, ReportStatus
 from app.schemas.report import ReportSummary, TrendingReport
-from app.services.reports import report_summary_select, to_report_summary
+from app.services.official_updates import attach_updates
+from app.services.reports import report_summaries, report_summary_select, to_report_summary
 from app.services.trending import TrendingWindow, trending_select
 
 router = APIRouter(tags=["feed"])
@@ -50,7 +51,7 @@ async def get_feed(
 
     rows = (await session.execute(query)).all()
     page, next_cursor = paginate(rows, limit, lambda r: (r.created_at, r.id))
-    return Page(items=[to_report_summary(r) for r in page], next_cursor=next_cursor)
+    return Page(items=await report_summaries(session, page), next_cursor=next_cursor)
 
 
 def to_trending(row) -> TrendingReport:
@@ -80,4 +81,5 @@ async def explore(
         query = query.where(Report.category.in_([c.value for c in category]))
     if status_:
         query = query.where(Report.status.in_([s.value for s in status_]))
-    return [to_trending(r) for r in (await session.execute(query)).all()]
+    rows = (await session.execute(query)).all()
+    return await attach_updates(session, [to_trending(r) for r in rows])

@@ -1,6 +1,7 @@
 """Queries that return reports in the shape the app shows them."""
 
 import uuid
+from collections.abc import Sequence
 
 from fastapi import HTTPException, status
 from geoalchemy2 import Geography, Geometry
@@ -10,7 +11,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Like, Rejection, Report, ReportPhoto, User
 from app.models.enums import Vote
-from app.schemas.report import AuthorSummary, PhotoOut, ReportDetail, ReportSummary
+from app.schemas.report import PhotoOut, ReportDetail, ReportSummary
+from app.services.authors import author_columns, to_author
+from app.services.official_updates import attach_updates
 
 
 def make_point(lat: float, lng: float) -> WKTElement:
@@ -22,6 +25,7 @@ def report_summary_select(viewer_id: uuid.UUID | None) -> Select:
     """One row per report with everything a list item needs, in one query.
 
     Add your own WHERE / ORDER BY / LIMIT. `viewer_id` fills in `liked_by_me` and `my_vote`.
+    The official updates are not in the row: fill them with `attach_updates` per page.
     """
     cover_photo = (
         select(ReportPhoto.url)
@@ -62,10 +66,7 @@ def report_summary_select(viewer_id: uuid.UUID | None) -> Select:
         liked_by_me.label("liked_by_me"),
         my_vote.label("my_vote"),
         Report.created_at,
-        User.id.label("author_id"),
-        User.username.label("author_username"),
-        User.display_name.label("author_display_name"),
-        User.avatar_url.label("author_avatar_url"),
+        *author_columns(),
     ).join(User, User.id == Report.author_id)
 
 
@@ -88,13 +89,14 @@ def to_report_summary(row: Row) -> ReportSummary:
         liked_by_me=row.liked_by_me,
         my_vote=row.my_vote,
         created_at=row.created_at,
-        author=AuthorSummary(
-            id=row.author_id,
-            username=row.author_username,
-            display_name=row.author_display_name,
-            avatar_url=row.author_avatar_url,
-        ),
+        author=to_author(row),
+        updates=[],  # filled per page by attach_updates
     )
+
+
+async def report_summaries(session: AsyncSession, rows: Sequence[Row]) -> list[ReportSummary]:
+    """A page of `report_summary_select` rows as summaries, with their official updates."""
+    return await attach_updates(session, [to_report_summary(r) for r in rows])
 
 
 # --- Single reports ------------------------------------------------------------------------
@@ -132,7 +134,7 @@ async def get_report_detail(
     ).all()
 
     is_mine = viewer_id is not None and row.author_id == viewer_id
-    return ReportDetail(
+    detail = ReportDetail(
         **to_report_summary(row).model_dump(),
         description=row.description,
         photos=[PhotoOut.model_validate(p) for p in photos],
@@ -142,6 +144,8 @@ async def get_report_detail(
         can_change_status=is_mine or is_moderator,
         can_delete=is_mine or is_moderator,
     )
+    await attach_updates(session, [detail])
+    return detail
 
 
 def geog_point(lat: float, lng: float):
