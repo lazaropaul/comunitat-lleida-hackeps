@@ -25,3 +25,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    # Còpia d'OpenStreetMap per mostrar els punts a l'instant la primera
+    # vegada (es regenera amb tool/update_osm_snapshot.py).
+    - assets/osm_pois_snapshot.json
