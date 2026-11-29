@@ -20,7 +20,7 @@ from app.core import clock
 from app.models import CivicAction, Place, Report, Voucher
 from app.models.enums import CivicActionType as A
 from app.models.enums import PlaceKind
-from app.schemas.points import ActionResult, PlaceOut, PointsOut
+from app.schemas.points import ActionResult, PlaceActivity, PlaceOut, PointsOut
 from app.services.points_engine import (
     MADRID,
     WELCOME_POINTS,
@@ -319,3 +319,25 @@ async def record_action(
         spent=totals.points - totals.balance,
         streak=totals.streak_days,
     )
+
+
+async def shop_activity(session: AsyncSession, days: int, limit: int = 500) -> list[PlaceActivity]:
+    """`local_shop` actions per QR place in the last `days`, most active first.
+
+    The app ranks its neighbourhood's real shops with this: a shop's QR place id is its
+    map id (osm-node-…), so its scans count for it. Only counts: no one is identified.
+    """
+    since = clock.utcnow() - timedelta(days=days)
+    actions = func.count(CivicAction.id)
+    rows = await session.execute(
+        select(CivicAction.place_id, actions, func.count(func.distinct(CivicAction.user_id)))
+        .where(
+            CivicAction.action == A.LOCAL_SHOP,
+            CivicAction.place_id.is_not(None),
+            CivicAction.occurred_at >= since,
+        )
+        .group_by(CivicAction.place_id)
+        .order_by(actions.desc(), CivicAction.place_id)
+        .limit(limit)
+    )
+    return [PlaceActivity(place_id=p, actions=n, people=u) for p, n, u in rows.all()]

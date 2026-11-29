@@ -34,6 +34,14 @@ class ActionIn(BaseModel):
     ) = None
 
 
+class PlaceActivity(BaseModel):
+    """How much the community buys in one shop, from `local_shop` actions."""
+
+    place_id: str = Field(description="The QR place id; for a map shop, its map id (osm-node-…)")
+    actions: int = Field(description="`local_shop` actions in the period")
+    people: int = Field(description="Different people behind those actions")
+
+
 class PlaceOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

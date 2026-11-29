@@ -18,6 +18,7 @@ from app.schemas.points import (
     ChallengeOut,
     Items,
     MonthlyWrap,
+    PlaceActivity,
     PointsOut,
 )
 from app.services import points, wrap
@@ -111,3 +112,14 @@ async def my_monthly_wrap(
     result = await wrap.monthly_wrap(session, user, first, ai_client)
     await session.commit()  # the archetype's cache
     return result
+
+
+@router.get("/places/activity", response_model=Items[PlaceActivity])
+async def shops_activity(
+    session: SessionDep,
+    days: Annotated[int, Query(ge=1, le=90, description="Period, in days")] = 30,
+) -> Items[PlaceActivity]:
+    """Community activity per local shop: `local_shop` actions (QR scans) in the last
+    `days`, most active first. Public, only counts. The app uses it for the
+    neighbourhood's shop ranking."""
+    return Items(items=await points.shop_activity(session, days))
