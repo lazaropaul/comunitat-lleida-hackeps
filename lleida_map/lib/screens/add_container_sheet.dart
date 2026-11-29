@@ -12,7 +12,10 @@ class ContainerDraft {
 /// Formulario para añadir un contenedor en la ubicación actual del usuario.
 /// Devuelve un [ContainerDraft] con Navigator.pop, o null si se cancela.
 class AddContainerSheet extends StatefulWidget {
-  const AddContainerSheet({super.key});
+  const AddContainerSheet({super.key, this.atChosenPoint = false});
+
+  /// true si el punt s'ha triat al mapa (no és la ubicació de l'usuari).
+  final bool atChosenPoint;
 
   @override
   State<AddContainerSheet> createState() => _AddContainerSheetState();
@@ -47,8 +50,8 @@ class _AddContainerSheetState extends State<AddContainerSheet> {
         children: [
           Text('Afegir contenidor', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 4),
-          const Text('Es desarà a la teva ubicació actual. Si és una illa de contenidors, '
-              'marca totes les fraccions.'),
+          Text('${widget.atChosenPoint ? 'Es desarà al punt que has triat al mapa.' : 'Es desarà a la teva ubicació actual.'} '
+              'Si és una illa de contenidors, marca totes les fraccions.'),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,

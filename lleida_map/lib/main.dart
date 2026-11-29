@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'data/deixalleria_mobil_2026.dart';
 import 'data/deixalleries_lleida.dart';
+import 'data/hours_repository.dart';
 import 'data/incident_repository.dart';
 import 'data/overpass_poi_repository.dart';
 import 'data/user_poi_repository.dart';
@@ -29,6 +30,7 @@ class LleidaCivicApp extends StatelessWidget {
           ],
         ),
         incidents: LocalIncidentRepository(),
+        hours: LocalHoursRepository(),
       ),
     );
   }
