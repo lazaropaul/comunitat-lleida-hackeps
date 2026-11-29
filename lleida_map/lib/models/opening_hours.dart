@@ -19,6 +19,9 @@ class OpeningHours {
 
   static int _minutes(DateTime t) => t.hour * 60 + t.minute;
 
+  /// "9:30" a partir de minuts des de mitjanit.
+  static String clock(int minutes) => _clock(minutes);
+
   static String _clock(int minutes) =>
       '${minutes ~/ 60}:${(minutes % 60).toString().padLeft(2, '0')}';
 
@@ -47,6 +50,21 @@ class OpeningHours {
     }
     return 'Tancat';
   }
+
+  /// {"1": [[540, 810], [960, 1200]], ...}: dia → franges en minuts.
+  Map<String, dynamic> toJson() => {
+        for (final MapEntry(key: day, value: ranges) in byWeekday.entries)
+          '$day': [
+            for (final r in ranges) [r.start, r.end],
+          ],
+      };
+
+  factory OpeningHours.fromJson(Map<String, dynamic> j) => OpeningHours({
+        for (final MapEntry(key: day, value: ranges) in j.entries)
+          int.parse(day): [
+            for (final r in ranges as List) TimeRange((r as List)[0] as int, r[1] as int),
+          ],
+      });
 
   /// "Dl–Dv 9:00–13:30, 16:00–19:00 · Ds 9:00–14:00"
   String describe() {

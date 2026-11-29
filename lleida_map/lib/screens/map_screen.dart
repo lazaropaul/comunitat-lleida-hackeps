@@ -7,9 +7,11 @@ import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../core/config.dart';
+import '../data/association_members.dart';
 import '../data/deixalleria_mobil_2026.dart';
 import '../data/deixalleries_lleida.dart';
 import '../data/demo_incidents.dart';
+import '../data/hours_repository.dart';
 import '../features/feed/feed_style.dart';
 import '../data/incident_repository.dart';
 import '../data/poi_repository.dart';
@@ -20,15 +22,22 @@ import '../models/incident.dart';
 import '../models/opening_hours.dart';
 import '../models/poi.dart';
 import 'add_container_sheet.dart';
+import 'hours_editor_sheet.dart';
 import 'incident_card.dart';
 import 'legend_sheet.dart';
 import 'map_symbols.dart';
 import 'report_incident_sheet.dart';
 
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key, required this.repository, required this.incidents});
+  const MapScreen({
+    super.key,
+    required this.repository,
+    required this.incidents,
+    required this.hours,
+  });
   final PoiRepository repository;
   final IncidentRepository incidents;
+  final HoursRepository hours;
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -44,8 +53,7 @@ class _MapScreenState extends State<MapScreen> {
   List<Poi> _pois = [];
   bool _loading = true;
   String? _error;
-  double _zoom = 15;
-  LatLngBounds? _bounds; // null hasta el primer render del mapa
+  static const _initialZoom = 15.0;
 
   final _location = LocationService();
   StreamSubscription<LatLng>? _posSub;
@@ -56,11 +64,24 @@ class _MapScreenState extends State<MapScreen> {
   bool _showIncidents = true;
   String? _userId;
 
+  /// Horaris aportats pels usuaris: l'últim de cada comerç.
+  Map<String, HoursSuggestion> _userHours = {};
+
+  /// Socis de les associacions de comerciants i filtre "Només associats".
+  AssociationDirectory _associations = AssociationDirectory.empty;
+  bool _onlyMembers = false;
+
   @override
   void initState() {
     super.initState();
     _load();
     _loadIncidents();
+    AssociationDirectory.load().then((d) {
+      if (mounted) setState(() => _associations = d);
+    });
+    widget.hours.fetchAll().then((all) {
+      if (mounted) setState(() => _userHours = HoursSuggestion.latestByPoi(all));
+    }, onError: (_) {});
     _initLocation();
     UserIdentity.load().then((id) {
       if (mounted) setState(() => _userId = id);
@@ -157,15 +178,10 @@ class _MapScreenState extends State<MapScreen> {
   List<Incident> _openIncidentsFor(Poi p) =>
       _incidents.where((i) => i.isOpen && i.poiId == p.id).toList();
 
-  /// Incidencias en la calle (sin contenedor/parada) visibles en pantalla.
-  List<Incident> get _visibleStreetIncidents {
-    if (!_showIncidents || _zoom < _minZoomForMarkers) return const [];
-    final bounds = _bounds;
-    return _incidents
-        .where((i) =>
-            i.isOpen && i.poiId == null && (bounds == null || bounds.contains(i.position)))
-        .toList();
-  }
+  /// Incidències al carrer (sense contenidor ni parada). No cal filtrar per
+  /// la pantalla: MarkerLayer ja no dibuixa els que queden fora.
+  List<Incident> get _streetIncidents =>
+      _incidents.where((i) => i.isOpen && i.poiId == null).toList();
 
   @override
   void dispose() {
@@ -201,7 +217,10 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  void _moveTo(LatLng pos) => _mapController.move(pos, _zoom < 16 ? 16 : _zoom);
+  void _moveTo(LatLng pos) {
+    final zoom = _mapController.camera.zoom;
+    _mapController.move(pos, zoom < 16 ? 16 : zoom);
+  }
 
   void _snack(String msg, {SnackBarAction? action}) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), action: action));
@@ -260,7 +279,7 @@ class _MapScreenState extends State<MapScreen> {
             ListTile(
               leading: const Icon(Icons.add_location_alt),
               title: const Text('Afegir contenidor'),
-              subtitle: const Text('A la teva ubicació actual'),
+              subtitle: const Text('A la teva ubicació'),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _addContainer();
@@ -268,12 +287,41 @@ class _MapScreenState extends State<MapScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.report_outlined, color: incidentColor),
-              title: const Text('Reportar incidència aquí'),
-              subtitle: const Text(
-                  'A la teva ubicació. Per triar un altre lloc, mantén premut el mapa.'),
+              title: const Text('Reportar incidència'),
+              subtitle: const Text('A la teva ubicació'),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _reportIncident(null);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Menú en mantenir premut el mapa: què fer en aquell punt.
+  void _openPointMenu(LatLng point) {
+    showModalBottomSheet(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.add_location_alt),
+              title: const Text('Afegir contenidor aquí'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _addContainer(at: point);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.report_outlined, color: incidentColor),
+              title: const Text('Reportar incidència aquí'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _reportIncident(null, at: point);
               },
             ),
           ],
@@ -320,11 +368,10 @@ class _MapScreenState extends State<MapScreen> {
       final canSupport = !_isMine(existing) && existing.voteOf(_userId) != Vote.suport;
       _snack(
         canSupport
-            ? 'Ja està reportada. Pots donar-hi suport.'
+            ? 'Ja està reportada. L\'has vist tu també?'
             : 'Aquesta incidència ja està reportada. Gràcies!',
         action: canSupport
-            ? SnackBarAction(
-                label: 'Hi dono suport', onPressed: () => _vote(existing, Vote.suport))
+            ? SnackBarAction(label: 'Sí, ho he vist', onPressed: () => _vote(existing, Vote.suport))
             : null,
       );
       return;
@@ -356,16 +403,17 @@ class _MapScreenState extends State<MapScreen> {
     _snack('Incidència reportada. Gràcies!');
   }
 
-  /// El contenedor se guarda en la posición GPS del usuario: hay que estar
-  /// delante para añadirlo, lo que dificulta inventarse puntos.
-  Future<void> _addContainer() async {
-    final pos = await _currentPosition();
+  /// Afegeix un contenidor al punt [at] triat al mapa o, si és null, a la
+  /// posició GPS de l'usuari. Es desa d'on ve la posició perquè el backend
+  /// pugui donar més confiança als afegits in situ.
+  Future<void> _addContainer({LatLng? at}) async {
+    final pos = at ?? await _currentPosition();
     if (pos == null || !mounted) return;
 
     final draft = await showModalBottomSheet<ContainerDraft>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => const AddContainerSheet(),
+      builder: (_) => AddContainerSheet(atChosenPoint: at != null),
     );
     if (draft == null || !mounted) return;
 
@@ -384,6 +432,7 @@ class _MapScreenState extends State<MapScreen> {
       'recycling_type': 'container',
       'source': 'user',
       'created_at': now.toUtc().toIso8601String(),
+      'position_source': at != null ? 'map' : 'gps',
       ...Poi.tagsForFractions(draft.fractions),
       if (draft.note.isNotEmpty) 'note': draft.note,
     };
@@ -435,19 +484,27 @@ class _MapScreenState extends State<MapScreen> {
       identityHashCode(_incidents),
       _showIncidents,
       Object.hashAllUnordered(_visible),
+      _onlyMembers,
+      identityHashCode(_associations),
     );
     if (key != _poiMarkersKey) {
       _poiMarkersKey = key;
       _poiMarkers = [
         for (final p in _pois)
-          if (_visible.contains(p.layer))
+          if (_visible.contains(p.layer) && _passesMemberFilter(p))
             _marker(p, _showIncidents ? _openIncidentsFor(p).length : 0),
       ];
     }
     return _poiMarkers;
   }
 
-  int _count(PoiLayer l) => _pois.where((p) => p.layer == l).length;
+  /// Amb "Només comerços associats", les botigues no sòcies s'amaguen.
+  /// La resta de punts (contenidors, parades…) no hi tenen res a veure.
+  bool _passesMemberFilter(Poi p) =>
+      !_onlyMembers || !p.layer.isShop || _associations.associationFor(p) != null;
+
+  int _count(PoiLayer l) =>
+      _pois.where((p) => p.layer == l && _passesMemberFilter(p)).length;
 
   @override
   Widget build(BuildContext context) {
@@ -482,18 +539,15 @@ class _MapScreenState extends State<MapScreen> {
             mapController: _mapController,
             options: MapOptions(
               initialCenter: _lleida,
-              initialZoom: _zoom,
+              initialZoom: _initialZoom,
               minZoom: 12,
               maxZoom: 19,
-              // Mantener pulsado (o clic largo) = incidencia en ese punto.
-              onLongPress: (_, point) => _reportIncident(null, at: point),
-              onPositionChanged: (camera, _) {
-                // Repinta los marcadores al mover/hacer zoom.
-                setState(() {
-                  _zoom = camera.zoom;
-                  _bounds = camera.visibleBounds;
-                });
-              },
+              // Mantenir premut (o clic llarg): afegir contenidor o incidència
+              // en aquell punt, sense haver-hi de ser.
+              onLongPress: (_, point) => _openPointMenu(point),
+              // Rendiment: no hi ha onPositionChanged amb setState. Abans es
+              // reconstruïa tota la pantalla a cada fotograma en moure el mapa;
+              // ara cada capa llegeix la càmera ella sola (MapCamera.of).
             ),
             children: [
               TileLayer(
@@ -510,14 +564,28 @@ class _MapScreenState extends State<MapScreen> {
                   showPolygon: false,
                   centerMarkerOnClick: false,
                   markerChildBehavior: true, // el toc obre la fitxa del punt
+                  // Animacions més curtes (per defecte 500 ms): menys feina
+                  // mentre es fa zoom amb molts punts.
+                  animationsOptions: const AnimationsOptions(
+                    zoom: Duration(milliseconds: 200),
+                    fitBound: Duration(milliseconds: 300),
+                    centerMarker: Duration(milliseconds: 200),
+                    spiderfy: Duration(milliseconds: 200),
+                  ),
                   builder: (context, markers) => ClusterSymbol(markers.length),
                 ),
               ),
-              MarkerLayer(
-                markers: [for (final i in _visibleStreetIncidents) _incidentMarker(i)],
-              ),
-              if (_userPos != null)
-                MarkerLayer(markers: [_userMarker(_userPos!)]),
+              // Només aquesta capa es refà en moure el mapa, i és petita.
+              Builder(builder: (context) {
+                final camera = MapCamera.of(context);
+                if (!_showIncidents || camera.zoom < _minZoomForMarkers) {
+                  return const SizedBox.shrink();
+                }
+                return MarkerLayer(
+                  markers: [for (final i in _streetIncidents) _incidentMarker(i)],
+                );
+              }),
+              if (_userPos != null) MarkerLayer(markers: [_userMarker(_userPos!)]),
               const RichAttributionWidget(
                 attributions: [TextSourceAttribution('© OpenStreetMap contributors')],
               ),
@@ -525,7 +593,8 @@ class _MapScreenState extends State<MapScreen> {
           ),
           if (_loading) const LinearProgressIndicator(),
           if (_error != null)
-            _Hint('Error carregant dades', action: TextButton(onPressed: _load, child: const Text('Reintentar'))),
+            _Hint('Error carregant dades',
+                action: TextButton(onPressed: _load, child: const Text('Reintentar'))),
         ],
       ),
       floatingActionButton: Column(
@@ -599,10 +668,45 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  /// Horari estructurat (per a "Obert ara"): l'oficial de l'Ajuntament si
-  /// n'hi ha; si no, el d'OpenStreetMap quan el format s'entén.
+  /// Horari estructurat (per a "Obert ara"), per ordre de prioritat:
+  /// l'oficial de l'Ajuntament, l'aportat per un usuari i el d'OpenStreetMap.
   OpeningHours? _hoursFor(Poi p) =>
-      officialHoursFor(p.id) ?? OpeningHours.parseOsm(p.tags['opening_hours'] ?? '');
+      officialHoursFor(p.id) ??
+      _userHours[p.id]?.hours ??
+      OpeningHours.parseOsm(p.tags['opening_hours'] ?? '');
+
+  /// Text de l'horari per a la fitxa, amb la mateixa prioritat.
+  String? _hoursText(Poi p) {
+    final raw = p.tags['opening_hours'];
+    if (officialHoursFor(p.id) != null) return raw;
+    if (_userHours[p.id] case final s?) return s.hours.describe();
+    if (raw == null) return null;
+    return OpeningHours.parseOsm(raw)?.describe() ?? raw;
+  }
+
+  Future<void> _editHours(Poi p) async {
+    final hours = await showModalBottomSheet<OpeningHours>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => HoursEditorSheet(placeName: p.title, initial: _hoursFor(p)),
+    );
+    if (hours == null || !mounted) return;
+    final suggestion = HoursSuggestion(
+      poiId: p.id,
+      hours: hours,
+      authorId: _userId ?? '',
+      createdAt: DateTime.now(),
+    );
+    try {
+      await widget.hours.add(suggestion);
+    } catch (e) {
+      if (mounted) _snack('No s\'ha pogut desar: $e');
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _userHours = {..._userHours, p.id: suggestion});
+    _snack('Gràcies! Horari desat. Queda pendent de validació.');
+  }
 
   void _openPoiSheet(Poi p) {
     showModalBottomSheet(
@@ -624,6 +728,11 @@ class _MapScreenState extends State<MapScreen> {
             const SizedBox(height: 4),
             Text(p.layer.label),
             if (p.shopType case final type?) Text(type),
+            if (_associations.associationFor(p) case final a?)
+              Chip(
+                avatar: const Icon(Icons.verified, size: 18, color: Color(0xFF2E7D32)),
+                label: Text('Soci de: ${a.name}'),
+              ),
             if (p.tags['website'] case final web?) Text(web),
             if (p.isUserAdded) ...[
               const SizedBox(height: 8),
@@ -646,10 +755,25 @@ class _MapScreenState extends State<MapScreen> {
                 Text('Ubicació aproximada', style: Theme.of(context).textTheme.bodySmall),
             ],
             if (p.tags['addr:full'] != null) Text(p.tags['addr:full']!),
-            if (p.tags['opening_hours'] case final raw?)
-              Text('Horari: ${officialHoursFor(p.id) != null ? raw : OpeningHours.parseOsm(raw)?.describe() ?? raw}')
+            if (_hoursText(p) case final text?)
+              Text('Horari: $text')
             else if (p.layer.isShop)
               Text('Horari no disponible', style: Theme.of(context).textTheme.bodySmall),
+            if (officialHoursFor(p.id) == null && _userHours.containsKey(p.id))
+              Text('Horari aportat per un ciutadà · pendent de validació',
+                  style: Theme.of(context).textTheme.bodySmall),
+            if (p.layer.isShop)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.edit_calendar),
+                  label: Text(_hoursFor(p) == null ? 'Afegir horari' : 'Corregir horari'),
+                  onPressed: () async {
+                    await _editHours(p);
+                    refresh();
+                  },
+                ),
+              ),
             if (p.tags['phone'] != null) Text('Telèfon: ${p.tags['phone']}'),
             if (p.tags['source'] case final source? when source != 'user')
               Text('Font: $source', style: Theme.of(context).textTheme.bodySmall),
@@ -702,6 +826,18 @@ class _MapScreenState extends State<MapScreen> {
                   setSheet(() {});
                 },
               ),
+            SwitchListTile(
+              secondary: const Icon(Icons.verified_outlined),
+              title: const Text('Només comerços associats'),
+              subtitle: Text(_associations.isEmpty
+                  ? 'Encara no hi ha cap llista de socis carregada'
+                  : 'Socis de: ${_associations.associations.map((a) => a.name).join(', ')}'),
+              value: _onlyMembers,
+              onChanged: (on) {
+                setState(() => _onlyMembers = on);
+                setSheet(() {});
+              },
+            ),
             const Divider(),
             CheckboxListTile(
               value: _showIncidents,
@@ -802,8 +938,8 @@ class _OpenStatus extends StatelessWidget {
       Icon(open ? Icons.schedule : Icons.do_not_disturb_on_outlined, color: color, size: 18),
       const SizedBox(width: 6),
       Expanded(
-        child: Text(hours.statusAt(now),
-            style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+        child:
+            Text(hours.statusAt(now), style: TextStyle(color: color, fontWeight: FontWeight.w600)),
       ),
     ]);
   }

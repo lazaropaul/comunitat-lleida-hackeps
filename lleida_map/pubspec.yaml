@@ -35,4 +35,9 @@ flutter:
   uses-material-design: true
   assets:
     - assets/brand/
+    # Còpia d'OpenStreetMap per mostrar els punts a l'instant la primera
+    # vegada (es regenera amb tool/update_osm_snapshot.py).
+    - assets/osm_pois_snapshot.json
+    # Socis de les associacions de comerciants (les facilita cada associació).
+    - assets/associacions_socis.json
   generate: true

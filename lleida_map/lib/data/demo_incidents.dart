@@ -8,7 +8,7 @@ import '../models/incident.dart';
 import 'incident_repository.dart';
 
 /// Incidencias de ejemplo de otros usuarios ("demo-…"), para poder probar
-/// "Hi dono suport" mientras no hay backend. Solo se cargan en modo debug y
+/// "Sí, ho he vist" mientras no hay backend. Solo se cargan en modo debug y
 /// se muestran con la etiqueta "Exemple".
 ///
 /// Los poiId son contenedores y paradas reales de OSM del centro de Lleida.

@@ -6,6 +6,7 @@ import 'core/locale_controller.dart';
 import 'data/api/api_client.dart';
 import 'data/api/api_feed_repository.dart';
 import 'data/api/api_gamification_repository.dart';
+import 'data/hours_repository.dart';
 import 'data/incident_repository.dart';
 import 'data/poi_repository.dart';
 import 'data/user_identity.dart';
@@ -23,6 +24,7 @@ class AppShell extends StatefulWidget {
     required this.pois,
     required this.incidents,
     required this.locale,
+    required this.hours,
     this.api,
     this.session,
     this.mapIncidents,
@@ -37,6 +39,9 @@ class AppShell extends StatefulWidget {
   /// queda amb les seves dades al dispositiu, tal com el va deixar qui el va fer.
   final IncidentRepository? mapIncidents;
   final LocaleController locale;
+
+  /// Horaris dels comerços que aporten els usuaris.
+  final HoursRepository hours;
 
   /// El client del backend (null = l'app funciona sense backend, amb dades d'exemple).
   final ApiClient? api;
@@ -181,6 +186,7 @@ class _AppShellState extends State<AppShell> {
             key: ValueKey(_mapVersion),
             repository: widget.pois,
             incidents: _mapIncidents,
+            hours: widget.hours,
           ),
           FeedScreen(
             controller: _feed,
