@@ -15,7 +15,7 @@ import 'mock_perspectives.dart';
 /// Feed de demo: barreja les incidències reals del mapa (IncidentRepository)
 /// amb veïns i publicacions d'exemple perquè el feed es vegi viu.
 /// Quan hi hagi backend, se substitueix per una implementació HTTP.
-class DemoFeedRepository implements FeedRepository {
+class DemoFeedRepository implements FeedRepository, GamificationRepository {
   DemoFeedRepository({required IncidentRepository incidents, required Future<String> userId})
       : _incidents = incidents,
         _userIdFuture = userId;
