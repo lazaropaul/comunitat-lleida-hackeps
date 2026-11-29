@@ -10,6 +10,7 @@ What section 1 of [integration-contract.md](integration-contract.md) added to th
 |---|---|---|
 | `UserProfile` (`/me`), `ProfileResponse`, `UserSummary`, `AuthorSummary` | `neighborhood` | String or `null`. Every report's `author` has it too |
 | `ReportSummary`, so also `ReportDetail`, `MapPin`, `NearbyReport`, `TrendingReport` | `updates` | `[OfficialUpdateOut]`, oldest first. Always present (`[]` when there are none), in every list, the map, the feed and the detail. You don't need an extra request per report |
+| `ProfileResponse` (`/users/{username}`, `/users/by-id/{id}`) | `points`, `level`, `streak_days`, `week_stats` | That person's points: the same numbers `/me/points` (`points`, `level`, `streak_days`) and `/me/stats/weekly` give them. See [Users](#users) |
 | `CommentOut` | `edited_at` | `null` until the author edits it |
 | `CommentOut` | `is_official` | `true` when city hall staff wrote it: pin and highlight it |
 | `CommentOut` | `can_edit` | Only the author. Moderators and the report's author can delete (`can_delete`), never edit |
@@ -20,9 +21,22 @@ What section 1 of [integration-contract.md](integration-contract.md) added to th
 | Method | Path | Auth | Notes |
 |---|---|---|---|
 | PUT | `/me` | Token | Also accepts `neighborhood` (up to 80 characters, trimmed). `null` clears it. Use the same names as the reports' `neighborhood` (e.g. `Pardinyes`, `Centre Històric`), or the neighbourhood feed won't match |
+| GET | `/users/{username}` | Optional | As before, plus the person's points (below) |
 | GET | `/users/by-id/{user_id}` | Optional | The same response as `/users/{username}`. For when you only have an id, like a report's `author.id` |
 | GET | `/users/active?hours=24&limit=20` | Optional | `{"items": [UserSummary]}`. People with any activity in the last `hours` (1–168), most recent first, without you. `limit` 1–50. Not paginated |
 | GET | `/users/{username}/posts` | Optional | That person's reports and share posts, mixed, newest first. Paginated like `/posts` |
+
+`ProfileResponse` now also has the person's points, for their public profile. They're the same numbers that person sees in `GET /me/points` and `GET /me/stats/weekly`:
+
+```jsonc
+{"id": "…", "username": "marta.pardinyes", "…": "…", "report_count": 12, "follows_you": false,
+ "points": 1430,            // everything earned, with the 25 welcome points (not the balance)
+ "level": 4,                // 1 to 5
+ "streak_days": 6,          // 0 when the streak is broken; still alive if they acted yesterday
+ "week_stats": {"bus_trips": 3, "recycled_kg": 2.4, "reports": 1, "resolved_reports": 0}}  // last 7 days, ActivityStats.fromJson
+```
+
+A person with no actions has `points: 25`, `level: 1`, `streak_days: 0` and zeros in `week_stats`.
 
 ### Comments
 | Method | Path | Auth | Notes |
