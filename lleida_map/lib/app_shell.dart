@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'core/locale_controller.dart';
+import 'data/api/api_client.dart';
 import 'data/incident_repository.dart';
 import 'data/poi_repository.dart';
 import 'data/user_identity.dart';
@@ -16,11 +17,15 @@ class AppShell extends StatefulWidget {
     required this.pois,
     required this.incidents,
     required this.locale,
+    this.api,
   });
 
   final PoiRepository pois;
   final IncidentRepository incidents;
   final LocaleController locale;
+
+  /// El client del backend (null = l'app funciona sense backend, amb dades d'exemple).
+  final ApiClient? api;
 
   @override
   State<AppShell> createState() => _AppShellState();
