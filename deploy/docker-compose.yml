@@ -13,7 +13,10 @@ services:
     image: ${IMAGE_PREFIX}/comunitat-api:${IMAGE_TAG}
     env_file: api.env
     volumes:
-      - ./media:/app/media # uploaded photos; back up this folder
+      # Photos are in the database now (MEDIA_STORAGE=database, the default). This folder
+      # only holds photos from before migration 0010, until scripts/import_media.py copies
+      # them in (docs/deployment.md, "Photos"), and is used again with MEDIA_STORAGE=local.
+      - ./media:/app/media
     restart: unless-stopped
     healthcheck:
       test:

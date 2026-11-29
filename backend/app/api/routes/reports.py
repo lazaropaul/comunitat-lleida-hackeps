@@ -194,12 +194,15 @@ async def delete_report(
     if report.author_id != user.id and not _is_moderator(claims):
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="not_allowed")
 
-    photo_urls = (
-        await session.scalars(select(ReportPhoto.url).where(ReportPhoto.report_id == report.id))
-    ).all()
+    photo_urls = []
+    if not storage.transactional:
+        photo_urls = (
+            await session.scalars(select(ReportPhoto.url).where(ReportPhoto.report_id == report.id))
+        ).all()
+    # In the database, the photos' files go with their rows (trigger, same transaction).
     await session.delete(report)
     await session.commit()
-    # Files go only after the database change is safe; a leftover file is harmless.
+    # Files on disk go only after the database change is safe; a leftover file is harmless.
     for url in photo_urls:
         await storage.delete(url)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -274,11 +277,14 @@ async def upload_photos(
             photo = ReportPhoto(report_id=report.id, url=url, position=start + offset)
             session.add(photo)
             photos.append(photo)
+        # Database storage: the files and their photo rows are committed together.
         await session.commit()
     except BaseException as exc:
         await session.rollback()
-        for url in saved_urls:
-            await storage.delete(url)
+        # The rollback already undid files saved in the database; files on disk stay.
+        if not storage.transactional:
+            for url in saved_urls:
+                await storage.delete(url)
         if isinstance(exc, IntegrityError):
             # Two uploads to the same report at the same moment took the same position.
             raise HTTPException(status.HTTP_409_CONFLICT, detail="upload_conflict_retry") from exc
@@ -309,7 +315,9 @@ async def delete_photo(
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="not_allowed")
 
     url = photo.url
+    # In the database, the file goes with the row (trigger, same transaction).
     await session.delete(photo)
     await session.commit()
-    await storage.delete(url)
+    if not storage.transactional:
+        await storage.delete(url)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

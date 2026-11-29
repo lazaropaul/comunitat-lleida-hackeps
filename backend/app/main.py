@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.api.router import api_router
+from app.api.routes import media
 from app.core.config import get_settings
 from app.db.session import dispose_engine
 
@@ -28,9 +29,13 @@ def create_app() -> FastAPI:
     )
     app.include_router(api_router)
 
-    # Uploaded photos (local storage). See app/services/storage.py.
-    settings.media_dir.mkdir(parents=True, exist_ok=True)
-    app.mount("/media", StaticFiles(directory=settings.media_dir), name="media")
+    # Uploaded photos at /media/..., from the database or from local files.
+    # See app/services/storage.py.
+    if settings.media_storage == "local":
+        settings.media_dir.mkdir(parents=True, exist_ok=True)
+        app.mount("/media", StaticFiles(directory=settings.media_dir), name="media")
+    else:
+        app.include_router(media.router)
     return app
 
 

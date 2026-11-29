@@ -5,6 +5,7 @@ Every model must be imported here so Alembic autogenerate can see it.
 
 from app.models.activity import ActivityEvent
 from app.models.ai import ReportPerspectives, WrapArchetype
+from app.models.media import MediaFile
 from app.models.official_update import OfficialUpdate
 from app.models.poi import Poi
 from app.models.points import CivicAction, Place, Reward, Voucher
@@ -19,6 +20,7 @@ __all__ = [
     "Comment",
     "Follow",
     "Like",
+    "MediaFile",
     "OfficialUpdate",
     "Place",
     "Poi",

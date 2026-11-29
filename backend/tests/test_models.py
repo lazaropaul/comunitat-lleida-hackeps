@@ -57,6 +57,7 @@ def test_all_tables_are_registered():
         "comments",
         "activity_events",
         "civic_actions",
+        "media_files",
         "official_updates",
         "places",
         "pois",

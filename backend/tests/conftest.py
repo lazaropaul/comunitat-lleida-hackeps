@@ -7,6 +7,9 @@ from pathlib import Path
 # Fixed fake Auth0 values, so tests never depend on (or call) a real tenant.
 os.environ["AUTH0_DOMAIN"] = "test-tenant.eu.auth0.com"
 os.environ["AUTH0_AUDIENCE"] = "https://api.test.comunitat-lleida"
+# Photos in the database (the default), whatever backend/.env says: the app below is
+# built with the /media route that reads them. tests/test_media.py also covers "local".
+os.environ["MEDIA_STORAGE"] = "database"
 # The database tests use DATABASE_URL from backend/.env (Tiger) when it exists.
 # Without one, they are skipped and only the tests that need no database run.
 if "DATABASE_URL" not in os.environ and not (Path(__file__).parents[1] / ".env").exists():
@@ -25,7 +28,7 @@ from app.core.security import Auth0TokenVerifier  # noqa: E402
 from app.db.session import get_session  # noqa: E402
 from app.main import app  # noqa: E402
 from app.services.ai import get_ai_client  # noqa: E402
-from app.services.storage import LocalPhotoStorage, get_storage  # noqa: E402
+from app.services.storage import DatabasePhotoStorage, LocalPhotoStorage  # noqa: E402
 
 TEST_KID = "test-key-1"
 
@@ -141,16 +144,22 @@ async def db_session(db_engine):
 
 
 @pytest.fixture
-def storage(tmp_path) -> LocalPhotoStorage:
+def storage(db_session) -> DatabasePhotoStorage:
+    """The photo storage the routes use: media_files, in the test's rolled-back session."""
+    return DatabasePhotoStorage(db_session)
+
+
+@pytest.fixture
+def local_storage(tmp_path) -> LocalPhotoStorage:
     """Photo storage in a temporary folder, deleted after the test."""
     return LocalPhotoStorage(tmp_path / "media")
 
 
 @pytest.fixture
-async def client(db_session, verifier, storage):
+async def client(db_session, verifier):
+    # The real get_storage runs, so with MEDIA_STORAGE=database it writes in db_session.
     app.dependency_overrides[get_session] = lambda: db_session
     app.dependency_overrides[get_verifier] = lambda: verifier
-    app.dependency_overrides[get_storage] = lambda: storage
     # Never the real Claude API, even with ANTHROPIC_API_KEY set: no key unless a test
     # installs a fake (tests/ai/conftest.py).
     app.dependency_overrides[get_ai_client] = lambda: None

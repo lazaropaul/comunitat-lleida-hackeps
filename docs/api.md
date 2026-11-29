@@ -17,7 +17,7 @@ Regenerate the file after backend changes with `uv run python scripts/export_ope
 | Public routes | Work without a token. With one, they add personal fields (`liked_by_me`, `is_following`, …) |
 | Errors | JSON `{"detail": "<code>"}`. Show a message based on the code (list below) |
 | Times | ISO 8601 in UTC (`2026-11-28T17:30:00Z`). Convert to local time in the app |
-| Photo URLs | Relative (`/media/reports/…jpg`). Put the base URL in front |
+| Photo URLs | Relative (`/media/reports/…jpg`). Put the base URL in front. They're served from the database (`GET /media/…`, public, no token) and never change, so cache them forever: the response says `Cache-Control: immutable` and has an `ETag`. A deleted photo returns 404 |
 | Ids | UUID strings |
 
 ### Pagination (infinite scroll)
