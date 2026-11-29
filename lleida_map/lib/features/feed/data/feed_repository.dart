@@ -8,8 +8,10 @@ import '../models/user_profile.dart';
 
 enum FeedScope { explore, following, neighborhood }
 
-/// Contracte entre el feed i les dades. Ara: [DemoFeedRepository]
-/// (incidències reals del mapa + dades d'exemple). Després: el backend.
+/// La part social del feed: publicacions, comentaris, perfils, seguir i el
+/// panell de l'Ajuntament. Implementacions: DemoFeedRepository (dades
+/// d'exemple) i ApiFeedRepository (el backend).
+/// Els punts i els premis són a [GamificationRepository].
 abstract class FeedRepository {
   Future<UserProfile> currentUser();
 
@@ -32,11 +34,23 @@ abstract class FeedRepository {
   Future<List<Post>> userPosts(String userId);
   Future<void> setFollow(String userId, {required bool value});
 
-  /// Desa els punts guanyats per una acció.
-  Future<void> registerAction(CivicActionType action, int points);
-
+  /// Publica les estadístiques o el resum del mes al feed.
   Future<Post> publishStats(ActivityStats stats, {String? text});
   Future<Post> publishWrap(MonthlyWrap wrap);
+
+  // ------------------------------------------------- panell de l'Ajuntament
+
+  /// Resposta oficial a una incidència (canvi de fase + missatge).
+  /// Al backend, només un usuari amb rol d'Ajuntament a Auth0.
+  Future<void> addOfficialUpdate(String postId, TicketStage stage, String message);
+}
+
+/// Punts, nivells, rànquings, reptes i premis. Implementacions:
+/// DemoFeedRepository (calcula els punts al mòbil) i ApiGamificationRepository
+/// (els calcula el backend).
+abstract class GamificationRepository {
+  /// Desa els punts guanyats per una acció.
+  Future<void> registerAction(CivicActionType action, int points);
 
   Future<ActivityStats> weeklyStats();
 
@@ -59,10 +73,4 @@ abstract class FeedRepository {
 
   /// Gasta punts i torna el val amb el codi per ensenyar a la botiga.
   Future<Voucher> redeem(String rewardId);
-
-  // ------------------------------------------------- panell de l'Ajuntament
-
-  /// Resposta oficial a una incidència (canvi de fase + missatge).
-  /// Al backend, només un usuari amb rol d'Ajuntament a Auth0.
-  Future<void> addOfficialUpdate(String postId, TicketStage stage, String message);
 }
