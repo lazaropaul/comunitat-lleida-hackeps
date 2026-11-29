@@ -1,6 +1,7 @@
 import logging
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -36,7 +37,10 @@ class Settings(BaseSettings):
     auth0_domain: str = Field(min_length=1, examples=["your-tenant.eu.auth0.com"])
     auth0_audience: str = Field(min_length=1, examples=["https://api.comunitat-lleida"])
 
-    # Photo uploads, stored on local disk for now and served at /media.
+    # Photo uploads, served at /media/... Where the bytes live:
+    #   "database": the media_files table (default), so they survive replacing the server;
+    #   "local":    files under media_dir, which then needs a persistent volume.
+    media_storage: Literal["database", "local"] = "database"
     media_dir: Path = BACKEND_DIR / "media"
     max_photo_bytes: int = 10 * 1024 * 1024
     max_photos_per_report: int = 6
@@ -90,6 +94,12 @@ class Settings(BaseSettings):
         # An empty key (ANTHROPIC_API_KEY=, GEMINI_API_KEY=) means "not configured".
         value = (value or "").strip()
         return value or None
+
+    @field_validator("media_storage", mode="before")
+    @classmethod
+    def normalize_media_storage(cls, value: object) -> object:
+        # MEDIA_STORAGE=" Database " is fine; any other name is an error at startup.
+        return value.strip().lower() if isinstance(value, str) else value
 
     @field_validator("auth0_domain")
     @classmethod

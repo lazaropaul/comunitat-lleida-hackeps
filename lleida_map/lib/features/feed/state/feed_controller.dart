@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/feed_repository.dart';
 import '../gamification/points_engine.dart';
 import '../models/action_outcome.dart';
+import '../models/barri_flow.dart';
 import '../models/civic_action.dart';
 import '../models/monthly_wrap.dart';
 import '../models/official_update.dart';
@@ -368,10 +369,31 @@ class FeedController extends ChangeNotifier {
     return all;
   }
 
+  /// Qui reporta on: l'històric del servidor més les incidències d'ara.
+  Future<FlowStats> barriFlows() async {
+    final flows = [...await _repo.reportFlows()];
+    for (final p in await allReports()) {
+      final from = p.author.neighborhood;
+      final incident = p.incident;
+      if (incident == null || !Barris.centres.containsKey(from)) continue;
+      final known = Barris.centres.containsKey(incident.neighborhood);
+      flows.add(BarriFlow(from: from!, to: known ? incident.neighborhood! : Barris.nearest(incident.position), count: 1));
+    }
+    return FlowStats(flows);
+  }
+
+  /// Barris on l'Ajuntament ha decidit posar més premis o reptes (demo, en memòria).
+  final boostedBarris = <String, Set<BarriBoost>>{};
+
+  void boostBarri(String barri, BarriBoost boost) {
+    boostedBarris.putIfAbsent(barri, () => {}).add(boost);
+    notifyListeners();
+  }
+
   /// Resposta oficial. Si l'Ajuntament la dona per resolta i la incidència
   /// és meva, em toquen els punts de "incidència resolta".
-  Future<void> respondAsCityHall(Post post, TicketStage stage, String message) async {
-    await _repo.addOfficialUpdate(post.id, stage, message);
+  Future<void> respondAsCityHall(Post post, TicketStage stage, String message, {Uint8List? photo}) async {
+    await _repo.addOfficialUpdate(post.id, stage, message, photo: photo);
     if (stage == TicketStage.resolved && post.stage != TicketStage.resolved && post.author.id == myId) {
       await registerAction(CivicActionType.reportResolved);
     }
@@ -390,3 +412,5 @@ class FeedController extends ChangeNotifier {
     super.dispose();
   }
 }
+
+enum BarriBoost { rewards, challenge }

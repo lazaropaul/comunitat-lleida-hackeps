@@ -17,7 +17,7 @@ Regenerate the file after backend changes with `uv run python scripts/export_ope
 | Public routes | Work without a token. With one, they add personal fields (`liked_by_me`, `is_following`, …) |
 | Errors | JSON `{"detail": "<code>"}`. Show a message based on the code (list below) |
 | Times | ISO 8601 in UTC (`2026-11-28T17:30:00Z`). Convert to local time in the app |
-| Photo URLs | Relative (`/media/reports/…jpg`). Put the base URL in front |
+| Photo URLs | Relative (`/media/reports/…jpg`). Put the base URL in front. They're served from the database (`GET /media/…`, public, no token) and never change, so cache them forever: the response says `Cache-Control: immutable` and has an `ETag`. A deleted photo returns 404 |
 | Ids | UUID strings |
 
 ### Pagination (infinite scroll)
@@ -100,6 +100,7 @@ Each guide has the endpoints, shapes, rules and error codes of its area:
 | [api-social.md](api-social.md) | Users' `neighborhood`, `/users/by-id/{id}`, `/users/active`, editing comments and official comments, **city hall's official updates** (`updates` on every report), **share posts**, and **`/posts`**, the app's feed mixing reports and shares |
 | [api-points.md](api-points.md) | **Points** (`civic_actions` ledger, automatic awards, streaks, the daily challenge), `/actions`, `/me/points`, weekly stats, the monthly wrap, **rankings**, **rewards and vouchers**, and **signed QR codes** of bus stops and shops |
 | [api-ai.md](api-ai.md) | **Perspectives** ("how it affects each person") per report and the monthly wrap's archetype, generated with Claude, with rule-based texts when there's no `ANTHROPIC_API_KEY` |
+| [api-pois.md](api-pois.md) | **Containers added by citizens**: `GET /pois?bbox=…` for the map, `POST /pois` (the app's `Poi.toJson()`, 20 a day), `DELETE /pois/{id}` (author or staff) |
 
 Permissions in the Auth0 token: `reports:moderate` (city hall staff: official updates, status changes, QR codes for printing) and `vouchers:validate` (shop staff: marking vouchers as used).
 

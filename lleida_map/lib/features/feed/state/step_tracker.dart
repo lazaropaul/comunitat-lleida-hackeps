@@ -12,8 +12,8 @@ import '../models/walk_savings.dart';
 ///
 /// El sensor dona els passos acumulats des que es va encendre el mòbil.
 /// Guardem el valor del principi del dia per saber els d'avui, i un historial
-/// per dia per sumar el mes. Al web i a l'escriptori no hi ha sensor:
-/// es mostren dades d'exemple.
+/// per dia per sumar el mes. Al web i a l'escriptori no hi ha sensor: no
+/// s'inventa res ([live] és fals i StepsCard no es mostra).
 class StepTracker extends ChangeNotifier {
   StepTracker({Stream<int>? source, DateTime Function()? clock, this.onMilestone})
       : _source = source,
@@ -26,14 +26,11 @@ class StepTracker extends ChangeNotifier {
   final Future<void> Function()? onMilestone;
   static const milestoneSteps = 2000;
 
-  /// Passos d'exemple quan no hi ha sensor (web, escriptori).
-  static const demoToday = 6240;
-  static const demoMonth = 128400;
-
   int today = 0;
   int month = 0;
 
-  /// true si els passos venen del sensor; false si són d'exemple.
+  /// true quan ja hi ha passos del sensor; false si no n'hi ha (web,
+  /// escriptori, sense permís o si el sensor falla).
   bool live = false;
   bool permissionDenied = false;
 
@@ -55,14 +52,14 @@ class StepTracker extends ChangeNotifier {
     var source = _source;
     if (source == null) {
       if (!_hasSensor) {
-        _showDemo();
+        _noSensor();
         return;
       }
       final permission =
           defaultTargetPlatform == TargetPlatform.android ? Permission.activityRecognition : Permission.sensors;
       if (!(await permission.request()).isGranted) {
         permissionDenied = true;
-        _showDemo();
+        _noSensor();
         return;
       }
       source = Pedometer.stepCountStream.map((e) => e.steps);
@@ -72,14 +69,14 @@ class StepTracker extends ChangeNotifier {
     _loadHistory(prefs);
     _sub = source.listen(
       (steps) => _onSteps(prefs, steps),
-      onError: (_) => _showDemo(),
+      onError: (_) => _noSensor(),
     );
   }
 
-  void _showDemo() {
+  void _noSensor() {
     live = false;
-    today = demoToday;
-    month = demoMonth;
+    today = 0;
+    month = 0;
     notifyListeners();
   }
 

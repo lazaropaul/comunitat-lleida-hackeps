@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import '../../features/feed/data/feed_repository.dart';
 import '../../features/feed/data/mock_perspectives.dart';
+import '../../features/feed/models/barri_flow.dart';
 import '../../features/feed/models/civic_action.dart';
 import '../../features/feed/models/monthly_wrap.dart';
 import '../../features/feed/models/official_update.dart';
@@ -25,7 +28,8 @@ import 'api_client.dart';
 /// | [setFollow] | `POST`/`DELETE /users/{username}/follow` |
 /// | [activeNeighbours] | `GET /users/active` |
 /// | [publishStats], [publishWrap] | `POST /shares` |
-/// | [addOfficialUpdate] | `POST /reports/{id}/updates` (només l'Ajuntament) |
+/// | [addOfficialUpdate] | `POST /reports/{id}/updates` (només l'Ajuntament) + `POST /reports/{id}/photos` (foto de prova) |
+/// | [reportFlows] | encara no hi és al backend: llista buida |
 ///
 /// Sense sessió, el feed es llegeix igualment com a convidat ([guest]).
 class ApiFeedRepository implements FeedRepository {
@@ -121,17 +125,21 @@ class ApiFeedRepository implements FeedRepository {
     }
     if (userId == _me?.id) return currentUser();
     final profile = await _api.get('/users/by-id/${Uri.encodeComponent(userId)}') as Map<String, dynamic>;
+    final week = profile['week_stats'];
     return UserProfile(
       summary: _user(profile),
-      // El perfil públic no porta els punts ni la ratxa dels altres.
-      points: 0,
-      streakDays: 0,
+      // El perfil públic porta els punts, la ratxa i l'activitat de la setmana
+      // (`level` es calcula dels punts, com a l'app: Levels.progressFor). Un
+      // backend anterior no els dona: llavors 0 i sense activitat.
+      points: _int(profile['points']),
+      streakDays: _int(profile['streak_days']),
       streakFreezes: 0,
       actionsToday: 0,
       followers: _int(profile['follower_count']),
       following: _int(profile['following_count']),
       reportsCount: _int(profile['report_count']),
       isFollowedByMe: profile['is_following'] as bool? ?? false,
+      weekStats: week is Map<String, dynamic> ? _tryParse(() => ActivityStats.fromJson(week)) : null,
     );
   }
 
@@ -220,9 +228,9 @@ class ApiFeedRepository implements FeedRepository {
       createdAt: incident.createdAt,
       text: description.isEmpty ? null : description,
       incident: incident,
-      // Els textos fixos per tipus, fins que s'obre el panell i es demanen les de la IA
-      // ([perspectives]). Si la petició falla, es queden aquests.
-      perspectives: mockPerspectives(incident.type),
+      // No se n'inventa cap: el panell les demana al backend quan s'obre ([perspectives])
+      // i, fins llavors, la capçalera diu "Toca per veure-ho".
+      perspectives: const [],
       likeCount: _int(r['like_count']),
       likedByMe: r['liked_by_me'] as bool? ?? false,
       commentCount: _int(r['comment_count']),
@@ -356,9 +364,23 @@ class ApiFeedRepository implements FeedRepository {
 
   /// Canvia la fase de la incidència i hi deixa el missatge. El backend ho
   /// permet només amb el permís `reports:moderate`.
+  /// La foto de prova (per donar-la per resolta) es penja com una foto més de
+  /// la incidència; si no es pot penjar, la resposta ja queda desada igualment.
   @override
-  Future<void> addOfficialUpdate(String postId, TicketStage stage, String message) =>
-      _api.post('/reports/$postId/updates', {'stage': stage.apiName, 'message': message});
+  Future<void> addOfficialUpdate(String postId, TicketStage stage, String message, {Uint8List? photo}) async {
+    await _api.post('/reports/$postId/updates', {'stage': stage.apiName, 'message': message});
+    if (photo == null) return;
+    try {
+      await _api.upload('/reports/$postId/photos', 'files', [(photo, 'prova.jpg')]);
+    } on ApiException {
+      // Millor la resposta sense foto que perdre-la.
+    }
+  }
+
+  /// El backend encara no guarda l'històric de qui reporta on: el panell fa
+  /// servir només les incidències d'ara (les afegeix el controlador).
+  @override
+  Future<List<BarriFlow>> reportFlows() async => const [];
 
   // ---------------------------------------------------------------- JSON
 

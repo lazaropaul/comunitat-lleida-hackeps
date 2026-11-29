@@ -5,24 +5,42 @@ Every upload is decoded and re-encoded as JPEG. That:
 - strips EXIF metadata, which can hold the phone's GPS position and model,
 - shrinks huge phone photos to `photo_max_side_px`.
 
-Storage is local disk for now, served by the app at /media. To move to S3/R2 later, write
-another class with the same two methods and return it from `get_storage`.
+Where the bytes go depends on the `media_storage` setting:
+- "database" (default): DatabasePhotoStorage, the media_files table, served by
+  app/api/routes/media.py. Saving is part of the request's transaction.
+- "local": LocalPhotoStorage, files under `media_dir`, served by a StaticFiles mount.
+
+Either way the URL is the same relative path, `/media/reports/<id>/<random>.jpg`, so
+switching doesn't change any stored URL. The app adds its own API base URL in front, which
+works the same from an Android emulator (10.0.2.2), a phone on the Wi-Fi, or a deployed
+server.
 """
 
 import asyncio
 import io
+import re
 import uuid
-from functools import lru_cache
 from pathlib import Path
-from typing import Protocol
+from typing import Annotated, ClassVar, Protocol
 
+from fastapi import Depends
 from PIL import Image, ImageOps, UnidentifiedImageError
+from sqlalchemy import delete, insert
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.db.session import get_session
+from app.models.media import MediaFile
 
 MEDIA_URL_PREFIX = "/media/"
+PHOTO_CONTENT_TYPE = "image/jpeg"
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
 JPEG_QUALITY = 85
+
+# A stored file's path (the URL without "/media/"): folders and a name made of letters,
+# digits, "_", "-" and ".", where no part starts with "." (so never "." or "..").
+_MEDIA_PATH = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*")
+MAX_MEDIA_PATH_LENGTH = 255
 
 # Refuse "decompression bombs": tiny files that expand to gigantic images.
 Image.MAX_IMAGE_PIXELS = 50_000_000
@@ -56,36 +74,88 @@ def process_photo(data: bytes, max_side: int) -> bytes:
         raise InvalidImageError(str(exc)) from exc
 
 
+def is_valid_media_path(path: str) -> bool:
+    """A safe relative path such as `reports/<id>/<hex>.jpg`: no "..", no absolute paths."""
+    return len(path) <= MAX_MEDIA_PATH_LENGTH and _MEDIA_PATH.fullmatch(path) is not None
+
+
+def media_path(url: str) -> str | None:
+    """`/media/reports/a/b.jpg` → `reports/a/b.jpg`. None for any other or unsafe URL."""
+    if not url.startswith(MEDIA_URL_PREFIX):
+        return None
+    path = url.removeprefix(MEDIA_URL_PREFIX)
+    return path if is_valid_media_path(path) else None
+
+
+def _new_photo_path(folder: str) -> str:
+    path = f"{folder}/{uuid.uuid4().hex}.jpg"
+    if not is_valid_media_path(path):
+        raise ValueError(f"invalid media folder {folder!r}")
+    return path
+
+
 class PhotoStorage(Protocol):
+    # True: save() and delete() are part of the caller's database transaction. They take
+    # effect when it commits and are undone by a rollback. False: they act at once (files),
+    # so the caller cleans up saved files after a rollback, and deletes files only after
+    # committing.
+    transactional: ClassVar[bool]
+
     async def save(self, data: bytes, *, folder: str) -> str:
-        """Store a processed JPEG and return its URL (or path) for `report_photos.url`."""
+        """Store a processed JPEG and return its URL for `report_photos.url`."""
         ...
 
     async def delete(self, url: str) -> None:
-        """Remove a stored file. Missing files are ignored."""
+        """Remove a stored file. Unknown URLs are ignored."""
         ...
 
 
-class LocalPhotoStorage:
-    """Files under `root`, returned as paths like `/media/reports/<id>/<uuid>.jpg`.
+class DatabasePhotoStorage:
+    """Rows of media_files, written in the request's session.
 
-    The paths are relative on purpose: the app adds its own API base URL. That way they
-    work the same from an Android emulator (10.0.2.2), a phone on the Wi-Fi, or a
-    deployed server.
+    Deleting a report_photos row removes its file by itself (trigger, migration 0010), so
+    deleting a photo, a report or an account never leaves orphan bytes behind.
     """
+
+    transactional: ClassVar[bool] = True
+
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
+
+    async def save(self, data: bytes, *, folder: str) -> str:
+        path = _new_photo_path(folder)
+        # A Core insert: the bytes aren't kept in the session's identity map.
+        await self.session.execute(
+            insert(MediaFile).values(
+                path=path, content=data, content_type=PHOTO_CONTENT_TYPE, size=len(data)
+            )
+        )
+        return MEDIA_URL_PREFIX + path
+
+    async def delete(self, url: str) -> None:
+        path = media_path(url)
+        if path is not None:
+            await self.session.execute(delete(MediaFile).where(MediaFile.path == path))
+
+
+class LocalPhotoStorage:
+    """Files under `root`, served by the StaticFiles mount at /media (see app/main.py)."""
+
+    transactional: ClassVar[bool] = False
 
     def __init__(self, root: Path) -> None:
         self.root = root.resolve()
 
     def _path_for(self, url: str) -> Path | None:
-        if not url.startswith(MEDIA_URL_PREFIX):
+        relative = media_path(url)
+        if relative is None:
             return None
-        path = (self.root / url.removeprefix(MEDIA_URL_PREFIX)).resolve()
+        path = (self.root / relative).resolve()
         # Never touch anything outside the media folder.
         return path if path.is_relative_to(self.root) else None
 
     async def save(self, data: bytes, *, folder: str) -> str:
-        relative = f"{folder}/{uuid.uuid4().hex}.jpg"
+        relative = _new_photo_path(folder)
         path = self.root / relative
 
         def _write() -> None:
@@ -101,7 +171,13 @@ class LocalPhotoStorage:
             await asyncio.to_thread(path.unlink, missing_ok=True)
 
 
-@lru_cache
-def get_storage() -> PhotoStorage:
-    """FastAPI dependency. Tests override it with a temporary folder."""
-    return LocalPhotoStorage(get_settings().media_dir)
+def get_storage(session: Annotated[AsyncSession, Depends(get_session)]) -> PhotoStorage:
+    """The storage chosen by `media_storage`. A FastAPI dependency; scripts call it directly.
+
+    The database storage writes in `session`, so its changes are committed (or rolled back)
+    together with the caller's.
+    """
+    settings = get_settings()
+    if settings.media_storage == "local":
+        return LocalPhotoStorage(settings.media_dir)
+    return DatabasePhotoStorage(session)

@@ -8,6 +8,7 @@ from app.api.routes import (
     official_updates,
     perspectives,
     points,
+    pois,
     posts,
     rankings,
     reports,
@@ -34,4 +35,5 @@ api_router.include_router(stats.router)
 api_router.include_router(points.router)
 api_router.include_router(rankings.router)
 api_router.include_router(rewards.router)
+api_router.include_router(pois.router)
 api_router.include_router(transcriptions.router)

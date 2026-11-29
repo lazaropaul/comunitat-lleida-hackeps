@@ -26,6 +26,7 @@ class AppShell extends StatefulWidget {
     required this.pois,
     required this.incidents,
     required this.locale,
+    required this.hours,
     this.api,
     this.session,
     this.mapIncidents,
@@ -36,15 +37,18 @@ class AppShell extends StatefulWidget {
   /// Les incidències del feed (i del mapa, si [mapIncidents] és null).
   final IncidentRepository incidents;
 
-  /// Les incidències del mapa, si són unes altres: amb backend, el mapa es
-  /// queda amb les seves dades al dispositiu, tal com el va deixar qui el va fer.
+  /// Les incidències del mapa, si són unes altres: amb backend, les mateixes
+  /// del feed a través de MapIncidentAdapter (que n'aparta les d'exemple).
   final IncidentRepository? mapIncidents;
   final LocaleController locale;
+
+  /// Horaris dels comerços que aporten els usuaris.
+  final HoursRepository hours;
 
   /// El client del backend (null = l'app funciona sense backend, amb dades d'exemple).
   final ApiClient? api;
 
-  /// Qui ha iniciat sessió al backend (null = sense backend: tot en local).
+  /// Qui ha iniciat sessió al backend (null = sense backend, només als tests).
   final SessionController? session;
 
   @override
@@ -54,32 +58,21 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   late final FeedController _feed;
   late final IncidentRepository _mapIncidents;
-
-  /// Dictat per veu: el backend passa la nota a Gemini. Sense backend, res.
-  Transcribe? get _transcribe {
-    final api = widget.api;
-    if (api == null) return null;
-    final transcriber = ApiTranscriber(api);
-    return (wav) => transcriber.transcribe(
-          wav,
-          language: Localizations.localeOf(context).languageCode,
-        );
-  }
-  final _hours = LocalHoursRepository();
   late final IncidentRepository _feedIncidents;
   int _tab = 1;
 
   /// Canvia quan es reporta des del feed, perquè el mapa torni a llegir
-  /// les incidències (els punts d'interès queden en memòria cau).
+  /// les incidències (els punts d'interès queden en memòria cau), i quan
+  /// canvia l'usuari de la sessió (vegeu [_onSession]).
   int _mapVersion = 0;
 
   @override
   void initState() {
     super.initState();
-    final demo = DemoFeedRepository(incidents: widget.incidents, userId: UserIdentity.load());
     final api = widget.api;
     _feed = api == null
-        ? FeedController(demo)
+        // Només als tests: l'app sempre té backend (vegeu main.dart).
+        ? FeedController(DemoFeedRepository(incidents: widget.incidents, userId: UserIdentity.load()))
         : FeedController(
             ApiFeedRepository(api, incidents: widget.incidents, signedIn: () => _session?.isSignedIn ?? false),
             // Amb backend, els punts, rànquings i premis els calcula el servidor.
@@ -108,8 +101,17 @@ class _AppShellState extends State<AppShell> {
   void _onSession() {
     final key = _keyOf(_session);
     if (key == _sessionKey) return;
+    final previous = _sessionKey;
     _sessionKey = key;
-    if (mounted) setState(() {});
+    if (mounted) {
+      setState(() {
+        // El mapa llegeix qui és l'usuari (UserIdentity, SharedPreferences
+        // `user_id`) només en crear-se, i SessionController hi escriu l'id del
+        // backend abans d'avisar. Quan canvia l'usuari (o se sap per primer
+        // cop si hi ha sessió), es torna a crear perquè el torni a llegir.
+        if (previous?.$2 != key?.$2 || previous?.$1 == SessionStatus.starting) _mapVersion++;
+      });
+    }
     if (key?.$1 == SessionStatus.starting || key?.$1 == SessionStatus.needsOnboarding) return;
     _reloadFeed();
   }
@@ -140,6 +142,17 @@ class _AppShellState extends State<AppShell> {
       transcribe: _transcribe,
     );
     if (incident != null && mounted) setState(() => _mapVersion++);
+  }
+
+  /// Dictat per veu: el backend passa la nota a Gemini. Sense backend, res.
+  Transcribe? get _transcribe {
+    final api = widget.api;
+    if (api == null) return null;
+    final transcriber = ApiTranscriber(api);
+    return (wav) => transcriber.transcribe(
+          wav,
+          language: Localizations.localeOf(context).languageCode,
+        );
   }
 
   @override
@@ -201,9 +214,7 @@ class _AppShellState extends State<AppShell> {
             key: ValueKey(_mapVersion),
             repository: widget.pois,
             incidents: _mapIncidents,
-            // Els horaris aportats encara no són al backend: es queden al dispositiu.
-            hours: _hours,
-            demoData: widget.api == null,
+            hours: widget.hours,
             transcribe: _transcribe,
           ),
           FeedScreen(

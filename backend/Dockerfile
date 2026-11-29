@@ -18,8 +18,8 @@ COPY scripts ./scripts
 RUN useradd --create-home --uid 1000 app && mkdir -p /app/media && chown app /app/media
 USER app
 
-# Uploaded photos live here. Mount a volume so they survive redeploys.
-VOLUME ["/app/media"]
+# /app/media is only used with MEDIA_STORAGE=local (photos are in the database by default).
+# Then mount a volume there, or the photos are lost on every redeploy.
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:' + __import__('os').environ.get('PORT', '8000') + '/health')"

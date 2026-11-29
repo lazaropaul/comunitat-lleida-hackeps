@@ -17,8 +17,8 @@ Deployment is automated. After a one-time setup (about 30 minutes), **every push
      │
      ▼
  Clouding.io server (Docker)                      Managed services
-  edge  (Caddy: HTTPS, web app) ──► api ─────────► Tiger Data (Postgres + TimescaleDB + PostGIS)
-  app.example.com · api.example.com   └─ /opt/lleida/media (photos)
+  edge  (Caddy: HTTPS, web app) ──► api ─────────► Tiger Data (Postgres + TimescaleDB + PostGIS,
+  app.example.com · api.example.com                 and the report photos)
                                                    Auth0 (login)
 ```
 
@@ -113,13 +113,26 @@ Branches without `lleida_map/` fail to build there. Add the Worker's address to 
 | Undo a bad release | **Revert the commit and push.** That deploys the previous code the normal way. For an emergency without waiting: `ssh deploy@SERVER /opt/lleida/deploy.sh <old-tag>` (the previous image is kept on the server) |
 | See API logs | `ssh deploy@SERVER 'cd /opt/lleida && docker compose logs -f api'` |
 | Change a secret or a domain | Edit it in the `production` environment, then **Run workflow**. The config files on the server are rewritten on every deploy |
-| Back up photos | They live in `/opt/lleida/media`. Turn on Clouding backups |
+| Back up photos | They're in the database (table `media_files`), so Tiger's backups include them. Nothing on the server needs backing up |
 
 **If a deploy fails** (a red run):
 - The server keeps running, or has already rolled back to, the last version that passed its health check.
 - The run's log includes the new API's last log lines.
 
 **About migrations and rollbacks:** rolling back the code doesn't undo migrations. Write migrations that only add things (tables, nullable columns), so the previous version still works with the new schema.
+
+### Photos
+
+Report photos live in the database (table `media_files`, migration 0010) and the API serves them at `/media/…`, so replacing the server or the container loses nothing. Their URLs didn't change.
+
+- **Upgrading a server that had photos on disk** (before migration 0010 they were files in `/opt/lleida/media`): after the deploy, copy them into the database once. Until then those older photos return 404. The command is safe to repeat and changes nothing on disk:
+  ```bash
+  ssh deploy@SERVER 'cd /opt/lleida && docker compose exec api python scripts/import_media.py --dry-run'
+  ssh deploy@SERVER 'cd /opt/lleida && docker compose exec api python scripts/import_media.py'
+  ```
+  It should end with "Every photo has its file in the database". After that, `/opt/lleida/media` is no longer used. The compose file still mounts it, which does no harm; you can delete the folder once the photos show in the app.
+- **Keeping photos on disk instead:** set `MEDIA_STORAGE=local` for the backend. On the server that means adding `echo "MEDIA_STORAGE=local"` to the `api.env` block of `.github/workflows/deploy.yml`, because that file is rewritten on every deploy. Keep the `./media:/app/media` volume, and back up `/opt/lleida/media` yourself.
+- **Size:** every photo is re-encoded as a JPEG of at most 1600 px, typically 100–400 KB; at most 6 per report. 10,000 photos are a few GB of database storage.
 
 ## 3. What the Flutter app needs
 

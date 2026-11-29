@@ -7,5 +7,7 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./media:/app/media  # keep uploaded photos between restarts
+      # Only used with MEDIA_STORAGE=local (photos are in the database by default), and
+      # by scripts/import_media.py to copy older photos into the database.
+      - ./media:/app/media
     restart: unless-stopped

@@ -9,19 +9,26 @@ import 'core/config.dart';
 import 'core/locale_controller.dart';
 import 'data/api/api_client.dart';
 import 'data/api/api_incident_repository.dart';
+import 'data/api/api_user_poi_store.dart';
+import 'data/api/map_incident_adapter.dart';
 import 'data/deixalleria_mobil_2026.dart';
 import 'data/deixalleries_lleida.dart';
+import 'data/hours_repository.dart';
 import 'data/incident_repository.dart';
 import 'data/overpass_poi_repository.dart';
+import 'data/poi_repository.dart';
 import 'data/user_poi_repository.dart';
 import 'l10n/l10n.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final locale = LocaleController()..load();
+  // Totes les dades vénen del backend: el d'API_BASE_URL o, sense, el local de
+  // desenvolupament (vegeu AppConfig). L'app no fa servir mai les dades locals
+  // ni les d'exemple (LocalIncidentRepository, DemoFeedRepository…: només tests).
   // Amb AUTH0_DOMAIN i AUTH0_CLIENT_ID es pot iniciar sessió; si no, l'app
-  // llegeix del backend com a convidat (o funciona en local sense API_BASE_URL).
-  final AuthService? auth = AppConfig.useApi && AppConfig.hasAuth0
+  // llegeix del backend com a convidat.
+  final AuthService? auth = AppConfig.hasAuth0
       ? Auth0AuthService(
           domain: AppConfig.auth0Domain,
           clientId: AppConfig.auth0ClientId,
@@ -29,15 +36,21 @@ void main() {
           scheme: AppConfig.auth0Scheme,
         )
       : null;
-  // Amb API_BASE_URL, les dades són al backend; si no, al dispositiu.
-  final api = AppConfig.useApi ? ApiClient(baseUrl: AppConfig.apiBaseUrl, token: auth?.accessToken) : null;
-  final session = api == null ? null : (SessionController(api: api, auth: auth)..start());
+  final api = ApiClient(baseUrl: AppConfig.apiBaseUrl, token: auth?.accessToken);
+  // El mapa sap qui és l'usuari per SharedPreferences `user_id`: la sessió hi
+  // desa l'id del backend (vegeu SessionController.writeMapUserId).
+  final session = SessionController(api: api, auth: auth, saveMapUserId: SessionController.writeMapUserId)
+    ..start();
+  // El mapa i el feed comparteixen el mateix repositori (i la seva memòria cau).
+  final incidents = ApiIncidentRepository(api);
   runApp(LleidaCivicApp(
     locale: locale,
     api: api,
     session: session,
-    // Amb backend, el mapa i el feed comparteixen les incidències (Tiger Data).
-    incidents: api != null ? ApiIncidentRepository(api) : LocalIncidentRepository(),
+    incidents: incidents,
+    pois: CombinedPoiRepository(base: OverpassPoiRepository(), userStore: ApiUserPoiStore(api)),
+    // El mapa en debug intenta pujar incidències d'exemple: l'adaptador les aparta.
+    mapIncidents: MapIncidentAdapter(incidents),
   ));
 }
 
@@ -47,15 +60,21 @@ class LleidaCivicApp extends StatelessWidget {
     required this.locale,
     required this.api,
     required this.incidents,
+    required this.pois,
     this.session,
     this.mapIncidents,
   });
 
   final LocaleController locale;
 
-  /// El client del backend, compartit per tots els repositoris (null = sense backend).
+  /// El client del backend, compartit per tots els repositoris (null = sense
+  /// backend, només als tests).
   final ApiClient? api;
   final IncidentRepository incidents;
+
+  /// Els punts del mapa: els d'OpenStreetMap més els contenidors que han
+  /// afegit els ciutadans (al backend, a través d'ApiUserPoiStore).
+  final PoiRepository pois;
 
   /// Les incidències del mapa, si no són les del feed (vegeu AppShell).
   final IncidentRepository? mapIncidents;
@@ -95,6 +114,7 @@ class LleidaCivicApp extends StatelessWidget {
           api: api,
           session: session,
           locale: locale,
+          hours: LocalHoursRepository(),
         ),
       ),
     );

@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 
 import '../models/incident.dart';
@@ -47,20 +45,25 @@ class IncidentCard extends StatelessWidget {
                 const Chip(label: Text('Exemple'), visualDensity: VisualDensity.compact),
             ]),
             const SizedBox(height: 4),
-            Text('${i.dateLabel} · ${i.isOpen ? 'oberta' : 'resolta'}',
+            Text('${i.dateLabel} · ${_statusLabel(i.status)}',
                 style: theme.textTheme.bodySmall),
             if (i.description.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(i.description),
             ],
-            // La foto: al dispositiu (bytes) o al backend (adreça).
-            if (_photoImage(i) case final image?) ...[
+            if (_photo(i) case final photo?) ...[
               const SizedBox(height: 8),
               GestureDetector(
-                onTap: () => _showPhoto(context, image),
+                onTap: () => _showPhoto(context, photo),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: Image(image: image, height: 160, width: double.infinity, fit: BoxFit.cover),
+                  child: Image(
+                    image: photo,
+                    height: 160,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+                  ),
                 ),
               ),
             ],
@@ -119,9 +122,16 @@ class IncidentCard extends StatelessWidget {
   static String _people(int n, String one, String many) =>
       n == 1 ? '1 persona $one' : '$n persones $many';
 
-  static ImageProvider? _photoImage(Incident i) {
-    if (i.photo case final Uint8List bytes) return MemoryImage(bytes);
-    if (i.photoUrl case final String url) return NetworkImage(url);
+  static String _statusLabel(IncidentStatus s) => switch (s) {
+        IncidentStatus.oberta => 'oberta',
+        IncidentStatus.enCurs => 'en curs',
+        IncidentStatus.resolta => 'resolta',
+      };
+
+  /// La foto desada al dispositiu o, si ve del backend, la del servidor.
+  static ImageProvider? _photo(Incident i) {
+    if (i.photo case final bytes?) return MemoryImage(bytes);
+    if (i.photoUrl case final url?) return NetworkImage(url);
     return null;
   }
 

@@ -6,13 +6,13 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../core/auth/login_prompt.dart';
-import '../core/auth/session_controller.dart';
+import '../core/config.dart';
 import '../data/association_members.dart';
 import '../data/deixalleria_mobil_2026.dart';
 import '../data/deixalleries_lleida.dart';
 import '../data/demo_incidents.dart';
 import '../data/hours_repository.dart';
+import '../features/feed/feed_style.dart';
 import '../data/incident_repository.dart';
 import '../data/poi_repository.dart';
 import '../data/user_identity.dart';
@@ -35,16 +35,11 @@ class MapScreen extends StatefulWidget {
     required this.repository,
     required this.incidents,
     required this.hours,
-    this.demoData = true,
     this.transcribe,
   });
   final PoiRepository repository;
   final IncidentRepository incidents;
   final HoursRepository hours;
-
-  /// Incidències d'exemple (només en local i en debug). Amb backend, mai:
-  /// es pujarien incidències falses a la base de dades real.
-  final bool demoData;
 
   /// Dictat per veu de la descripció (Gemini, via backend). Null = sense micròfon.
   final Transcribe? transcribe;
@@ -98,25 +93,14 @@ class _MapScreenState extends State<MapScreen> {
     });
   }
 
-  /// La sessió (només n'hi ha amb backend).
-  SessionController? get _session => SessionScope.maybeOf(context, listen: false);
-
-  /// Qui és l'usuari: amb backend, el de la sessió (null si és convidat);
-  /// sense backend, l'identificador anònim del dispositiu.
-  String? get _me => _session != null ? _session!.userId : _userId;
-
-  bool _isMine(Incident i) {
-    // authorId buit = guardada al dispositiu abans de tenir identitat.
-    if (i.authorId.isEmpty) return _session == null;
-    final me = _me;
-    return me != null && i.authorId == me;
-  }
+  /// authorId vacío = reportada antes de tener identidad; en el almacén
+  /// local solo puede ser de este dispositivo.
+  bool _isMine(Incident i) => i.authorId.isEmpty || i.authorId == _userId;
 
   /// Vota la incidencia de otro. Pulsar el mismo voto otra vez lo retira;
   /// pulsar el contrario lo cambia.
   Future<void> _vote(Incident i, Vote vote) async {
-    if (!ensureSignedIn(context)) return;
-    final me = _me;
+    final me = _userId;
     if (me == null || _isMine(i)) return;
     final newVote = i.voteOf(me) == vote ? null : vote;
     try {
@@ -174,8 +158,8 @@ class _MapScreenState extends State<MapScreen> {
       IncidentCard(
         incident: i,
         isMine: _isMine(i),
-        myVote: i.voteOf(_me),
-        onVote: _me == null && _session == null
+        myVote: i.voteOf(_userId),
+        onVote: _userId == null
             ? null
             : (vote) async {
                 await _vote(i, vote);
@@ -188,7 +172,7 @@ class _MapScreenState extends State<MapScreen> {
 
   Future<void> _loadIncidents() async {
     try {
-      if (widget.demoData) await DemoIncidents.seedIfNeeded(widget.incidents); // només debug
+      await DemoIncidents.seedIfNeeded(widget.incidents); // solo en debug
       final list = await widget.incidents.fetchAll();
       if (mounted) setState(() => _incidents = list);
     } catch (_) {
@@ -357,7 +341,6 @@ class _MapScreenState extends State<MapScreen> {
   /// en el mapa o, si no hay, en la posición GPS del usuario.
   /// Sin límite de distancia: se puede reportar desde cualquier lugar.
   Future<void> _reportIncident(Poi? poi, {LatLng? at}) async {
-    if (!ensureSignedIn(context)) return;
     final position = poi?.position ?? at ?? await _currentPosition();
     if (position == null || !mounted) return;
 
@@ -388,7 +371,7 @@ class _MapScreenState extends State<MapScreen> {
         .firstOrNull;
     if (existing != null) {
       // En lugar de duplicarla, se ofrece apoyar la que ya existe.
-      final canSupport = !_isMine(existing) && existing.voteOf(_me) != Vote.suport;
+      final canSupport = !_isMine(existing) && existing.voteOf(_userId) != Vote.suport;
       _snack(
         canSupport
             ? 'Ja està reportada. L\'has vist tu també?'
@@ -408,12 +391,11 @@ class _MapScreenState extends State<MapScreen> {
       createdAt: now,
       poiId: poi?.id,
       description: draft.description,
-      authorId: _me ?? '',
+      authorId: _userId ?? '',
       photo: draft.photo,
     );
     final Incident saved;
     try {
-      // El backend hi posa el seu id i l'adreça de la foto.
       saved = await widget.incidents.add(incident);
     } catch (e) {
       if (mounted) _snack('No s\'ha pogut desar: $e');
@@ -534,7 +516,7 @@ class _MapScreenState extends State<MapScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Lleida'),
+        title: const PaeriaBrand(title: 'Lleida', compact: true),
         actions: [
           IconButton(
             tooltip: 'Centrar a Lleida',
@@ -718,7 +700,7 @@ class _MapScreenState extends State<MapScreen> {
     final suggestion = HoursSuggestion(
       poiId: p.id,
       hours: hours,
-      authorId: _me ?? '',
+      authorId: _userId ?? '',
       createdAt: DateTime.now(),
     );
     try {
@@ -873,7 +855,7 @@ class _MapScreenState extends State<MapScreen> {
                 setSheet(() {});
               },
             ),
-            if (kDebugMode && widget.demoData)
+            if (kDebugMode && !AppConfig.useApi) // amb el backend, les dades d'exemple són allà
               ListTile(
                 leading: const Icon(Icons.science_outlined),
                 title: Text(_incidents.any((i) => i.isDemo)
