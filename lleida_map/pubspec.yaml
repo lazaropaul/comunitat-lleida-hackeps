@@ -25,6 +25,8 @@ dependencies:
   qr_flutter: ^4.1.0
   auth0_flutter: ^3.2.0
   flutter_map_marker_cluster: ^8.2.2
+  record: ^7.2.0
+  http_parser: ^4.1.2
 
 dev_dependencies:
   flutter_test:

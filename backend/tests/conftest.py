@@ -26,6 +26,7 @@ from app.db.session import get_session  # noqa: E402
 from app.main import app  # noqa: E402
 from app.services.ai import get_ai_client  # noqa: E402
 from app.services.storage import LocalPhotoStorage, get_storage  # noqa: E402
+from app.services.transcription import get_transcriber  # noqa: E402
 
 TEST_KID = "test-key-1"
 
@@ -154,6 +155,8 @@ async def client(db_session, verifier, storage):
     # Never the real Claude API, even with ANTHROPIC_API_KEY set: no key unless a test
     # installs a fake (tests/ai/conftest.py).
     app.dependency_overrides[get_ai_client] = lambda: None
+    # Never the real Gemini either: tests that need it install a fake transcriber.
+    app.dependency_overrides[get_transcriber] = lambda: None
     try:
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
             yield c

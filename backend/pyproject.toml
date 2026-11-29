@@ -9,6 +9,7 @@ dependencies = [
     "asyncpg>=0.32.0",
     "fastapi[standard]>=0.165.0",
     "geoalchemy2>=0.21.0",
+    "google-genai>=3.6.1",
     "pillow>=13.0.0",
     "pydantic-settings>=2.16.3",
     "pyjwt[crypto]>=2.15.1",

@@ -8,6 +8,7 @@ import '../../../l10n/l10n.dart';
 import '../../../location/location_service.dart';
 import '../../../models/incident.dart';
 import '../../../screens/report_incident_sheet.dart';
+import '../../../screens/voice_dictation_button.dart' show Transcribe;
 
 /// Reportar una incidència al carrer des del feed, amb el mateix formulari
 /// que el mapa. La ubicació es busca mentre l'usuari omple el formulari.
@@ -16,6 +17,7 @@ Future<Incident?> reportIncidentFromFeed(
   BuildContext context, {
   required IncidentRepository incidents,
   required String userId,
+  Transcribe? transcribe,
 }) async {
   final l = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
@@ -24,7 +26,7 @@ Future<Incident?> reportIncidentFromFeed(
   final draft = await showModalBottomSheet<IncidentDraft>(
     context: context,
     isScrollControlled: true,
-    builder: (_) => const ReportIncidentSheet(target: IncidentTarget.street),
+    builder: (_) => ReportIncidentSheet(target: IncidentTarget.street, transcribe: transcribe),
   );
   if (draft == null) return null;
 

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart' show MediaType;
 
 /// Retorna el token d'accés d'Auth0, o null si no s'ha iniciat sessió.
 typedef TokenProvider = Future<String?> Function();
@@ -21,6 +22,10 @@ class ApiException implements Exception {
 
   String get message => switch ((statusCode, code)) {
         (0, _) => 'No hi ha connexió amb el servidor',
+        (422, 'no_speech') => 'No s\'ha sentit res. Torna-ho a provar més a prop del micròfon',
+        (413, 'audio_too_large') => 'La nota de veu és massa llarga',
+        (503, 'transcription_unavailable') => 'El dictat per veu no està disponible ara mateix',
+        (502, 'transcription_failed') => 'No s\'ha pogut transcriure. Torna-ho a provar',
         (401, _) => 'Cal iniciar sessió',
         (403, 'onboarding_required') => 'Primer tria un nom d\'usuari',
         (403, _) => 'No tens permís per fer això',
@@ -102,13 +107,22 @@ class ApiClient {
       _send(() async => _http.delete(_uri(path), headers: await _headers()));
 
   /// Puja fitxers com a `multipart/form-data` (ex. fotos al camp `files`).
-  Future<dynamic> upload(String path, String field, List<(Uint8List, String)> files) async =>
+  /// Envia fitxers en un formulari multipart. [fields] són camps de text del
+  /// mateix formulari; [contentType], el tipus dels fitxers (si cal dir-lo).
+  Future<dynamic> upload(
+    String path,
+    String field,
+    List<(Uint8List, String)> files, {
+    Map<String, String> fields = const {},
+    MediaType? contentType,
+  }) async =>
       _send(() async {
         final request = http.MultipartRequest('POST', _uri(path))
           ..headers.addAll(await _headers())
+          ..fields.addAll(fields)
           ..files.addAll([
             for (final (bytes, filename) in files)
-              http.MultipartFile.fromBytes(field, bytes, filename: filename),
+              http.MultipartFile.fromBytes(field, bytes, filename: filename, contentType: contentType),
           ]);
         return http.Response.fromStream(await _http.send(request));
       });

@@ -14,6 +14,7 @@ from app.api.routes import (
     rewards,
     social,
     stats,
+    transcriptions,
     users,
 )
 
@@ -33,3 +34,4 @@ api_router.include_router(stats.router)
 api_router.include_router(points.router)
 api_router.include_router(rankings.router)
 api_router.include_router(rewards.router)
+api_router.include_router(transcriptions.router)

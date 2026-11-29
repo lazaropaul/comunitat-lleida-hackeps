@@ -27,6 +27,7 @@ import 'incident_card.dart';
 import 'legend_sheet.dart';
 import 'map_symbols.dart';
 import 'report_incident_sheet.dart';
+import 'voice_dictation_button.dart' show Transcribe;
 
 class MapScreen extends StatefulWidget {
   const MapScreen({
@@ -35,6 +36,7 @@ class MapScreen extends StatefulWidget {
     required this.incidents,
     required this.hours,
     this.demoData = true,
+    this.transcribe,
   });
   final PoiRepository repository;
   final IncidentRepository incidents;
@@ -43,6 +45,9 @@ class MapScreen extends StatefulWidget {
   /// Incidències d'exemple (només en local i en debug). Amb backend, mai:
   /// es pujarien incidències falses a la base de dades real.
   final bool demoData;
+
+  /// Dictat per veu de la descripció (Gemini, via backend). Null = sense micròfon.
+  final Transcribe? transcribe;
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -367,6 +372,7 @@ class _MapScreenState extends State<MapScreen> {
       builder: (_) => ReportIncidentSheet(
         target: target,
         placeName: poi?.title ?? (at != null ? 'Al punt triat al mapa' : null),
+        transcribe: widget.transcribe,
       ),
     );
     if (draft == null || !mounted) return;

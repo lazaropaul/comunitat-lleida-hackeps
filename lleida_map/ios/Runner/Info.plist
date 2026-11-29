@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Fem servir el micròfon perquè puguis dictar la descripció de les incidències.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Fem servir la càmera per adjuntar fotos a les incidències que reportes.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

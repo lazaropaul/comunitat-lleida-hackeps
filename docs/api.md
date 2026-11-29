@@ -77,6 +77,12 @@ Lists return `{"items": [...], "next_cursor": "..."}`. To load more, call the sa
 | GET | `/reports/map` | Optional | `bbox=minLng,minLat,maxLng,maxLat` for the visible area, plus the same filters as `/reports`. **Each pin is a full report** (type, `poi_id`, status, description, cover photo, author, votes, `my_vote`), so the map and its cards need only this request. If `truncated` is `true`, more reports exist: zoom in |
 | GET | `/reports/nearby` | Optional | `lat`, `lng`, `radius_m` (10–5000). Closest first, with `distance_m` |
 
+### Voice notes (speech to text)
+
+| Method | Path | Auth | Notes |
+|---|---|---|---|
+| POST | `/transcriptions` | Profile | Multipart: `audio` (≤ 2 MB: WAV, WebM, OGG, MP3, M4A/AAC or FLAC) and optional `language` (`ca`, `es`, `en`; default `ca`). Returns `{"text": "..."}`, transcribed by Google Gemini. The audio isn't stored. Errors: 413 `audio_too_large`, 415 `unsupported_audio`, 422 `audio_empty` / `no_speech`, 502 `transcription_failed`, 503 `transcription_unavailable` (no `GEMINI_API_KEY`) |
+
 ### City statistics (public)
 | Method | Path | Notes |
 |---|---|---|

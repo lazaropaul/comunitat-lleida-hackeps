@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../models/incident.dart';
 import 'camera_capture_screen.dart';
+import 'voice_dictation_button.dart';
 
 /// Lo que el usuario rellena al reportar.
 class IncidentDraft {
@@ -16,12 +17,15 @@ class IncidentDraft {
 /// Formulario de incidencia. Devuelve un [IncidentDraft] con Navigator.pop,
 /// o null si se cancela.
 class ReportIncidentSheet extends StatefulWidget {
-  const ReportIncidentSheet({super.key, required this.target, this.placeName});
+  const ReportIncidentSheet({super.key, required this.target, this.placeName, this.transcribe});
 
   final IncidentTarget target;
 
   /// Nombre del contenedor o parada; null = en la ubicación del usuario.
   final String? placeName;
+
+  /// Dictat per veu (Gemini, a través del backend). Null = sense micròfon.
+  final Transcribe? transcribe;
 
   @override
   State<ReportIncidentSheet> createState() => _ReportIncidentSheetState();
@@ -77,6 +81,17 @@ class _ReportIncidentSheetState extends State<ReportIncidentSheet> {
     super.dispose();
   }
 
+  /// Afegeix el text dictat al final del que ja hi hagués escrit.
+  void _appendDictation(String text) {
+    final current = _description.text.trimRight();
+    final joined = current.isEmpty ? text : '$current $text';
+    final value = joined.length > 1000 ? joined.substring(0, 1000) : joined;
+    _description.value = TextEditingValue(
+      text: value,
+      selection: TextSelection.collapsed(offset: value.length),
+    );
+  }
+
   bool get _canSend =>
       _type != null && (_type != IncidentType.altres || _description.text.trim().isNotEmpty);
 
@@ -108,13 +123,17 @@ class _ReportIncidentSheetState extends State<ReportIncidentSheet> {
           const SizedBox(height: 16),
           TextField(
             controller: _description,
-            maxLength: 200,
-            maxLines: 2,
+            // Un minut de dictat són unes 800–900 lletres (el backend n'accepta 2000).
+            maxLength: 1000,
+            minLines: 2,
+            maxLines: 5,
             decoration: InputDecoration(
               labelText: _type == IncidentType.altres ? 'Descripció' : 'Descripció (opcional)',
               border: const OutlineInputBorder(),
             ),
           ),
+          if (widget.transcribe case final transcribe?)
+            VoiceDictationButton(transcribe: transcribe, onText: _appendDictation),
           const SizedBox(height: 4),
           if (_photo case final photo?)
             Stack(

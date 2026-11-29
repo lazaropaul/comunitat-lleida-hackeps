@@ -4,6 +4,7 @@ import 'core/auth/login_prompt.dart';
 import 'core/auth/session_controller.dart';
 import 'core/locale_controller.dart';
 import 'data/api/api_client.dart';
+import 'data/api/api_transcriber.dart';
 import 'data/api/api_feed_repository.dart';
 import 'data/api/api_gamification_repository.dart';
 import 'data/hours_repository.dart';
@@ -16,6 +17,7 @@ import 'features/account/signed_out_screen.dart';
 import 'l10n/l10n.dart';
 import 'features/feed/screens/report_from_feed.dart';
 import 'screens/map_screen.dart';
+import 'screens/voice_dictation_button.dart' show Transcribe;
 
 /// Navegació principal: Mapa · Comunitat (feed) · Perfil.
 class AppShell extends StatefulWidget {
@@ -52,6 +54,17 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   late final FeedController _feed;
   late final IncidentRepository _mapIncidents;
+
+  /// Dictat per veu: el backend passa la nota a Gemini. Sense backend, res.
+  Transcribe? get _transcribe {
+    final api = widget.api;
+    if (api == null) return null;
+    final transcriber = ApiTranscriber(api);
+    return (wav) => transcriber.transcribe(
+          wav,
+          language: Localizations.localeOf(context).languageCode,
+        );
+  }
   final _hours = LocalHoursRepository();
   late final IncidentRepository _feedIncidents;
   int _tab = 1;
@@ -120,7 +133,12 @@ class _AppShellState extends State<AppShell> {
     if (!ensureSignedIn(context)) return;
     final me = _session != null ? _session!.userId : _feed.myId;
     if (me == null) return;
-    final incident = await reportIncidentFromFeed(context, incidents: _feedIncidents, userId: me);
+    final incident = await reportIncidentFromFeed(
+      context,
+      incidents: _feedIncidents,
+      userId: me,
+      transcribe: _transcribe,
+    );
     if (incident != null && mounted) setState(() => _mapVersion++);
   }
 
@@ -186,6 +204,7 @@ class _AppShellState extends State<AppShell> {
             // Els horaris aportats encara no són al backend: es queden al dispositiu.
             hours: _hours,
             demoData: widget.api == null,
+            transcribe: _transcribe,
           ),
           FeedScreen(
             controller: _feed,

@@ -60,6 +60,11 @@ class Settings(BaseSettings):
     # Optional: without it the API is never called and the rule-based texts are used.
     anthropic_api_key: str | None = Field(default=None, repr=False)
 
+    # Google Gemini, for speech to text: the app's dictated incident descriptions.
+    # Optional: without a key POST /transcriptions answers 503 and the app hides the mic.
+    gemini_api_key: str | None = Field(default=None, repr=False)
+    gemini_model: str = "gemini-2.5-flash"
+
     @field_validator("database_url")
     @classmethod
     def normalize_database_url(cls, value: str) -> str:
@@ -78,10 +83,10 @@ class Settings(BaseSettings):
             url = url.set(query=query)
         return url.render_as_string(hide_password=False)
 
-    @field_validator("anthropic_api_key")
+    @field_validator("anthropic_api_key", "gemini_api_key")
     @classmethod
     def empty_key_is_none(cls, value: str | None) -> str | None:
-        # ANTHROPIC_API_KEY= (empty, as in .env.example) means "not configured".
+        # An empty key (ANTHROPIC_API_KEY=, GEMINI_API_KEY=) means "not configured".
         value = (value or "").strip()
         return value or None
 
