@@ -11,6 +11,8 @@ from pydantic import (
     StringConstraints,
 )
 
+from app.schemas.points import ActivityStats
+
 # Same rule as the database CHECK on users.username (lowercase, 3-30 chars).
 USERNAME_PATTERN = r"^[a-z0-9_.]{3,30}$"
 
@@ -96,3 +98,8 @@ class ProfileResponse(UserProfile):
     is_me: bool
     is_following: bool = Field(description="You follow them")
     follows_you: bool = Field(description="They follow you")
+    # The same numbers GET /me/points and GET /me/stats/weekly give this user.
+    points: int = Field(description="Everything earned, including the welcome points")
+    level: int = Field(description="1 to 5")
+    streak_days: int
+    week_stats: ActivityStats = Field(description="The last 7 days, including today")

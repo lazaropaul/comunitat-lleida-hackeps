@@ -9,8 +9,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from app.api.pagination import Cursor, paginate
+from app.core import clock
 from app.models import ActivityEvent, Follow, Report, User
 from app.schemas.user import ProfileResponse, UserProfile, UserSummary
+from app.services.points import active_days, earned_points
+from app.services.points_engine import level_for, madrid_day, streak_state
+from app.services.wrap import weekly_stats
 
 
 async def get_user_by_username_or_404(session: AsyncSession, username: str) -> User:
@@ -87,6 +91,10 @@ async def get_profile(session: AsyncSession, user: User, viewer: User | None) ->
             )
         )
     ).one()
+    # Three indexed queries on the ledger, as /me/points and /me/stats/weekly do.
+    points = await earned_points(session, user.id)
+    today = madrid_day(clock.utcnow())
+    streak = streak_state(await active_days(session, user.id, today), today)
 
     return ProfileResponse(
         **UserProfile.model_validate(user).model_dump(),
@@ -96,6 +104,10 @@ async def get_profile(session: AsyncSession, user: User, viewer: User | None) ->
         is_me=viewer_id == user.id,
         is_following=counts.is_following,
         follows_you=counts.follows_you,
+        points=points,
+        level=level_for(points),
+        streak_days=streak.days,
+        week_stats=await weekly_stats(session, user.id),
     )
 
 
