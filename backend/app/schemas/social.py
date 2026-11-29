@@ -41,9 +41,18 @@ class CommentCreate(BaseModel):
     body: CommentBody
 
 
+class CommentUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    body: CommentBody
+
+
 class CommentOut(BaseModel):
     id: uuid.UUID
     body: str
     created_at: datetime
+    edited_at: datetime | None = Field(description="When the author last edited it, or null")
+    is_official: bool = Field(description="Written by city hall staff: pin and highlight it")
     author: AuthorSummary
+    can_edit: bool = Field(description="You wrote it")
     can_delete: bool = Field(description="You wrote it, it's on your report, or you moderate")

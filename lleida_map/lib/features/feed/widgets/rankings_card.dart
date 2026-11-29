@@ -93,8 +93,11 @@ class _RankingsCardState extends State<RankingsCard> {
     final l = context.l10n;
     final theme = Theme.of(context);
     final meIdx = list.indexWhere((n) => n.user.id == widget.myId);
-    final String hint;
-    if (meIdx <= 0) {
+    // Sense sessió (o sense punts) no hi surts: llavors no hi ha cap missatge.
+    final String? hint;
+    if (meIdx < 0) {
+      hint = null;
+    } else if (meIdx == 0) {
       hint = city ? l.youAreFirstCity : l.youAreFirst;
     } else {
       final gap = list[meIdx - 1].points - list[meIdx].points + 1;
@@ -121,18 +124,20 @@ class _RankingsCardState extends State<RankingsCard> {
             highlighted: n.user.id == widget.myId,
             onTap: n.user.id == widget.myId ? null : () => widget.onOpenUser?.call(n.user.id),
           ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            Icon(Icons.trending_up, size: 18, color: theme.colorScheme.primary),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(hint,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w600)),
-            ),
-          ],
-        ),
+        if (hint != null) ...[
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Icon(Icons.trending_up, size: 18, color: theme.colorScheme.primary),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(hint,
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w600)),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }

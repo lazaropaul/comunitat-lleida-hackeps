@@ -13,7 +13,6 @@ Deployment is automated. After a one-time setup (about 30 minutes), **every push
                 Flutter web + Caddy → edge image ─┴─► GitHub Container Registry
   3. Deploy     SSH → server: write config from secrets, start new images,
                 wait for health over HTTPS ─► OK: done │ fails: roll back + red run
-  4. Android    flutter build apk → GitHub release "android-latest"
  ─────────────────────────────────────────────────────────────────────────────────────────
      │
      ▼
@@ -30,7 +29,7 @@ Deployment is automated. After a one-time setup (about 30 minutes), **every push
 | Database migrations | ✅ Run when the API container starts |
 | HTTPS certificates | ✅ Caddy gets and renews them |
 | Rollback when a deploy is unhealthy | ✅ `deploy/deploy.sh` |
-| Android APK | ✅ The `android-latest` GitHub release |
+| Android APK | ❌ Manual: `flutter build apk` (section 5) |
 | iOS | ❌ Manual: needs a Mac and Apple signing (section 5) |
 | Accounts, DNS, secrets, preparing the server | Once, by hand (section 1) |
 
@@ -72,23 +71,36 @@ On GitHub, go to **Settings → Environments → New environment** and name it `
 | Secret | `SSH_PRIVATE_KEY` | The contents of `lleida_deploy`, the private key. Then delete the file from your computer |
 | Secret | `SSH_KNOWN_HOSTS` | The output of `ssh-keyscan` |
 | Secret | `DATABASE_URL` | The Tiger connection string (`postgres://…?sslmode=require`) |
+| Secret | `QR_SECRET` | Signs the bus stop and shop QR codes: `python -c 'import secrets; print(secrets.token_hex(32))'`. Changing it invalidates every printed code |
 | Variable | `SSH_HOST` | The server's IP |
 | Variable | `API_DOMAIN` | `api.example.com` |
 | Variable | `APP_DOMAIN` | `app.example.com` |
 | Variable | `AUTH0_DOMAIN` | `your-tenant.eu.auth0.com` |
 | Variable | `AUTH0_AUDIENCE` | `https://api.comunitat-lleida` |
 | Variable | `AUTH0_WEB_CLIENT_ID` | The Client ID of the Auth0 SPA |
-| Variable | `AUTH0_NATIVE_CLIENT_ID` | The Client ID of the Auth0 Native app |
 
 Optional, but recommended: under **Settings → Branches**, protect `main` so it requires pull requests and a passing **CI** check.
+
+**No server yet?** Leave `SSH_HOST` unset. The **Deploy to the server** job is then skipped with a notice instead of failing, while CI and the image builds still run. Without `API_DOMAIN`, the web app is built without a backend and use their sample data.
 
 ### 1.4 First deploy
 Push to `main`, or open **Actions → Deploy → Run workflow**. When it goes green:
 - `https://api.example.com/health` returns `"database": "ok"`.
 - `https://app.example.com` loads the app, or a placeholder page if the app isn't on `main` yet.
-- The APK is available at `https://github.com/<owner>/<repo>/releases/tag/android-latest`.
 
 If a value is missing, the deploy job stops at **Check the configuration** and lists the missing names.
+
+### 1.5 Web app on Cloudflare Workers (alternative to the server's web app)
+Cloudflare builds the web app itself through its Git integration (Worker → **Settings → Build**). It deploys production when `main` changes, and builds every other branch as a preview, with the link posted as a comment on the PR. The build variables (`API_BASE_URL`, `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID` of the SPA, `AUTH0_AUDIENCE`) live in Cloudflare, not in GitHub.
+
+| Setting | Value |
+|---|---|
+| Root directory | `lleida_map` |
+| Build command | `git clone https://github.com/flutter/flutter.git -b stable --depth 1 $HOME/flutter && export PATH="$HOME/flutter/bin:$PATH" && flutter config --no-analytics && flutter pub get && flutter build web --release --dart-define=API_BASE_URL=$API_BASE_URL --dart-define=AUTH0_DOMAIN=$AUTH0_DOMAIN --dart-define=AUTH0_CLIENT_ID=$AUTH0_CLIENT_ID --dart-define=AUTH0_AUDIENCE=$AUTH0_AUDIENCE` |
+| Deploy command | `npx wrangler deploy --assets=./build/web --name=comunitat-lleida --compatibility-date=2026-11-01` |
+| Non-production branch deploy command | `npx wrangler versions upload --assets=./build/web --name=comunitat-lleida --compatibility-date=2026-11-01` |
+
+Branches without `lleida_map/` fail to build there. Add the Worker's address to the SPA in Auth0 and to the backend's allowed origins.
 
 ---
 
@@ -117,7 +129,7 @@ The pipeline builds the app with `--dart-define-from-file`, passing these keys:
 |---|---|
 | `API_BASE_URL` | `https://<API_DOMAIN>` |
 | `AUTH0_DOMAIN` | `AUTH0_DOMAIN` |
-| `AUTH0_CLIENT_ID` | The SPA's Client ID for the web build, the Native app's for the APK |
+| `AUTH0_CLIENT_ID` | The SPA's Client ID for the web build, the Native app's for Android and iOS |
 | `AUTH0_AUDIENCE` | `AUTH0_AUDIENCE` |
 
 The app reads them with `String.fromEnvironment`. Code work still needed in `lleida_map/` before it uses the backend:
@@ -147,7 +159,7 @@ The app reads them with `String.fromEnvironment`. Code work still needed in `lle
 
    Photo URLs come back relative (`/media/…`), so put `Config.apiBaseUrl` in front. The whole API is in [api.md](api.md).
 
-The web app is only deployed once `lleida_map/` is on `main`. Until then, `app.example.com` shows a placeholder page and the Android job is skipped.
+The web app is only deployed once `lleida_map/` is on `main`. Until then, `app.example.com` shows a placeholder page.
 
 ## 4. Running things locally
 
@@ -164,9 +176,17 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000 \
   --dart-define=AUTH0_DOMAIN=... --dart-define=AUTH0_CLIENT_ID=...
 ```
 
-## 5. iOS (manual)
+## 5. Mobile apps (manual)
 
-On a Mac, inside `lleida_map/`:
+**Android**, inside `lleida_map/`. `AUTH0_DOMAIN` is also needed as an environment variable, for the login callback:
+```bash
+AUTH0_DOMAIN=... flutter build apk --release --dart-define=API_BASE_URL=https://api.example.com \
+  --dart-define=AUTH0_DOMAIN=... --dart-define=AUTH0_CLIENT_ID=<native client id> \
+  --dart-define=AUTH0_AUDIENCE=https://api.comunitat-lleida
+```
+The APK is written to `build/app/outputs/flutter-apk/app-release.apk`.
+
+**iOS**, on a Mac, inside `lleida_map/`:
 ```bash
 flutter build ipa --release --dart-define=API_BASE_URL=https://api.example.com \
   --dart-define=AUTH0_DOMAIN=... --dart-define=AUTH0_CLIENT_ID=<native client id> \

@@ -5,6 +5,7 @@ import '../feed_style.dart';
 import '../gamification/points_engine.dart';
 import '../models/civic_action.dart';
 import '../state/feed_controller.dart';
+import '../widgets/action_feedback.dart';
 import 'qr_scan_screen.dart';
 import 'share_stats_sheet.dart';
 
@@ -61,7 +62,7 @@ Future<void> showLogActionSheet(
               option(Icons.recycling, const Color(0xFF2E7D32), l.logRecycle,
                   PointsEngine.basePoints[CivicActionType.recycle], () {
                 Navigator.pop(sheetContext);
-                controller.registerAction(CivicActionType.recycle);
+                registerWithFeedback(context, controller, CivicActionType.recycle);
               }),
               option(Icons.directions_bus, const Color(0xFFD32F2F), l.logBus,
                   PointsEngine.basePoints[CivicActionType.publicTransport], () {

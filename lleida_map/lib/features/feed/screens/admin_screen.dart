@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../data/api/api_client.dart';
 import '../../../l10n/l10n.dart';
 import '../../../screens/camera_capture_screen.dart';
 import '../feed_style.dart';
@@ -203,8 +204,17 @@ class _RespondSheetState extends State<_RespondSheet> {
     final message = _text.text.trim();
     if (!_canSend) return;
     setState(() => _sending = true);
-    await widget.controller
-        .respondAsCityHall(widget.post, _stage, message, photo: _needsPhoto ? _photo : null);
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.actionFailed;
+    try {
+      await widget.controller
+          .respondAsCityHall(widget.post, _stage, message, photo: _needsPhoto ? _photo : null);
+    } catch (e) {
+      // P. ex. 403 si el compte no té el permís de l'Ajuntament.
+      if (mounted) setState(() => _sending = false);
+      messenger.showSnackBar(SnackBar(content: Text(e is ApiException ? e.message : failed)));
+      return;
+    }
     if (mounted) Navigator.pop(context, true);
   }
 

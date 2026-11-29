@@ -10,3 +10,5 @@ from enum import StrEnum
 class Permission(StrEnum):
     # Change any report's status (open → in_progress → resolved) and moderate content.
     REPORTS_MODERATE = "reports:moderate"
+    # Shop staff: mark a customer's reward voucher as used.
+    VOUCHERS_VALIDATE = "vouchers:validate"

@@ -85,6 +85,14 @@ class Vote(StrEnum):
     NO_SUPPORT = "no_support"
 
 
+class ShareKind(StrEnum):
+    """What a share post shows. The app draws the card from `payload`."""
+
+    STATS = "stats"  # the app's ActivityStats
+    WRAP = "wrap"  # the monthly wrap
+    ACHIEVEMENT = "achievement"
+
+
 class EventType(StrEnum):
     REPORT_CREATED = "report_created"
     LIKED = "liked"  # a support vote
@@ -92,6 +100,51 @@ class EventType(StrEnum):
     COMMENTED = "commented"
     STATUS_CHANGED = "status_changed"
     FOLLOWED = "followed"
+
+
+class CivicActionType(StrEnum):
+    """Actions that earn points: the app's CivicActionType names in snake_case."""
+
+    REPORT = "report"
+    CONFIRM_REPORT = "confirm_report"
+    REPORT_RESOLVED = "report_resolved"
+    RECYCLE = "recycle"
+    PUBLIC_TRANSPORT = "public_transport"
+    WALK = "walk"
+    LOCAL_SHOP = "local_shop"
+    SHARE_STATS = "share_stats"
+
+
+class PlaceKind(StrEnum):
+    """Places with a QR code. The value is the `<kind>` in `lleida:<kind>:<id>:<sig>`."""
+
+    BUS = "bus"
+    COMERC = "comerc"
+
+
+class RewardKind(StrEnum):
+    FOOD = "food"
+    CULTURE = "culture"
+    SPORT = "sport"
+    SHOP = "shop"
+    TRANSPORT = "transport"
+
+
+class CitizenProfile(StrEnum):
+    """The kinds of citizen a report's perspectives talk about (the app's CitizenProfile)."""
+
+    NEIGHBOUR = "neighbour"
+    YOUTH = "youth"
+    SHOPKEEPER = "shopkeeper"
+    NIGHT_WOMAN = "night_woman"
+    ELDERLY = "elderly"
+
+
+class AISource(StrEnum):
+    """Who wrote a generated text: Claude, or the rules used without it."""
+
+    AI = "ai"
+    RULES = "rules"
 
 
 def sql_in_list(enum: type[StrEnum]) -> str:

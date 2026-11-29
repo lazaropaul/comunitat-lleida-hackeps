@@ -7,6 +7,7 @@ export 'feed_style.dart';
 export 'data/feed_repository.dart';
 export 'data/gamified_incident_repository.dart';
 export 'gamification/points_engine.dart';
+export 'models/action_outcome.dart';
 export 'models/civic_action.dart';
 export 'models/monthly_wrap.dart';
 export 'models/official_update.dart';

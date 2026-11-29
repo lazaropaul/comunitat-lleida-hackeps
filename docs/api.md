@@ -86,6 +86,17 @@ Lists return `{"items": [...], "next_cursor": "..."}`. To load more, call the sa
 | GET | `/stats/neighborhoods` | Ranked by open reports |
 | GET | `/stats/resolution` | Median and average hours to resolve, per category |
 
+### More endpoints, by area
+Each guide has the endpoints, shapes, rules and error codes of its area:
+
+| Guide | What's in it |
+|---|---|
+| [api-social.md](api-social.md) | Users' `neighborhood`, `/users/by-id/{id}`, `/users/active`, editing comments and official comments, **city hall's official updates** (`updates` on every report), **share posts**, and **`/posts`**, the app's feed mixing reports and shares |
+| [api-points.md](api-points.md) | **Points** (`civic_actions` ledger, automatic awards, streaks, the daily challenge), `/actions`, `/me/points`, weekly stats, the monthly wrap, **rankings**, **rewards and vouchers**, and **signed QR codes** of bus stops and shops |
+| [api-ai.md](api-ai.md) | **Perspectives** ("how it affects each person") per report and the monthly wrap's archetype, generated with Claude, with rule-based texts when there's no `ANTHROPIC_API_KEY` |
+
+Permissions in the Auth0 token: `reports:moderate` (city hall staff: official updates, status changes, QR codes for printing) and `vouchers:validate` (shop staff: marking vouchers as used).
+
 ## Values
 
 - **incident_type** (the app's `IncidentType` names): `contenidorPle`, `contenidorTrencat`, `residusFora`, `paradaMalmesa`, `paradaSenseInfo`, `calcada`, `enllumenat`, `abocament`, `altres`

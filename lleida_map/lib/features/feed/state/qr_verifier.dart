@@ -45,7 +45,8 @@ class QrVerifier {
     if (voucher != null) return QrVerification(QrCheck.voucher, voucherCode: voucher);
 
     final place = QrPlace.parse(raw);
-    if (place == null || place.location == null || (expected != null && place.action != expected)) {
+    // Un codi signat d'un lloc que el mòbil no té al registre el comprova el servidor.
+    if (place == null || (place.location == null && !place.signed) || (expected != null && place.action != expected)) {
       return QrVerification(QrCheck.wrongCode, place: place);
     }
 
@@ -54,10 +55,14 @@ class QrVerifier {
       return QrVerification(QrCheck.alreadyUsed, place: place);
     }
 
-    final here = simulatedAt ?? await locate();
-    if (here == null) return QrVerification(QrCheck.noLocation, place: place);
-    final distance = const Distance().as(LengthUnit.Meter, here, place.location!);
-    if (distance > maxDistance) return QrVerification(QrCheck.tooFar, place: place, distance: distance);
+    final target = place.location;
+    double? distance;
+    if (target != null) {
+      final here = simulatedAt ?? await locate();
+      if (here == null) return QrVerification(QrCheck.noLocation, place: place);
+      distance = const Distance().as(LengthUnit.Meter, here, target);
+      if (distance > maxDistance) return QrVerification(QrCheck.tooFar, place: place, distance: distance);
+    }
 
     await _markUsed(place);
     return QrVerification(QrCheck.ok, place: place, distance: distance);

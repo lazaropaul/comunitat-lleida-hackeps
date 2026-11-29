@@ -1,11 +1,17 @@
+import logging
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
+
+logger = logging.getLogger(__name__)
+
+# Only for development: anyone with the source code can sign QR codes with it.
+DEV_QR_SECRET = "dev-only-qr-secret-change-me"
 
 
 class Settings(BaseSettings):
@@ -46,6 +52,14 @@ class Settings(BaseSettings):
     # Comma-separated list of allowed CORS origins ("*" while developing).
     cors_origins: str = "*"
 
+    # Signs the QR codes of bus stops and shops (HMAC-SHA256). Changing it invalidates
+    # every printed code. Required in production.
+    qr_secret: str = DEV_QR_SECRET
+
+    # Claude API key for the AI texts (report perspectives, the wrap's archetype).
+    # Optional: without it the API is never called and the rule-based texts are used.
+    anthropic_api_key: str | None = Field(default=None, repr=False)
+
     @field_validator("database_url")
     @classmethod
     def normalize_database_url(cls, value: str) -> str:
@@ -64,11 +78,30 @@ class Settings(BaseSettings):
             url = url.set(query=query)
         return url.render_as_string(hide_password=False)
 
+    @field_validator("anthropic_api_key")
+    @classmethod
+    def empty_key_is_none(cls, value: str | None) -> str | None:
+        # ANTHROPIC_API_KEY= (empty, as in .env.example) means "not configured".
+        value = (value or "").strip()
+        return value or None
+
     @field_validator("auth0_domain")
     @classmethod
     def normalize_auth0_domain(cls, value: str) -> str:
         # Accept "https://tenant.eu.auth0.com/" as well as "tenant.eu.auth0.com".
         return value.removeprefix("https://").removeprefix("http://").rstrip("/")
+
+    @model_validator(mode="after")
+    def check_qr_secret(self) -> "Settings":
+        if self.qr_secret in ("", DEV_QR_SECRET):
+            if self.environment == "production":
+                raise ValueError(
+                    "QR_SECRET is required when ENVIRONMENT=production. Generate one with "
+                    "`python -c 'import secrets; print(secrets.token_hex(32))'`."
+                )
+            logger.warning("QR_SECRET is not set: using the development default.")
+            self.qr_secret = DEV_QR_SECRET
+        return self
 
     @property
     def auth0_issuer(self) -> str:

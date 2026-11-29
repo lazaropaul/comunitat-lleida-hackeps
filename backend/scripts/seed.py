@@ -1,5 +1,6 @@
 """Fill the database with demo data: users, follows, ~120 reports, likes, comments,
-status changes and placeholder photos, spread over the last 60 days.
+status changes and placeholder photos, spread over the last 60 days. The social part
+(neighbourhoods, official updates, share posts) is in seed_social.py.
 
     uv run python scripts/seed.py            # add demo data (fails if it already exists)
     uv run python scripts/seed.py --reset    # remove demo data, then add it again
@@ -41,6 +42,8 @@ from app.models import (  # noqa: E402
 )
 from app.services.reports import make_point  # noqa: E402
 from app.services.storage import LocalPhotoStorage  # noqa: E402
+from scripts import seed_points  # noqa: E402
+from scripts.seed_social import clear_social, seed_social  # noqa: E402
 
 SEED_PREFIX = "seed|"
 DAYS = 60
@@ -260,6 +263,7 @@ async def clear(storage: LocalPhotoStorage) -> None:
         users = select(User.id).where(User.auth0_sub.like(f"{SEED_PREFIX}%"))
         reports = select(Report.id).where(Report.author_id.in_(users))
         report_ids = (await conn.execute(reports)).scalars().all()
+        await clear_social(conn, users)
         await conn.execute(
             delete(ActivityEvent).where(
                 or_(
@@ -476,6 +480,15 @@ async def seed(storage: LocalPhotoStorage, with_photos: bool) -> None:
                 )
                 totals["photos"] += 1
 
+        await seed_social(
+            session,
+            users=users,
+            staff=staff,
+            events=events,
+            neighborhoods=[n[0] for n in NEIGHBORHOODS],
+            now=now,
+            rng=rng,
+        )
         session.add_all(events)
         await session.commit()
 
@@ -498,9 +511,11 @@ async def main() -> None:
     storage = LocalPhotoStorage(get_settings().media_dir)
     try:
         if args.clear or args.reset:
+            await seed_points.clear()
             await clear(storage)
         if not args.clear:
             await seed(storage, with_photos=not args.no_photos)
+            await seed_points.seed()
         await refresh_aggregate()
         print("Statistics refreshed.")
     finally:

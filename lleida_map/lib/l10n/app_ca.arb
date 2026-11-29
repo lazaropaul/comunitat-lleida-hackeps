@@ -781,5 +781,58 @@
   "adminProofCamera": "Fes una foto",
   "adminProofGallery": "Galeria",
   "adminProofRemove": "Treu la foto",
-  "adminPhotoError": "No s'ha pogut obtenir la foto"
+  "adminPhotoError": "No s'ha pogut obtenir la foto",
+  "challengeWalk": "Camina {goal} trams de 2.000 passos",
+  "@challengeWalk": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeShop": "Compra {goal} vegades al comerç del barri",
+  "@challengeShop": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeShare": "Comparteix la teva setmana",
+  "perspectivesAiHint": "Generat amb IA",
+  "@perspectivesAiHint": {
+    "description": "Sota les perspectives, quan les ha escrit la IA del backend"
+  },
+  "qrNoCameraNoDemo": "No es pot obrir la càmera. Dona-li permís per escanejar el QR.",
+  "voucherUsed": "Ja utilitzat",
+  "voucherExpired": "Caducat",
+  "signIn": "Inicia sessió",
+  "signOut": "Tanca la sessió",
+  "signedInAs": "Has iniciat sessió com a @{username}",
+  "@signedInAs": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "loginRequired": "Inicia sessió per fer-ho",
+  "loginUnavailable": "Aquesta versió de l'app no té l'inici de sessió configurat",
+  "signInFailed": "No s'ha pogut iniciar la sessió. Torna-ho a provar.",
+  "guestName": "veí",
+  "signedOutTitle": "Uneix-te a la comunitat",
+  "signedOutBody": "Inicia sessió per reportar incidències, donar-hi suport, comentar, seguir els teus veïns i guanyar punts. Sense compte, pots mirar el mapa i el feed.",
+  "onboardingTitle": "Et donem la benvinguda!",
+  "onboardingSubtitle": "Tria com et veuran els teus veïns.",
+  "onboardingUsername": "Nom d'usuari",
+  "onboardingUsernameHelp": "De 3 a 30 caràcters: lletres, números, _ i .",
+  "onboardingUsernameInvalid": "Només lletres sense accents, números, _ i . (de 3 a 30)",
+  "onboardingUsernameTaken": "Aquest nom d'usuari ja és d'algú altre",
+  "onboardingDisplayName": "Nom (opcional)",
+  "onboardingNeighborhood": "El teu barri",
+  "onboardingNeighborhoodHelp": "Per veure què passa a prop teu i sumar al rànquing del barri",
+  "onboardingNeighborhoodNone": "Prefereixo no dir-ho",
+  "onboardingStart": "Comença",
+  "onboardingFailed": "No s'ha pogut desar el perfil. Torna-ho a provar.",
+  "actionFailed": "No s'ha pogut desar. Torna-ho a provar."
 }

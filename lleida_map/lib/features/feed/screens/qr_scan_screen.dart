@@ -3,6 +3,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../../core/config.dart';
 import '../../../l10n/l10n.dart';
 import '../../../location/location_service.dart';
 import '../feed_style.dart';
@@ -11,6 +12,7 @@ import '../models/civic_action.dart';
 import '../models/qr_place.dart';
 import '../state/feed_controller.dart';
 import '../state/qr_verifier.dart';
+import '../widgets/action_feedback.dart';
 
 /// Què ha tornat l'escàner: el text del QR i si era una simulació de la demo.
 class QrScan {
@@ -21,7 +23,8 @@ class QrScan {
 }
 
 /// Obre l'escàner per verificar una acció (bus o comerç) i en suma els punts.
-/// Amb QR vàlid i al lloc, els punts base es doblen; sense QR es registra igualment.
+/// Amb QR vàlid i al lloc, els punts base es doblen; sense QR es registra
+/// igualment (menys el comerç amb backend, que el demana sempre).
 Future<void> verifyWithQr(BuildContext context, FeedController controller, CivicActionType action) =>
     _scanAndReward(context, controller, action);
 
@@ -29,6 +32,9 @@ Future<void> verifyWithQr(BuildContext context, FeedController controller, Civic
 Future<void> openQrReader(BuildContext context, FeedController controller) =>
     _scanAndReward(context, controller, null);
 
+/// Primer es comprova al mòbil (ubicació i que no s'hagi fet servir fa poc) i
+/// després el codi s'envia tal qual: amb backend, el servidor en comprova la
+/// signatura i en dona el nom del lloc.
 Future<void> _scanAndReward(BuildContext context, FeedController controller, CivicActionType? action) async {
   final scan = await Navigator.of(context).push<QrScan>(MaterialPageRoute(
     fullscreenDialog: true,
@@ -40,7 +46,7 @@ Future<void> _scanAndReward(BuildContext context, FeedController controller, Civ
   void say(String text) => messenger.showSnackBar(SnackBar(content: Text(text)));
 
   if (scan.raw.isEmpty) {
-    if (action != null) await controller.registerAction(action);
+    if (action != null) await registerWithFeedback(context, controller, action);
     return;
   }
 
@@ -50,11 +56,13 @@ Future<void> _scanAndReward(BuildContext context, FeedController controller, Civ
   final v = await QrVerifier(locate: _currentPosition)
       .check(scan.raw, expected: action, simulatedAt: simulatedAt);
   messenger.hideCurrentSnackBar();
+  if (!context.mounted) return;
 
   switch (v.result) {
     case QrCheck.ok:
-      await controller.registerAction(v.place!.action, verified: true);
-      say(l.qrVerifiedAt(v.place!.name));
+      final place = v.place!;
+      final outcome = await registerWithFeedback(context, controller, place.action, qrCode: scan.raw.trim());
+      if (outcome != null && outcome.verified) say(l.qrVerifiedAt((outcome.place ?? place).name));
     case QrCheck.voucher:
       say(l.qrIsVoucher(v.voucherCode!));
     case QrCheck.wrongCode:
@@ -161,7 +169,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
                           children: [
                             const Icon(Icons.no_photography_outlined, color: Colors.white70, size: 40),
                             const SizedBox(height: 12),
-                            Text(l.qrNoCamera,
+                            Text(AppConfig.useApi ? l.qrNoCameraNoDemo : l.qrNoCamera,
                                 textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
                           ],
                         ),
@@ -213,14 +221,17 @@ class _QrScanScreenState extends State<QrScanScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    // A la demo no hi ha QR enganxats a les parades: es pot simular.
-                    FilledButton.tonalIcon(
-                      onPressed: () => _finish(_isBus ? QrPlace.demoBus : QrPlace.demoShop, simulated: true),
-                      icon: const Icon(Icons.qr_code_2),
-                      label: Text(l.qrSimulate),
-                    ),
+                    // A la demo sense backend no hi ha QR enganxats a les parades: es
+                    // pot simular. Amb backend no: el mòbil no pot signar codis.
+                    if (!AppConfig.useApi)
+                      FilledButton.tonalIcon(
+                        onPressed: () => _finish(_isBus ? QrPlace.demoBus : QrPlace.demoShop, simulated: true),
+                        icon: const Icon(Icons.qr_code_2),
+                        label: Text(l.qrSimulate),
+                      ),
                     const SizedBox(height: 4),
-                    if (action != null)
+                    // El servidor no dona punts de comerç sense el QR.
+                    if (action != null && (_isBus || !AppConfig.useApi))
                       TextButton(onPressed: () => _finish(''), child: Text(l.qrSkip(base))),
                   ],
                 ),

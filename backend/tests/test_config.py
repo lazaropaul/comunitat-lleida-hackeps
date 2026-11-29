@@ -18,3 +18,12 @@ def test_asyncpg_url_is_left_alone():
 def test_cors_origin_list():
     settings = Settings(database_url="postgresql+asyncpg://u:p@h/d", cors_origins="a.com, b.com,")
     assert settings.cors_origin_list == ["a.com", "b.com"]
+
+
+def test_anthropic_key_is_optional():
+    url = "postgresql+asyncpg://u:p@h/d"
+    assert Settings(database_url=url, anthropic_api_key=None).anthropic_api_key is None
+    assert Settings(database_url=url, anthropic_api_key="  ").anthropic_api_key is None
+    settings = Settings(database_url=url, anthropic_api_key=" sk-ant-test ")
+    assert settings.anthropic_api_key == "sk-ant-test"
+    assert "sk-ant-test" not in repr(settings)

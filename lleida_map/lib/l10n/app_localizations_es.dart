@@ -156,6 +156,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String challengeWalk(int goal) {
+    return 'Camina $goal tramos de 2.000 pasos';
+  }
+
+  @override
+  String challengeShop(int goal) {
+    return 'Compra $goal veces en el comercio del barrio';
+  }
+
+  @override
+  String get challengeShare => 'Comparte tu semana';
+
+  @override
   String challengeDone(int points) {
     return '¡Reto completado! +$points puntos';
   }
@@ -271,6 +284,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String perspectivesMixed(int neg, int pos) {
     return 'Perjudica a $neg perfiles y favorece a $pos';
   }
+
+  @override
+  String get perspectivesAiHint => 'Generado con IA';
 
   @override
   String get like => 'Gracias';
@@ -725,6 +741,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se puede abrir la cámara. Da permiso o usa la simulación.';
 
   @override
+  String get qrNoCameraNoDemo =>
+      'No se puede abrir la cámara. Dale permiso para escanear el QR.';
+
+  @override
   String get qrWrongCode => 'Este QR no corresponde a esta acción.';
 
   @override
@@ -790,6 +810,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String voucherExpires(String date) {
     return 'Válido hasta el $date';
   }
+
+  @override
+  String get voucherUsed => 'Ya utilizado';
+
+  @override
+  String get voucherExpired => 'Caducado';
 
   @override
   String get adminMode => 'Modo Ayuntamiento (demo)';
@@ -974,4 +1000,78 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get adminPhotoError => 'No se ha podido obtener la foto';
+  String get signIn => 'Iniciar sesión';
+
+  @override
+  String get signOut => 'Cerrar sesión';
+
+  @override
+  String signedInAs(String username) {
+    return 'Has iniciado sesión como @$username';
+  }
+
+  @override
+  String get loginRequired => 'Inicia sesión para hacerlo';
+
+  @override
+  String get loginUnavailable =>
+      'Esta versión de la app no tiene el inicio de sesión configurado';
+
+  @override
+  String get signInFailed =>
+      'No se ha podido iniciar sesión. Vuelve a intentarlo.';
+
+  @override
+  String get guestName => 'vecino';
+
+  @override
+  String get signedOutTitle => 'Únete a la comunidad';
+
+  @override
+  String get signedOutBody =>
+      'Inicia sesión para reportar incidencias, apoyarlas, comentar, seguir a tus vecinos y ganar puntos. Sin cuenta, puedes ver el mapa y el feed.';
+
+  @override
+  String get onboardingTitle => '¡Te damos la bienvenida!';
+
+  @override
+  String get onboardingSubtitle => 'Elige cómo te verán tus vecinos.';
+
+  @override
+  String get onboardingUsername => 'Nombre de usuario';
+
+  @override
+  String get onboardingUsernameHelp =>
+      'De 3 a 30 caracteres: letras, números, _ y .';
+
+  @override
+  String get onboardingUsernameInvalid =>
+      'Solo letras sin acentos, números, _ y . (de 3 a 30)';
+
+  @override
+  String get onboardingUsernameTaken =>
+      'Este nombre de usuario ya es de otra persona';
+
+  @override
+  String get onboardingDisplayName => 'Nombre (opcional)';
+
+  @override
+  String get onboardingNeighborhood => 'Tu barrio';
+
+  @override
+  String get onboardingNeighborhoodHelp =>
+      'Para ver qué pasa cerca de ti y sumar en el ranking del barrio';
+
+  @override
+  String get onboardingNeighborhoodNone => 'Prefiero no decirlo';
+
+  @override
+  String get onboardingStart => 'Empezar';
+
+  @override
+  String get onboardingFailed =>
+      'No se ha podido guardar el perfil. Vuelve a intentarlo.';
+
+  @override
+  String get actionFailed => 'No se ha podido guardar. Vuelve a intentarlo.';
 }

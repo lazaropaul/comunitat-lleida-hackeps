@@ -1,8 +1,11 @@
 import '../../../models/incident.dart';
 import '../models/perspective.dart';
 
-/// Substitut provisional de la IA: com afecta cada tipus d'incidència a cada perfil.
-/// El backend ho generarà amb IA per a cada incidència concreta.
+/// Com afecta cada tipus d'incidència a cada perfil, amb textos fixos.
+/// Amb el backend, la IA les escriu per a cada incidència concreta
+/// (`GET /reports/{id}/perspectives`); aquests es fan servir sense backend i
+/// mentre no arriben (o si la petició falla). El backend en té una còpia per
+/// quan no pot fer servir la IA (backend/app/services/perspectives.py).
 List<PerspectiveImpact> mockPerspectives(IncidentType type) {
   PerspectiveImpact p(CitizenProfile profile, int score, String comment) =>
       PerspectiveImpact(profile: profile, score: score, comment: comment);

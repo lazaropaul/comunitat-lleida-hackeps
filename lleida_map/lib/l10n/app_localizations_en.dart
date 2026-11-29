@@ -156,6 +156,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String challengeWalk(int goal) {
+    return 'Walk $goal stretches of 2,000 steps';
+  }
+
+  @override
+  String challengeShop(int goal) {
+    return 'Buy at a local shop $goal times';
+  }
+
+  @override
+  String get challengeShare => 'Share your week';
+
+  @override
   String challengeDone(int points) {
     return 'Challenge done! +$points points';
   }
@@ -271,6 +284,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String perspectivesMixed(int neg, int pos) {
     return 'Harms $neg profiles and helps $pos';
   }
+
+  @override
+  String get perspectivesAiHint => 'AI-generated';
 
   @override
   String get like => 'Thanks';
@@ -726,6 +742,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The camera can\'t be opened. Allow access or use the simulation.';
 
   @override
+  String get qrNoCameraNoDemo =>
+      'The camera can\'t be opened. Allow access to scan the QR code.';
+
+  @override
   String get qrWrongCode => 'This QR doesn\'t match this action.';
 
   @override
@@ -790,6 +810,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String voucherExpires(String date) {
     return 'Valid until $date';
   }
+
+  @override
+  String get voucherUsed => 'Already used';
+
+  @override
+  String get voucherExpired => 'Expired';
 
   @override
   String get adminMode => 'City Hall mode (demo)';
@@ -973,4 +999,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminPhotoError => 'Couldn\'t get the photo';
+  String get signIn => 'Sign in';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String signedInAs(String username) {
+    return 'Signed in as @$username';
+  }
+
+  @override
+  String get loginRequired => 'Sign in to do this';
+
+  @override
+  String get loginUnavailable =>
+      'Sign-in isn\'t set up in this version of the app';
+
+  @override
+  String get signInFailed => 'Couldn\'t sign in. Please try again.';
+
+  @override
+  String get guestName => 'neighbour';
+
+  @override
+  String get signedOutTitle => 'Join the community';
+
+  @override
+  String get signedOutBody =>
+      'Sign in to report problems, support them, comment, follow your neighbours and earn points. Without an account, you can still browse the map and the feed.';
+
+  @override
+  String get onboardingTitle => 'Welcome!';
+
+  @override
+  String get onboardingSubtitle => 'Choose how your neighbours will see you.';
+
+  @override
+  String get onboardingUsername => 'Username';
+
+  @override
+  String get onboardingUsernameHelp =>
+      '3 to 30 characters: letters, numbers, _ and .';
+
+  @override
+  String get onboardingUsernameInvalid =>
+      'Only letters without accents, numbers, _ and . (3 to 30)';
+
+  @override
+  String get onboardingUsernameTaken => 'That username is already taken';
+
+  @override
+  String get onboardingDisplayName => 'Name (optional)';
+
+  @override
+  String get onboardingNeighborhood => 'Your neighbourhood';
+
+  @override
+  String get onboardingNeighborhoodHelp =>
+      'To see what\'s happening near you and count towards your neighbourhood\'s ranking';
+
+  @override
+  String get onboardingNeighborhoodNone => 'I\'d rather not say';
+
+  @override
+  String get onboardingStart => 'Get started';
+
+  @override
+  String get onboardingFailed =>
+      'Couldn\'t save your profile. Please try again.';
+
+  @override
+  String get actionFailed => 'Couldn\'t save. Please try again.';
 }

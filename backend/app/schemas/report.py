@@ -21,6 +21,17 @@ class AuthorSummary(BaseModel):
     username: str
     display_name: str | None
     avatar_url: str | None
+    neighborhood: str | None = Field(description="Where the person lives")
+
+
+class OfficialUpdateOut(BaseModel):
+    """A message from city hall on a report. `stage` is the status it moved the report to."""
+
+    id: uuid.UUID
+    stage: ReportStatus
+    message: str
+    created_at: datetime
+    author: AuthorSummary | None = Field(description="Null if the staff account was deleted")
 
 
 class ReportSummary(BaseModel):
@@ -44,6 +55,9 @@ class ReportSummary(BaseModel):
     my_vote: Vote | None = Field(description="Your vote, or null (also when anonymous)")
     created_at: datetime
     author: AuthorSummary
+    updates: list[OfficialUpdateOut] = Field(
+        description="City hall's official updates, oldest first"
+    )
 
 
 # --- Requests ------------------------------------------------------------------------------
@@ -102,6 +116,16 @@ class ReportCreate(BaseModel):
         if self.title is None:
             self.title = TYPE_LABEL[self.incident_type]
         return self
+
+
+Message = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+
+
+class OfficialUpdateCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    stage: ReportStatus = Field(description="The report's status after this update")
+    message: Message
 
 
 class ReportUpdate(BaseModel):

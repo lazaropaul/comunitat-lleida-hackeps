@@ -34,3 +34,20 @@ class PerspectiveImpact {
 
   static int _clamp(int v) => v < -2 ? -2 : (v > 2 ? 2 : v);
 }
+
+/// Les perspectives d'una incidència, com les torna `GET /reports/{id}/perspectives`.
+class Perspectives {
+  const Perspectives({required this.items, this.aiGenerated = false});
+
+  final List<PerspectiveImpact> items;
+
+  /// `source == "ai"`: les ha escrit la IA. Si no, són els textos fixos per tipus.
+  final bool aiGenerated;
+
+  factory Perspectives.fromJson(Map<String, dynamic> json) => Perspectives(
+        items: [
+          for (final i in json['items'] as List? ?? const []) PerspectiveImpact.fromJson(i as Map<String, dynamic>),
+        ],
+        aiGenerated: json['source'] == 'ai',
+      );
+}

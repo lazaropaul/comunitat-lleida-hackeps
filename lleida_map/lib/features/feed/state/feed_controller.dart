@@ -3,18 +3,31 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/feed_repository.dart';
 import '../gamification/points_engine.dart';
+import '../models/action_outcome.dart';
 import '../models/barri_flow.dart';
 import '../models/civic_action.dart';
 import '../models/monthly_wrap.dart';
 import '../models/official_update.dart';
+import '../models/perspective.dart';
 import '../models/post.dart';
+import '../models/qr_place.dart';
 import '../models/reward.dart';
 import '../models/user_profile.dart';
 import 'step_tracker.dart';
 
 /// Esdeveniment de recompensa que la UI mostra al moment.
 class RewardEvent {
-  const RewardEvent(this.result, {this.levelUp, this.challengeBonus = 0});
+  const RewardEvent(this.result, {this.levelUp, this.challengeBonus = 0, int? total, this.place})
+      : _total = total;
+
+  /// El de l'acció: base, ratxa, sorpresa i QR, tal com els ha donat el servidor.
+  factory RewardEvent.fromOutcome(ActionOutcome o) => RewardEvent(
+        o.reward,
+        levelUp: Levels.levelUp(o.pointsBefore, o.points),
+        challengeBonus: o.challengeBonus,
+        total: o.total,
+        place: o.place,
+      );
 
   final RewardResult result;
   final Level? levelUp;
@@ -22,17 +35,27 @@ class RewardEvent {
   /// Punts extra per haver completat el repte del dia (0 si no).
   final int challengeBonus;
 
-  int get total => result.total + challengeBonus;
+  /// La parada o el comerç del QR, si n'hi ha.
+  final QrPlace? place;
+
+  final int? _total;
+  int get total => _total ?? result.total + challengeBonus;
 }
 
 class FeedController extends ChangeNotifier {
-  FeedController(this._repo, {PointsEngine? engine}) : _engine = engine ?? PointsEngine();
+  /// [game] són els punts i premis; si no es dona, [_repo] ha d'implementar-los
+  /// també (com DemoFeedRepository).
+  FeedController(this._repo, {GamificationRepository? game})
+      : _game = game ?? _repo as GamificationRepository;
 
   final FeedRepository _repo;
-  final PointsEngine _engine;
+  final GamificationRepository _game;
 
   /// La UI hi escolta per mostrar "+20 punts".
   final ValueNotifier<RewardEvent?> rewards = ValueNotifier(null);
+
+  /// Per què no s'ha pogut registrar l'última acció (límit del dia, QR…), o null.
+  String? actionError;
 
   /// Passos del mòbil. Cada 2.000 passos suma punts. L'app crida steps.start().
   late final StepTracker steps = StepTracker(onMilestone: () => registerAction(CivicActionType.walk));
@@ -49,6 +72,9 @@ class FeedController extends ChangeNotifier {
   List<BarriScore> barriRanking = [];
   List<NeighbourScore> neighbourRanking = [];
   List<NeighbourScore> cityRanking = [];
+
+  /// Veïns actius les últimes hores: la fila d'"històries" de dalt del feed.
+  List<UserSummary> activeNeighbours = [];
 
   /// Mode competició: rànquings i "et falten X punts per superar…".
   /// Activat per defecte; es pot desactivar al perfil si genera ansietat.
@@ -101,6 +127,9 @@ class FeedController extends ChangeNotifier {
   }
 
   String? get myId => user?.summary.id;
+
+  /// Amb el backend i sense sessió, el feed es mira com a convidat (id buit).
+  bool get isGuest => user != null && user!.summary.id.isEmpty;
   LevelProgress? get level => user == null ? null : Levels.progressFor(user!.points);
 
   /// La ratxa està en perill si avui encara no s'ha fet cap acció.
@@ -115,26 +144,36 @@ class FeedController extends ChangeNotifier {
       final results = await Future.wait([
         _repo.currentUser(),
         _repo.fetchFeed(scope: scope),
-        _repo.dailyChallenge(),
-        _repo.barriRanking(),
-        _repo.neighbourRanking(),
-        _repo.neighbourRanking(cityWide: true),
+        _game.dailyChallenge(),
+        _game.barriRanking(),
+        _game.neighbourRanking(),
+        _game.neighbourRanking(cityWide: true),
       ]);
       user = results[0] as UserProfile;
       final page = results[1] as FeedPage;
       posts = page.posts;
       _cursor = page.nextCursor;
       hasMore = page.hasMore;
-      challenge ??= results[2] as DailyChallenge;
+      challenge = results[2] as DailyChallenge;
       barriRanking = results[3] as List<BarriScore>;
       neighbourRanking = results[4] as List<NeighbourScore>;
       cityRanking = results[5] as List<NeighbourScore>;
-      balance = await _repo.balance();
+      _applyPoints(await _game.pointsStatus());
     } catch (e) {
       error = '$e';
     }
+    await _loadActiveNeighbours();
     loading = false;
     notifyListeners();
+  }
+
+  /// La fila d'històries no és imprescindible: si falla, queda buida.
+  Future<void> _loadActiveNeighbours() async {
+    try {
+      activeNeighbours = await _repo.activeNeighbours();
+    } catch (_) {
+      activeNeighbours = [];
+    }
   }
 
   Future<void> loadMore() async {
@@ -165,7 +204,12 @@ class FeedController extends ChangeNotifier {
   Future<void> toggleLike(Post post) async {
     final value = !post.likedByMe;
     _replace(post.copyWith(likedByMe: value, likeCount: post.likeCount + (value ? 1 : -1)));
-    await _repo.setLike(post.id, value: value);
+    try {
+      await _repo.setLike(post.id, value: value);
+    } catch (_) {
+      _replace(post); // no s'ha desat: es desfà
+      rethrow;
+    }
   }
 
   Future<void> confirmReport(Post post) async {
@@ -178,6 +222,22 @@ class FeedController extends ChangeNotifier {
   }
 
   Future<List<Comment>> comments(Post post) => _repo.comments(post.id);
+
+  final Map<String, Future<Perspectives>> _perspectives = {};
+
+  /// Les perspectives d'una incidència, demanades un cop per incidència i
+  /// sessió (el backend les escriu amb IA la primera vegada). Si fallen, la
+  /// propera vegada es tornen a demanar.
+  Future<Perspectives> perspectives(Post post) {
+    final cached = _perspectives[post.id];
+    if (cached != null) return cached;
+    final request = _repo.perspectives(post.id);
+    _perspectives[post.id] = request;
+    request.then((_) {}, onError: (Object _) {
+      _perspectives.remove(post.id);
+    });
+    return request;
+  }
 
   Future<Comment> addComment(Post post, String body) async {
     final c = await _repo.addComment(post.id, body);
@@ -216,42 +276,65 @@ class FeedController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<ActivityStats> weeklyStats() => _repo.weeklyStats();
-  Future<MonthlyWrap> monthlyWrap() => _repo.monthlyWrap();
+  Future<ActivityStats> weeklyStats() => _game.weeklyStats();
+  Future<MonthlyWrap> monthlyWrap() => _game.monthlyWrap();
 
-  /// Suma punts per una acció. El mapa hi arriba a través de
-  /// GamifiedIncidentRepository; reciclar i bus, des del botó "Registra".
-  /// Amb [verified] (QR de la parada o del comerç) els punts base es doblen.
-  Future<void> registerAction(CivicActionType action, {bool verified = false}) async {
-    var current = user;
-    if (current == null) {
-      user = await _repo.currentUser();
-      current = user!;
+  /// Registra una acció i mostra els punts que ha donat. El mapa hi arriba a
+  /// través de GamifiedIncidentRepository; reciclar, bus i comerç, des del
+  /// botó "Registra". [qrCode] és el QR escanejat (parada o comerç), que la verifica.
+  ///
+  /// Els punts els decideix el repositori (el servidor, o PointsEngine sense
+  /// backend). Si no es pot registrar, torna null i deixa el motiu a [actionError].
+  Future<ActionOutcome?> registerAction(CivicActionType action, {String? qrCode}) async {
+    final ActionOutcome? outcome;
+    try {
+      outcome = await _game.registerAction(action, qrCode: qrCode);
+    } catch (e) {
+      actionError = '$e'; // ApiException ja dona el missatge per a l'usuari
+      notifyListeners();
+      return null;
     }
-
-    final result = _engine.reward(action, streakDays: current.streakDays, verified: verified);
-    var challengeBonus = 0;
-    final c = challenge;
-    if (c != null && !c.completed && c.action == action) {
-      challenge = c.withProgress(c.progress + 1);
-      if (challenge!.completed) challengeBonus = c.rewardPoints;
-    }
-
-    final total = result.total + challengeBonus;
-    final before = current.points;
-    await _repo.registerAction(action, total);
-    user = await _repo.currentUser();
-    neighbourRanking = await _repo.neighbourRanking();
-    cityRanking = await _repo.neighbourRanking(cityWide: true);
-    barriRanking = await _repo.barriRanking();
-    balance = await _repo.balance();
-
-    rewards.value = RewardEvent(
-      result,
-      levelUp: Levels.levelUp(before, before + total),
-      challengeBonus: challengeBonus,
-    );
+    actionError = null;
+    await _refreshPoints(outcome);
+    if (outcome != null) rewards.value = RewardEvent.fromOutcome(outcome);
     notifyListeners();
+    return outcome;
+  }
+
+  /// Després d'una acció: perfil, punts, repte i rànquings.
+  Future<void> _refreshPoints(ActionOutcome? outcome) async {
+    try {
+      user = await _repo.currentUser();
+      final results = await Future.wait([
+        _game.pointsStatus(),
+        _game.dailyChallenge(),
+        _game.neighbourRanking(),
+        _game.neighbourRanking(cityWide: true),
+        _game.barriRanking(),
+      ]);
+      _applyPoints(results[0] as PointsStatus);
+      challenge = results[1] as DailyChallenge;
+      neighbourRanking = results[2] as List<NeighbourScore>;
+      cityRanking = results[3] as List<NeighbourScore>;
+      barriRanking = results[4] as List<BarriScore>;
+    } catch (_) {
+      // L'acció ja està desada: es refrescarà a la propera càrrega.
+      if (outcome != null) {
+        balance = outcome.balance;
+        user = user?.copyWith(points: outcome.points, streakDays: outcome.streakDays);
+      }
+    }
+  }
+
+  /// Els punts, la ratxa i el saldo són els del repositori de gamificació
+  /// (amb backend, `/me/points`), no els del perfil social.
+  void _applyPoints(PointsStatus status) {
+    balance = status.balance;
+    user = user?.copyWith(
+      points: status.points,
+      streakDays: status.streakDays,
+      actionsToday: status.actionsToday,
+    );
   }
 
   /// Cridat quan el mapa canvia incidències: suma punts i refresca el feed.
@@ -262,12 +345,12 @@ class FeedController extends ChangeNotifier {
 
   // ---------------------------------------------------------------- premis
 
-  Future<List<Reward>> availableRewards() => _repo.rewards();
-  Future<List<Voucher>> myVouchers() => _repo.vouchers();
+  Future<List<Reward>> availableRewards() => _game.rewards();
+  Future<List<Voucher>> myVouchers() => _game.vouchers();
 
   Future<Voucher> redeem(Reward reward) async {
-    final voucher = await _repo.redeem(reward.id);
-    balance = await _repo.balance();
+    final voucher = await _game.redeem(reward.id);
+    balance = await _game.balance();
     notifyListeners();
     return voucher;
   }
