@@ -72,6 +72,7 @@ On GitHub, go to **Settings → Environments → New environment** and name it `
 | Secret | `SSH_PRIVATE_KEY` | The contents of `lleida_deploy`, the private key. Then delete the file from your computer |
 | Secret | `SSH_KNOWN_HOSTS` | The output of `ssh-keyscan` |
 | Secret | `DATABASE_URL` | The Tiger connection string (`postgres://…?sslmode=require`) |
+| Secret | `QR_SECRET` | Signs the bus stop and shop QR codes: `python -c 'import secrets; print(secrets.token_hex(32))'`. Changing it invalidates every printed code |
 | Variable | `SSH_HOST` | The server's IP |
 | Variable | `API_DOMAIN` | `api.example.com` |
 | Variable | `APP_DOMAIN` | `app.example.com` |

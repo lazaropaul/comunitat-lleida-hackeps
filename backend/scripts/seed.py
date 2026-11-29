@@ -41,6 +41,7 @@ from app.models import (  # noqa: E402
 )
 from app.services.reports import make_point  # noqa: E402
 from app.services.storage import LocalPhotoStorage  # noqa: E402
+from scripts import seed_points  # noqa: E402
 
 SEED_PREFIX = "seed|"
 DAYS = 60
@@ -498,9 +499,11 @@ async def main() -> None:
     storage = LocalPhotoStorage(get_settings().media_dir)
     try:
         if args.clear or args.reset:
+            await seed_points.clear()
             await clear(storage)
         if not args.clear:
             await seed(storage, with_photos=not args.no_photos)
+            await seed_points.seed()
         await refresh_aggregate()
         print("Statistics refreshed.")
     finally:
