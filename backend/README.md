@@ -42,6 +42,7 @@ If the database can't be reached, it returns HTTP 503 with `"database": "unreach
 | Show migration SQL without running it | `uv run alembic upgrade head --sql` |
 | Load demo data (14 users, 120 reports, 60 days of activity) | `uv run python scripts/seed.py` |
 | Recreate / remove demo data | `uv run python scripts/seed.py --reset` / `--clear` |
+| Copy photo files from before migration 0010 into the database (once) | `uv run python scripts/import_media.py` (`--dry-run` to only count) |
 | Export the API schema for Flutter | `uv run python scripts/export_openapi.py` (writes `docs/openapi.json`) |
 | Run in a container (migrations run on start) | `docker compose up --build` |
 
@@ -52,7 +53,7 @@ The API guide for the app is [docs/api.md](../docs/api.md).
 The image runs `alembic upgrade head` and then starts the server, on `$PORT` if the platform sets it (Railway, Render, Fly). Set `RUN_MIGRATIONS=false` to skip the migrations.
 
 1. Set the environment variables from `.env.example`: `DATABASE_URL`, `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`, `QR_SECRET` (required in production), and `CORS_ORIGINS` (not `*` in production).
-2. Mount a persistent volume at `/app/media` for uploaded photos, or they are lost on every redeploy.
+2. Nothing else to keep: photos are in the database. Only with `MEDIA_STORAGE=local`, mount a persistent volume at `/app/media`, or the photos are lost on every redeploy.
 3. Check `GET /health`. It should report `database: ok` and both extensions.
 
 ## Tests
@@ -74,7 +75,7 @@ app/
   api/routes/    one file per area: health, users, reports, ...
   services/      business logic (reports, trending, stats, storage, activity)
 alembic/         migrations (0001 extensions, 0002 schema, 0003 analytics)
-scripts/         seed.py (demo data), export_openapi.py
+scripts/         seed.py (demo data), import_media.py, export_openapi.py
 tests/
 ```
 
@@ -87,6 +88,6 @@ tests/
 
 - Upload with `POST /reports/{id}/photos` as `multipart/form-data`, field name `files`. You can send several at once, up to 6 per report.
 - JPEG, PNG and WebP are accepted, up to 10 MB each. Every photo is re-encoded as JPEG, resized to at most 1600 px, and has its EXIF metadata removed (that can include GPS and phone model).
-- Files are stored on local disk in `backend/media/`, which git ignores, and served at `/media/...`.
+- They're stored in the database, table `media_files` (migration 0010), and served at `/media/...` with `Cache-Control: immutable` and an `ETag`. Deleting a photo, its report or its author's account deletes the file too, in the same transaction (a trigger on `report_photos`).
+- `MEDIA_STORAGE=local` keeps them as files in `backend/media/` (or `MEDIA_DIR`) instead, as before. Files from before migration 0010 are copied into the database with `uv run python scripts/import_media.py` (`--dry-run` to only count). See `app/services/storage.py`.
 - **For the Flutter app:** photo URLs are relative paths such as `/media/reports/<id>/<file>.jpg`. Add the API base URL in front, for example `http://10.0.2.2:8000` on the Android emulator. That way the same data works on the emulator, on a phone over Wi-Fi, and when deployed.
-- With Docker, `media/` lives inside the container and is lost on redeploy. Mount a volume (`-v ./media:/app/media`) until we move to cloud storage. See `app/services/storage.py`.
