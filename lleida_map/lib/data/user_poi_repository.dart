@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/poi.dart';
@@ -24,17 +25,27 @@ class LocalUserPoiStore {
   }
 }
 
-/// Une una fuente de solo lectura (OSM) con los puntos de los usuarios.
+/// Une una fuente de solo lectura (OSM), datos oficiales fijos y los puntos
+/// de los usuarios.
 class CombinedPoiRepository implements PoiRepository {
-  CombinedPoiRepository({required this.base, required this.userStore});
+  CombinedPoiRepository({required this.base, required this.userStore, this.official = const []});
 
   final PoiRepository base;
   final LocalUserPoiStore userStore;
 
+  /// Puntos oficiales (p. ej. deixalleries del Ayuntamiento). Sustituyen a
+  /// los de OSM de la misma capa que estén a menos de [officialMergeRadiusMeters].
+  final List<Poi> official;
+
+  static const officialMergeRadiusMeters = 200.0;
+  static const _distance = Distance();
+
   @override
   Future<List<Poi>> fetchAll() async {
     final [fromBase, fromUsers] = await Future.wait([base.fetchAll(), userStore.load()]);
-    return [...fromBase, ...fromUsers];
+    final kept = fromBase.where((p) => !official.any((o) =>
+        o.layer == p.layer && _distance(o.position, p.position) <= officialMergeRadiusMeters));
+    return [...kept, ...official, ...fromUsers];
   }
 
   @override

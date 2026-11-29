@@ -3,18 +3,25 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../core/config.dart';
+import '../data/deixalleria_mobil_2026.dart';
+import '../data/deixalleries_lleida.dart';
 import '../data/demo_incidents.dart';
 import '../data/incident_repository.dart';
 import '../data/poi_repository.dart';
 import '../data/user_identity.dart';
 import '../location/location_service.dart';
+import '../models/catalan_dates.dart';
 import '../models/incident.dart';
+import '../models/opening_hours.dart';
 import '../models/poi.dart';
 import 'add_container_sheet.dart';
 import 'incident_card.dart';
+import 'legend_sheet.dart';
+import 'map_symbols.dart';
 import 'report_incident_sheet.dart';
 
 class MapScreen extends StatefulWidget {
@@ -415,13 +422,28 @@ class _MapScreenState extends State<MapScreen> {
     }
   }
 
-  List<Poi> get _visiblePois {
-    if (_zoom < _minZoomForMarkers) return const [];
-    final bounds = _bounds;
-    return _pois
-        .where((p) =>
-            _visible.contains(p.layer) && (bounds == null || bounds.contains(p.position)))
-        .toList();
+  // Marcadors dels punts, agrupats de lluny en una bombolla amb el número.
+  // La llista es guarda i només es refà quan canvien les dades o les capes:
+  // si es refés en cada moviment del mapa, l'agrupador ho recalcularia tot.
+  Object? _poiMarkersKey;
+  List<Marker> _poiMarkers = const [];
+
+  List<Marker> get _clusteredPoiMarkers {
+    final key = Object.hash(
+      identityHashCode(_pois),
+      identityHashCode(_incidents),
+      _showIncidents,
+      Object.hashAllUnordered(_visible),
+    );
+    if (key != _poiMarkersKey) {
+      _poiMarkersKey = key;
+      _poiMarkers = [
+        for (final p in _pois)
+          if (_visible.contains(p.layer))
+            _marker(p, _showIncidents ? _openIncidentsFor(p).length : 0),
+      ];
+    }
+    return _poiMarkers;
   }
 
   int _count(PoiLayer l) => _pois.where((p) => p.layer == l).length;
@@ -441,6 +463,15 @@ class _MapScreenState extends State<MapScreen> {
             tooltip: 'Capes',
             icon: const Icon(Icons.layers),
             onPressed: _openLayerSheet,
+          ),
+          IconButton(
+            tooltip: 'Llegenda',
+            icon: const Icon(Icons.help_outline),
+            onPressed: () => showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) => const LegendSheet(),
+            ),
           ),
         ],
       ),
@@ -468,11 +499,18 @@ class _MapScreenState extends State<MapScreen> {
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'cat.lleida.civic',
               ),
-              MarkerLayer(
-                markers: [
-                  for (final p in _visiblePois)
-                    _marker(p, _showIncidents ? _openIncidentsFor(p).length : 0),
-                ],
+              MarkerClusterLayerWidget(
+                options: MarkerClusterLayerOptions(
+                  markers: _clusteredPoiMarkers,
+                  maxClusterRadius: 60,
+                  size: const Size(44, 44),
+                  // A partir d'aquest zoom (carrer) ja es veuen tots els punts.
+                  disableClusteringAtZoom: 17,
+                  showPolygon: false,
+                  centerMarkerOnClick: false,
+                  markerChildBehavior: true, // el toc obre la fitxa del punt
+                  builder: (context, markers) => ClusterSymbol(markers.length),
+                ),
               ),
               MarkerLayer(
                 markers: [for (final i in _visibleStreetIncidents) _incidentMarker(i)],
@@ -485,8 +523,6 @@ class _MapScreenState extends State<MapScreen> {
             ],
           ),
           if (_loading) const LinearProgressIndicator(),
-          if (_zoom < _minZoomForMarkers && !_loading)
-            const _Hint('Fes zoom per veure contenidors i parades'),
           if (_error != null)
             _Hint('Error carregant dades', action: TextButton(onPressed: _load, child: const Text('Reintentar'))),
         ],
@@ -516,14 +552,7 @@ class _MapScreenState extends State<MapScreen> {
         point: pos,
         width: 22,
         height: 22,
-        child: Container(
-          decoration: BoxDecoration(
-            color: const Color(0xFF1E88E5),
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 3),
-            boxShadow: const [BoxShadow(blurRadius: 6, color: Colors.black38)],
-          ),
-        ),
+        child: const UserLocationSymbol(),
       );
 
   /// [openIncidents] > 0 muestra un número rojo encima del marcador.
@@ -533,25 +562,7 @@ class _MapScreenState extends State<MapScreen> {
         height: 32,
         child: GestureDetector(
           onTap: () => _openPoiSheet(p),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: p.layer.color,
-                  shape: BoxShape.circle,
-                  // Vora daurada = afegit per un ciutadà, pendent de validació.
-                  border: Border.all(color: p.isUserAdded ? Colors.amber : Colors.white, width: 2),
-                  boxShadow: const [BoxShadow(blurRadius: 3, color: Colors.black26)],
-                ),
-                child: Icon(p.layer.icon, color: Colors.white, size: 18),
-              ),
-              if (openIncidents > 0)
-                Positioned(top: -5, right: -5, child: _CountBadge(openIncidents)),
-            ],
-          ),
+          child: PoiSymbol(p.layer, userAdded: p.isUserAdded, openIncidents: openIncidents),
         ),
       );
 
@@ -561,15 +572,7 @@ class _MapScreenState extends State<MapScreen> {
         height: 32,
         child: GestureDetector(
           onTap: () => _openIncidentSheet(i),
-          child: Container(
-            decoration: BoxDecoration(
-              color: incidentColor,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.white, width: 2),
-              boxShadow: const [BoxShadow(blurRadius: 3, color: Colors.black26)],
-            ),
-            child: Icon(i.type.icon, color: Colors.white, size: 18),
-          ),
+          child: IncidentSymbol(i.type.icon),
         ),
       );
 
@@ -595,6 +598,11 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
+  /// Horari estructurat (per a "Obert ara"): l'oficial de l'Ajuntament si
+  /// n'hi ha; si no, el d'OpenStreetMap quan el format s'entén.
+  OpeningHours? _hoursFor(Poi p) =>
+      officialHoursFor(p.id) ?? OpeningHours.parseOsm(p.tags['opening_hours'] ?? '');
+
   void _openPoiSheet(Poi p) {
     showModalBottomSheet(
       context: context,
@@ -614,6 +622,8 @@ class _MapScreenState extends State<MapScreen> {
             ]),
             const SizedBox(height: 4),
             Text(p.layer.label),
+            if (p.shopType case final type?) Text(type),
+            if (p.tags['website'] case final web?) Text(web),
             if (p.isUserAdded) ...[
               const SizedBox(height: 8),
               const Chip(
@@ -624,7 +634,24 @@ class _MapScreenState extends State<MapScreen> {
             ],
             if (p.fractions.length > 1)
               Text('Accepta: ${p.fractions.map((f) => f.label).join(', ')}'),
-            if (p.tags['opening_hours'] != null) Text('Horari: ${p.tags['opening_hours']}'),
+            if (_hoursFor(p) case final hours?) ...[
+              const SizedBox(height: 8),
+              _OpenStatus(hours),
+            ],
+            if (mobileStopFor(p.id) case final stop?) ...[
+              const SizedBox(height: 8),
+              _MobileStatus(stop),
+              if (stop.approximate)
+                Text('Ubicació aproximada', style: Theme.of(context).textTheme.bodySmall),
+            ],
+            if (p.tags['addr:full'] != null) Text(p.tags['addr:full']!),
+            if (p.tags['opening_hours'] case final raw?)
+              Text('Horari: ${officialHoursFor(p.id) != null ? raw : OpeningHours.parseOsm(raw)?.describe() ?? raw}')
+            else if (p.layer.isShop)
+              Text('Horari no disponible', style: Theme.of(context).textTheme.bodySmall),
+            if (p.tags['phone'] != null) Text('Telèfon: ${p.tags['phone']}'),
+            if (p.tags['source'] case final source? when source != 'user')
+              Text('Font: $source', style: Theme.of(context).textTheme.bodySmall),
             if (p.tags['route_ref'] != null) Text('Línies: ${p.tags['route_ref']}'),
             if (p.tags['operator'] != null) Text('Operador: ${p.tags['operator']}'),
             if (open.isNotEmpty) ...[
@@ -633,15 +660,17 @@ class _MapScreenState extends State<MapScreen> {
                   style: Theme.of(context).textTheme.titleSmall),
               for (final i in open) _incidentCard(i, onChanged: refresh),
             ],
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              icon: const Icon(Icons.report_outlined),
-              label: const Text('Reportar incidència'),
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                _reportIncident(p);
-              },
-            ),
+            if (!p.layer.isShop) ...[
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                icon: const Icon(Icons.report_outlined),
+                label: const Text('Reportar incidència'),
+                onPressed: () {
+                  Navigator.pop(sheetContext);
+                  _reportIncident(p);
+                },
+              ),
+            ],
           ],
         );
       }),
@@ -726,23 +755,57 @@ class _SheetBody extends StatelessWidget {
       );
 }
 
-class _CountBadge extends StatelessWidget {
-  const _CountBadge(this.count);
-  final int count;
+/// Estat de la deixalleria mòbil en aquesta parada i les properes dates.
+class _MobileStatus extends StatelessWidget {
+  const _MobileStatus(this.stop);
+  final MobileStop stop;
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-        decoration: BoxDecoration(
-          color: Colors.red,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.white, width: 1.5),
-        ),
-        alignment: Alignment.center,
-        child: Text('$count',
-            style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
-      );
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final here = stop.isHereAt(now);
+    final color = here ? const Color(0xFF2E7D32) : const Color(0xFFC2185B);
+    final upcoming = stop.dates.where((d) => !d.isBefore(DateTime(now.year, now.month, now.day)));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(children: [
+          Icon(here ? Icons.local_shipping : Icons.event, color: color, size: 18),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(stop.statusAt(now),
+                style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+          ),
+        ]),
+        if (upcoming.length > 1) ...[
+          const SizedBox(height: 4),
+          Text('Properes dates ${MobileStop.year}: '
+              '${upcoming.take(4).map(catalanDayMonth).join(', ')}'),
+        ],
+      ],
+    );
+  }
+}
+
+/// "Obert ara · tanca a les 20:00" en verd, o "Tancat · obre…" en vermell.
+class _OpenStatus extends StatelessWidget {
+  const _OpenStatus(this.hours);
+  final OpeningHours hours;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final open = hours.isOpenAt(now);
+    final color = open ? const Color(0xFF2E7D32) : const Color(0xFFC62828);
+    return Row(children: [
+      Icon(open ? Icons.schedule : Icons.do_not_disturb_on_outlined, color: color, size: 18),
+      const SizedBox(width: 6),
+      Expanded(
+        child: Text(hours.statusAt(now),
+            style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+      ),
+    ]);
+  }
 }
 
 class _Hint extends StatelessWidget {

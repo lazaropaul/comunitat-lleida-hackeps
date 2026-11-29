@@ -6,6 +6,8 @@ import 'core/config.dart';
 import 'core/locale_controller.dart';
 import 'data/api/api_client.dart';
 import 'data/api/api_incident_repository.dart';
+import 'data/deixalleria_mobil_2026.dart';
+import 'data/deixalleries_lleida.dart';
 import 'data/incident_repository.dart';
 import 'data/overpass_poi_repository.dart';
 import 'data/user_poi_repository.dart';
@@ -50,6 +52,10 @@ class LleidaCivicApp extends StatelessWidget {
           pois: CombinedPoiRepository(
             base: OverpassPoiRepository(),
             userStore: LocalUserPoiStore(),
+            official: [
+              for (final d in deixalleriesLleida) d.toPoi(),
+              for (final s in deixalleriaMobil2026) s.toPoi(),
+            ],
           ),
           incidents: incidents,
           locale: locale,
