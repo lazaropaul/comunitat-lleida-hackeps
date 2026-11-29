@@ -63,7 +63,10 @@ lleida_map/test/feed_test.dart
 
 - A "Registra", "He agafat el bus" i "He comprat al comerç del barri" obren l'escàner (`screens/qr_scan_screen.dart`, paquet `mobile_scanner`, funciona també al web amb la webcam).
 - Format del QR: `lleida:bus:<id>:<nom>` o `lleida:comerc:<id>:<nom>` (`models/qr_place.dart`). Amb QR vàlid els punts base es doblen; sense QR es pot registrar igualment amb els punts normals.
-- Per a la demo hi ha el botó "Simula l'escaneig". NFC queda per més endavant: el mateix text es pot gravar en una etiqueta NFC.
+- Lector QR genèric: icona de QR a dalt del feed i "Escaneja un QR" a "Registra". Reconeix sol si és parada, comerç o val.
+- Contra les trampes (`state/qr_verifier.dart`): el QR no porta la ubicació, la sap el registre de llocs (`QrPlace.registry`, al backend serà una taula). Cal ser a menys de 150 m i el mateix lloc només compta un cop cada 2 h (bus) o 20 h (comerç). Així una foto del QR no serveix des de casa.
+- Per a la demo hi ha el botó "Simula l'escaneig": fa com si escanejessis estant al lloc. NFC queda per més endavant: el mateix text es pot gravar en una etiqueta NFC.
+- Backend: la validació (distància i temps entre usos) s'hauria de repetir al servidor, amb `POST /qr/validate {code, lat, lon}`.
 
 ## Premis als comerços
 
@@ -74,10 +77,18 @@ lleida_map/test/feed_test.dart
 
 ## Panell de l'Ajuntament
 
-- Perfil → "Mode Ajuntament (demo)" → "Obre el panell" (`screens/admin_screen.dart`).
+- Perfil → "Mode Ajuntament (demo)" → "Obre el panell" (`screens/admin_screen.dart`). **Pendent:** que no sigui un interruptor sinó que depengui de l'usuari (rol d'Ajuntament a Auth0); l'interruptor es manté només per a la demo.
+- Pestanya "Barris" (`screens/admin_flows.dart`, `models/barri_flow.dart`): mapa amb un cercle per barri (reports rebuts) i línies del barri on viu qui reporta al barri on reporta; tocant un barri es veu cap a on es mouen els seus veïns. També la taula creuada i "On cal reforçar" (barris amb menys reports, amb botons per posar-hi més premis o un repte diari). Les dades són un històric de demo més les incidències actuals; al backend: `GET /stats/report-flows` amb `{from, to, count}`.
 - Comptadors i llista d'incidències per fase (Rebuda, En curs, Resolta). "Respon" permet canviar la fase i escriure el missatge, amb plantilles.
+- Per donar-la per **resolta cal adjuntar una foto de prova** (càmera o galeria; al web, la webcam amb `CameraCaptureScreen`). La foto surt dins la resposta oficial del feed i es pot ampliar. Backend: `photo` a `POST /reports/{id}/updates`, obligatòria si `stage = resolved`.
 - La resposta surt al feed en blau i fixada 3 dies. Si es dona per resolta una incidència pròpia, suma els punts de "incidència resolta".
 - Backend: rol d'Ajuntament a Auth0 i `POST /reports/{id}/updates`. Ara la fase no canvia l'estat de la incidència al mapa (`IncidentStatus`); caldria que el backend ho fes.
+
+## Aspecte
+
+- Paleta "Sàlvia i préssec" a `feed_style.dart` (verd sàlvia, préssec per a recompenses i blau suau per a l'Ajuntament). La targeta de nivell és clara.
+- Logo de la Paeria a dalt del feed i del mapa (`PaeriaBrand`, `assets/brand/`).
+- El rànquing és a dalt del feed. Amb el mode competició apagat només desapareix el rànquing individual; la lliga de barris es manté.
 
 ## Respuestas del Ajuntament (tiquets)
 

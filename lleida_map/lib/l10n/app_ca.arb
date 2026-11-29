@@ -113,23 +113,6 @@
       }
     }
   },
-  "challengeWalk": "Camina {goal} trams de 2.000 passos",
-  "@challengeWalk": {
-    "placeholders": {
-      "goal": {
-        "type": "int"
-      }
-    }
-  },
-  "challengeShop": "Compra {goal} vegades al comerç del barri",
-  "@challengeShop": {
-    "placeholders": {
-      "goal": {
-        "type": "int"
-      }
-    }
-  },
-  "challengeShare": "Comparteix la teva setmana",
   "challengeDone": "Repte completat! +{points} punts",
   "@challengeDone": {
     "placeholders": {
@@ -237,10 +220,6 @@
         "type": "int"
       }
     }
-  },
-  "perspectivesAiHint": "Generat amb IA",
-  "@perspectivesAiHint": {
-    "description": "Sota les perspectives, quan les ha escrit la IA del backend"
   },
   "like": "Gràcies",
   "confirmAction": "Jo també ho he vist",
@@ -514,7 +493,7 @@
   },
   "youAreFirstCity": "Ets el número 1 de Lleida!",
   "competitiveMode": "Mode competició",
-  "competitiveModeSubtitle": "Rànquings i avisos de qui t'avança. Desactiva-ho si et genera estrès.",
+  "competitiveModeSubtitle": "Rànquing individual i avisos de qui t'avança. Si l'apagues, només veuràs la lliga de barris.",
   "rankCity": "#{position} a Lleida",
   "@rankCity": {
     "placeholders": {
@@ -609,7 +588,6 @@
     }
   },
   "qrNoCamera": "No es pot obrir la càmera. Dona permís o fes servir la simulació.",
-  "qrNoCameraNoDemo": "No es pot obrir la càmera. Dona-li permís per escanejar el QR.",
   "qrWrongCode": "Aquest QR no correspon a aquesta acció.",
   "qrVerifiedAt": "Verificat a {place}",
   "@qrVerifiedAt": {
@@ -689,8 +667,6 @@
       }
     }
   },
-  "voucherUsed": "Ja utilitzat",
-  "voucherExpired": "Caducat",
   "adminMode": "Mode Ajuntament (demo)",
   "adminModeSubtitle": "Respon les incidències com ho faria l'equip municipal.",
   "adminOpen": "Obre el panell de l'Ajuntament",
@@ -713,6 +689,123 @@
   "adminTemplateProgress2": "Ho hem passat al servei de neteja.",
   "adminTemplateResolved1": "Ja està arreglat. Gràcies per avisar!",
   "adminTemplateResolved2": "Resolt. Si torna a passar, avisa'ns.",
+  "logScanQr": "Escaneja un QR",
+  "logScanQrSubtitle": "Parada de bus o comerç: punts dobles",
+  "qrReaderTitle": "Lector QR",
+  "qrReaderHint": "Escaneja el QR d'una parada o d'un comerç",
+  "qrReaderPoints": "Reconeixem sols si és bus o comerç i et donem el doble de punts.",
+  "qrGeoNote": "Perquè una foto del QR no serveixi, comprovem que ets a menys de {max} m.",
+  "@qrGeoNote": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "qrLocating": "Comprovant que ets al lloc…",
+  "qrTooFar": "Ets a {distance} m del QR. Cal ser a menys de {max} m per validar-lo.",
+  "@qrTooFar": {
+    "placeholders": {
+      "distance": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "qrNoLocation": "No sabem on ets. Activa la ubicació per validar el QR.",
+  "qrAlreadyUsed": "Ja has validat {place} fa poc. Torna-hi més tard.",
+  "@qrAlreadyUsed": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "qrIsVoucher": "És un val de premi ({code}). L'ha d'escanejar el comerç.",
+  "@qrIsVoucher": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "adminTabReports": "Incidències",
+  "adminTabBarris": "Barris",
+  "adminFlowsTitle": "Qui reporta on",
+  "adminFlowsSubtitle": "Cada línia va del barri on viu qui reporta al barri on ho fa. Com més gruixuda, més reports. El cercle és el total de reports del barri.",
+  "adminFlowsTapHint": "Toca un barri per veure per on es mouen els seus veïns.",
+  "adminFlowsFrom": "Fora del barri, els veïns de {barri} reporten a:",
+  "@adminFlowsFrom": {
+    "placeholders": {
+      "barri": {
+        "type": "String"
+      }
+    }
+  },
+  "adminLocalShare": "El {pct}% dels seus reports són al mateix barri",
+  "@adminLocalShare": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "adminMatrixTitle": "Taula creuada",
+  "adminMatrixHint": "Files: on viu qui reporta. Columnes: on reporta. La diagonal és el propi barri.",
+  "adminLowTitle": "On cal reforçar",
+  "adminLowSubtitle": "Els barris amb menys reports. Més premis o reptes diaris hi poden animar la gent.",
+  "adminReportsIn": "{count} reports",
+  "@adminReportsIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminAddReward": "Més premis",
+  "adminAddChallenge": "Repte diari",
+  "adminBoosted": "Fet: {barri} tindrà més premis i reptes",
+  "@adminBoosted": {
+    "placeholders": {
+      "barri": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDemoData": "Dades de demo dels últims 30 dies, més les incidències d'ara.",
+  "officialProofPhoto": "Prova de la resolució",
+  "adminProofTitle": "Foto de prova (obligatòria)",
+  "adminProofHint": "Per donar-la per resolta, fes una foto de com ha quedat. Sortirà al feed.",
+  "adminProofCamera": "Fes una foto",
+  "adminProofGallery": "Galeria",
+  "adminProofRemove": "Treu la foto",
+  "adminPhotoError": "No s'ha pogut obtenir la foto",
+  "challengeWalk": "Camina {goal} trams de 2.000 passos",
+  "@challengeWalk": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeShop": "Compra {goal} vegades al comerç del barri",
+  "@challengeShop": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeShare": "Comparteix la teva setmana",
+  "perspectivesAiHint": "Generat amb IA",
+  "@perspectivesAiHint": {
+    "description": "Sota les perspectives, quan les ha escrit la IA del backend"
+  },
+  "qrNoCameraNoDemo": "No es pot obrir la càmera. Dona-li permís per escanejar el QR.",
+  "voucherUsed": "Ja utilitzat",
+  "voucherExpired": "Caducat",
   "signIn": "Inicia sessió",
   "signOut": "Tanca la sessió",
   "signedInAs": "Has iniciat sessió com a @{username}",

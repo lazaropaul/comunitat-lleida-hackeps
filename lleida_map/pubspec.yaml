@@ -23,6 +23,7 @@ dependencies:
   camera: ^0.11.0
   mobile_scanner: ^7.5.0
   qr_flutter: ^4.1.0
+  flutter_map_marker_cluster: ^8.2.2
   auth0_flutter: ^3.2.0
 
 dev_dependencies:
@@ -32,4 +33,11 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/brand/
+    # Còpia d'OpenStreetMap per mostrar els punts a l'instant la primera
+    # vegada (es regenera amb tool/update_osm_snapshot.py).
+    - assets/osm_pois_snapshot.json
+    # Socis de les associacions de comerciants (les facilita cada associació).
+    - assets/associacions_socis.json
   generate: true

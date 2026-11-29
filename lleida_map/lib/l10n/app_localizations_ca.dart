@@ -156,19 +156,6 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String challengeWalk(int goal) {
-    return 'Camina $goal trams de 2.000 passos';
-  }
-
-  @override
-  String challengeShop(int goal) {
-    return 'Compra $goal vegades al comerç del barri';
-  }
-
-  @override
-  String get challengeShare => 'Comparteix la teva setmana';
-
-  @override
   String challengeDone(int points) {
     return 'Repte completat! +$points punts';
   }
@@ -284,9 +271,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String perspectivesMixed(int neg, int pos) {
     return 'Perjudica $neg perfils i n\'afavoreix $pos';
   }
-
-  @override
-  String get perspectivesAiHint => 'Generat amb IA';
 
   @override
   String get like => 'Gràcies';
@@ -622,7 +606,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get competitiveModeSubtitle =>
-      'Rànquings i avisos de qui t\'avança. Desactiva-ho si et genera estrès.';
+      'Rànquing individual i avisos de qui t\'avança. Si l\'apagues, només veuràs la lliga de barris.';
 
   @override
   String rankCity(int position) {
@@ -741,10 +725,6 @@ class AppLocalizationsCa extends AppLocalizations {
       'No es pot obrir la càmera. Dona permís o fes servir la simulació.';
 
   @override
-  String get qrNoCameraNoDemo =>
-      'No es pot obrir la càmera. Dona-li permís per escanejar el QR.';
-
-  @override
   String get qrWrongCode => 'Aquest QR no correspon a aquesta acció.';
 
   @override
@@ -812,12 +792,6 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String get voucherUsed => 'Ja utilitzat';
-
-  @override
-  String get voucherExpired => 'Caducat';
-
-  @override
   String get adminMode => 'Mode Ajuntament (demo)';
 
   @override
@@ -871,6 +845,158 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get adminTemplateResolved2 => 'Resolt. Si torna a passar, avisa\'ns.';
+
+  @override
+  String get logScanQr => 'Escaneja un QR';
+
+  @override
+  String get logScanQrSubtitle => 'Parada de bus o comerç: punts dobles';
+
+  @override
+  String get qrReaderTitle => 'Lector QR';
+
+  @override
+  String get qrReaderHint => 'Escaneja el QR d\'una parada o d\'un comerç';
+
+  @override
+  String get qrReaderPoints =>
+      'Reconeixem sols si és bus o comerç i et donem el doble de punts.';
+
+  @override
+  String qrGeoNote(int max) {
+    return 'Perquè una foto del QR no serveixi, comprovem que ets a menys de $max m.';
+  }
+
+  @override
+  String get qrLocating => 'Comprovant que ets al lloc…';
+
+  @override
+  String qrTooFar(int distance, int max) {
+    return 'Ets a $distance m del QR. Cal ser a menys de $max m per validar-lo.';
+  }
+
+  @override
+  String get qrNoLocation =>
+      'No sabem on ets. Activa la ubicació per validar el QR.';
+
+  @override
+  String qrAlreadyUsed(String place) {
+    return 'Ja has validat $place fa poc. Torna-hi més tard.';
+  }
+
+  @override
+  String qrIsVoucher(String code) {
+    return 'És un val de premi ($code). L\'ha d\'escanejar el comerç.';
+  }
+
+  @override
+  String get adminTabReports => 'Incidències';
+
+  @override
+  String get adminTabBarris => 'Barris';
+
+  @override
+  String get adminFlowsTitle => 'Qui reporta on';
+
+  @override
+  String get adminFlowsSubtitle =>
+      'Cada línia va del barri on viu qui reporta al barri on ho fa. Com més gruixuda, més reports. El cercle és el total de reports del barri.';
+
+  @override
+  String get adminFlowsTapHint =>
+      'Toca un barri per veure per on es mouen els seus veïns.';
+
+  @override
+  String adminFlowsFrom(String barri) {
+    return 'Fora del barri, els veïns de $barri reporten a:';
+  }
+
+  @override
+  String adminLocalShare(int pct) {
+    return 'El $pct% dels seus reports són al mateix barri';
+  }
+
+  @override
+  String get adminMatrixTitle => 'Taula creuada';
+
+  @override
+  String get adminMatrixHint =>
+      'Files: on viu qui reporta. Columnes: on reporta. La diagonal és el propi barri.';
+
+  @override
+  String get adminLowTitle => 'On cal reforçar';
+
+  @override
+  String get adminLowSubtitle =>
+      'Els barris amb menys reports. Més premis o reptes diaris hi poden animar la gent.';
+
+  @override
+  String adminReportsIn(int count) {
+    return '$count reports';
+  }
+
+  @override
+  String get adminAddReward => 'Més premis';
+
+  @override
+  String get adminAddChallenge => 'Repte diari';
+
+  @override
+  String adminBoosted(String barri) {
+    return 'Fet: $barri tindrà més premis i reptes';
+  }
+
+  @override
+  String get adminDemoData =>
+      'Dades de demo dels últims 30 dies, més les incidències d\'ara.';
+
+  @override
+  String get officialProofPhoto => 'Prova de la resolució';
+
+  @override
+  String get adminProofTitle => 'Foto de prova (obligatòria)';
+
+  @override
+  String get adminProofHint =>
+      'Per donar-la per resolta, fes una foto de com ha quedat. Sortirà al feed.';
+
+  @override
+  String get adminProofCamera => 'Fes una foto';
+
+  @override
+  String get adminProofGallery => 'Galeria';
+
+  @override
+  String get adminProofRemove => 'Treu la foto';
+
+  @override
+  String get adminPhotoError => 'No s\'ha pogut obtenir la foto';
+
+  @override
+  String challengeWalk(int goal) {
+    return 'Camina $goal trams de 2.000 passos';
+  }
+
+  @override
+  String challengeShop(int goal) {
+    return 'Compra $goal vegades al comerç del barri';
+  }
+
+  @override
+  String get challengeShare => 'Comparteix la teva setmana';
+
+  @override
+  String get perspectivesAiHint => 'Generat amb IA';
+
+  @override
+  String get qrNoCameraNoDemo =>
+      'No es pot obrir la càmera. Dona-li permís per escanejar el QR.';
+
+  @override
+  String get voucherUsed => 'Ja utilitzat';
+
+  @override
+  String get voucherExpired => 'Caducat';
 
   @override
   String get signIn => 'Inicia sessió';

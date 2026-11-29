@@ -156,19 +156,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String challengeWalk(int goal) {
-    return 'Walk $goal stretches of 2,000 steps';
-  }
-
-  @override
-  String challengeShop(int goal) {
-    return 'Buy at a local shop $goal times';
-  }
-
-  @override
-  String get challengeShare => 'Share your week';
-
-  @override
   String challengeDone(int points) {
     return 'Challenge done! +$points points';
   }
@@ -284,9 +271,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String perspectivesMixed(int neg, int pos) {
     return 'Harms $neg profiles and helps $pos';
   }
-
-  @override
-  String get perspectivesAiHint => 'AI-generated';
 
   @override
   String get like => 'Thanks';
@@ -623,7 +607,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get competitiveModeSubtitle =>
-      'Rankings and alerts when someone overtakes you. Turn it off if it stresses you.';
+      'Individual ranking and alerts when someone overtakes you. Turn it off to see only the neighbourhood league.';
 
   @override
   String rankCity(int position) {
@@ -742,10 +726,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The camera can\'t be opened. Allow access or use the simulation.';
 
   @override
-  String get qrNoCameraNoDemo =>
-      'The camera can\'t be opened. Allow access to scan the QR code.';
-
-  @override
   String get qrWrongCode => 'This QR doesn\'t match this action.';
 
   @override
@@ -812,12 +792,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get voucherUsed => 'Already used';
-
-  @override
-  String get voucherExpired => 'Expired';
-
-  @override
   String get adminMode => 'City Hall mode (demo)';
 
   @override
@@ -873,6 +847,158 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminTemplateResolved2 => 'Solved. If it happens again, tell us.';
+
+  @override
+  String get logScanQr => 'Scan a QR code';
+
+  @override
+  String get logScanQrSubtitle => 'Bus stop or local shop: double points';
+
+  @override
+  String get qrReaderTitle => 'QR reader';
+
+  @override
+  String get qrReaderHint => 'Scan the QR code at a bus stop or shop';
+
+  @override
+  String get qrReaderPoints =>
+      'We\'ll tell whether it\'s a bus or a shop and give you double points.';
+
+  @override
+  String qrGeoNote(int max) {
+    return 'So a photo of the code won\'t work, we check you\'re within $max m.';
+  }
+
+  @override
+  String get qrLocating => 'Checking you\'re there…';
+
+  @override
+  String qrTooFar(int distance, int max) {
+    return 'You\'re $distance m from the code. You need to be within $max m.';
+  }
+
+  @override
+  String get qrNoLocation =>
+      'We can\'t tell where you are. Turn on location to validate the code.';
+
+  @override
+  String qrAlreadyUsed(String place) {
+    return 'You validated $place recently. Try again later.';
+  }
+
+  @override
+  String qrIsVoucher(String code) {
+    return 'That\'s a reward voucher ($code). The shop scans it.';
+  }
+
+  @override
+  String get adminTabReports => 'Reports';
+
+  @override
+  String get adminTabBarris => 'Neighbourhoods';
+
+  @override
+  String get adminFlowsTitle => 'Who reports where';
+
+  @override
+  String get adminFlowsSubtitle =>
+      'Each line goes from where the reporter lives to where they reported. Thicker means more reports. The circle is the area\'s total.';
+
+  @override
+  String get adminFlowsTapHint =>
+      'Tap an area to see where its residents move around.';
+
+  @override
+  String adminFlowsFrom(String barri) {
+    return 'Outside their area, $barri residents report in:';
+  }
+
+  @override
+  String adminLocalShare(int pct) {
+    return '$pct% of their reports are in their own area';
+  }
+
+  @override
+  String get adminMatrixTitle => 'Cross table';
+
+  @override
+  String get adminMatrixHint =>
+      'Rows: where the reporter lives. Columns: where they report. The diagonal is their own area.';
+
+  @override
+  String get adminLowTitle => 'Where to boost';
+
+  @override
+  String get adminLowSubtitle =>
+      'Areas with the fewest reports. More rewards or daily challenges can get people going.';
+
+  @override
+  String adminReportsIn(int count) {
+    return '$count reports';
+  }
+
+  @override
+  String get adminAddReward => 'More rewards';
+
+  @override
+  String get adminAddChallenge => 'Daily challenge';
+
+  @override
+  String adminBoosted(String barri) {
+    return 'Done: $barri will get more rewards and challenges';
+  }
+
+  @override
+  String get adminDemoData =>
+      'Demo data for the last 30 days, plus current reports.';
+
+  @override
+  String get officialProofPhoto => 'Proof it\'s fixed';
+
+  @override
+  String get adminProofTitle => 'Proof photo (required)';
+
+  @override
+  String get adminProofHint =>
+      'To mark it fixed, take a photo of how it looks now. It will show in the feed.';
+
+  @override
+  String get adminProofCamera => 'Take a photo';
+
+  @override
+  String get adminProofGallery => 'Gallery';
+
+  @override
+  String get adminProofRemove => 'Remove photo';
+
+  @override
+  String get adminPhotoError => 'Couldn\'t get the photo';
+
+  @override
+  String challengeWalk(int goal) {
+    return 'Walk $goal stretches of 2,000 steps';
+  }
+
+  @override
+  String challengeShop(int goal) {
+    return 'Buy at a local shop $goal times';
+  }
+
+  @override
+  String get challengeShare => 'Share your week';
+
+  @override
+  String get perspectivesAiHint => 'AI-generated';
+
+  @override
+  String get qrNoCameraNoDemo =>
+      'The camera can\'t be opened. Allow access to scan the QR code.';
+
+  @override
+  String get voucherUsed => 'Already used';
+
+  @override
+  String get voucherExpired => 'Expired';
 
   @override
   String get signIn => 'Sign in';

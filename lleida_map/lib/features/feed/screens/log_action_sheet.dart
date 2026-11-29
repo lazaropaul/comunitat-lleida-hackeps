@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/l10n.dart';
+import '../feed_style.dart';
 import '../gamification/points_engine.dart';
 import '../models/civic_action.dart';
 import '../state/feed_controller.dart';
@@ -54,6 +55,10 @@ Future<void> showLogActionSheet(
                   Navigator.pop(sheetContext);
                   onReportIncident();
                 }, subtitle: l.logReportIncidentSubtitle),
+              option(Icons.qr_code_scanner, FeedStyle.brandDark, l.logScanQr, null, () {
+                Navigator.pop(sheetContext);
+                openQrReader(context, controller);
+              }, subtitle: l.logScanQrSubtitle),
               option(Icons.recycling, const Color(0xFF2E7D32), l.logRecycle,
                   PointsEngine.basePoints[CivicActionType.recycle], () {
                 Navigator.pop(sheetContext);

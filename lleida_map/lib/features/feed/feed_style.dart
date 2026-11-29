@@ -3,59 +3,72 @@ import 'package:flutter/material.dart';
 /// Estil visual del feed i del perfil. Es basa en el tema de l'app (verd de
 /// Miriam) però amb fons neutre, targetes blanques flotants i botons en píndola.
 class FeedStyle {
-  static const brandDark = Color(0xFF0B5D3B);
-  static const brand = Color(0xFF13A06B);
-  static const brandLight = Color(0xFF7BE0B0);
-  static const accent = Color(0xFFFF6B4A);
-  static const background = Color(0xFFF3F5F2);
-  static const ink = Color(0xFF14211B);
+  // Paleta "Sàlvia i préssec": verd sàlvia amb el préssec de l'Horta.
+  static const brandDark = Color(0xFF33483D);
+  static const brand = Color(0xFF6F9580);
+  static const brandLight = Color(0xFFA9C7B5);
+  static const tint = Color(0xFFE3ECE5);
+  static const accent = Color(0xFFF2B9A0);
+  static const onAccent = Color(0xFF4A2A1F);
+  static const background = Color(0xFFF6F6F3);
+  static const ink = Color(0xFF1F2723);
 
   /// Color propi de l'Ajuntament: les respostes oficials es reconeixen d'un cop d'ull.
-  static const official = Color(0xFF1F4FA0);
-  static const officialLight = Color(0xFFE9F0FC);
+  static const official = Color(0xFF4F6A96);
+  static const officialLight = Color(0xFFEAEFF6);
+
+  /// Vermell de la Paeria, només per a la marca.
+  static const paeriaRed = Color(0xFFE30613);
 
   static const brandGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [brandDark, brand],
+    colors: [brandDark, Color(0xFF4E6E60)],
   );
 
-  /// Botons de recompensa ("El teu mes", ratxa).
-  static const accentGradient = LinearGradient(colors: [accent, Color(0xFFFF9A3C)]);
+  /// Targeta principal del feed: clara, de sàlvia a préssec.
+  static const heroGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [tint, Color(0xFFFBE3D7)],
+  );
+
+  /// Botons de recompensa ("El teu mes", ratxa). El text va en [onAccent].
+  static const accentGradient = LinearGradient(colors: [Color(0xFFF6CDB9), accent]);
 
   /// Targeta d'estadístiques i resum compartit.
-  static const statsColors = [Color(0xFF1B5E20), Color(0xFF00695C)];
-  static const wrapCardColors = [Color(0xFF1B5E20), Color(0xFF4A148C)];
+  static const statsColors = [brandDark, Color(0xFF4E6E60)];
+  static const wrapCardColors = [brandDark, Color(0xFF5B6E8F)];
 
   /// Avís de punts: normal i amb bonus sorpresa o pujada de nivell.
-  static const rewardColors = [Color(0xFF2E7D32), Color(0xFF00897B)];
-  static const rewardSpecialColors = [Color(0xFFFF8F00), Color(0xFFD81B60)];
+  static const rewardColors = [Color(0xFF4E6E60), brand];
+  static const rewardSpecialColors = [Color(0xFFD98C6E), Color(0xFFB9707C)];
 
   /// Pestanya activa de la barra inferior.
-  static const navIndicator = Color(0xFFD8F5E7);
+  static const navIndicator = tint;
 
   /// Fons de cada diapositiva del Wrap, en ordre.
   static const wrapSlides = [
-    [Color(0xFF1B5E20), Color(0xFF004D40)],
-    [Color(0xFFC62828), Color(0xFF6A1B1A)],
-    [Color(0xFF2E7D32), Color(0xFF1B5E20)],
-    [Color(0xFFEF6C00), Color(0xFF8D3B00)],
-    [Color(0xFFAD1457), Color(0xFF560027)],
-    [Color(0xFF6A1B9A), Color(0xFF311B92)],
+    [brandDark, Color(0xFF4E6E60)],
+    [Color(0xFFB5654F), Color(0xFF7A3F33)],
+    [Color(0xFF5E8570), brandDark],
+    [Color(0xFFC98A5E), Color(0xFF7D5233)],
+    [Color(0xFFA66B7A), Color(0xFF5E3A45)],
+    [official, Color(0xFF33405E)],
   ];
 
   static const storyGradient = SweepGradient(
-    colors: [accent, Color(0xFFFFC14A), brand, Color(0xFF2AA7E0), accent],
+    colors: [accent, Color(0xFFF1D58A), brand, Color(0xFF8FB0C9), accent],
   );
 
   static List<BoxShadow> shadow([double strength = 1]) => [
         BoxShadow(
-          color: const Color(0xFF0B2A1C).withAlpha((14 * strength).round()),
+          color: const Color(0xFF1F2A24).withAlpha((14 * strength).round()),
           blurRadius: 24,
           offset: const Offset(0, 8),
         ),
         BoxShadow(
-          color: const Color(0xFF0B2A1C).withAlpha((8 * strength).round()),
+          color: const Color(0xFF1F2A24).withAlpha((8 * strength).round()),
           blurRadius: 4,
           offset: const Offset(0, 1),
         ),
@@ -71,12 +84,12 @@ class FeedStyle {
     final scheme = base.colorScheme.copyWith(
       primary: brand,
       onPrimary: Colors.white,
-      primaryContainer: const Color(0xFFD8F5E7),
+      primaryContainer: tint,
       onPrimaryContainer: brandDark,
       surface: Colors.white,
       onSurface: ink,
-      surfaceContainerLow: const Color(0xFFF7F9F6),
-      surfaceContainerHigh: const Color(0xFFEDF1EC),
+      surfaceContainerLow: const Color(0xFFF9F9F6),
+      surfaceContainerHigh: const Color(0xFFECEFEA),
     );
     final text = base.textTheme.apply(bodyColor: ink, displayColor: ink);
     const stadium = StadiumBorder();
@@ -145,9 +158,11 @@ class GradientPillButton extends StatelessWidget {
     required this.onPressed,
     this.gradient = FeedStyle.brandGradient,
     this.compact = false,
+    this.foreground = Colors.white,
   });
 
   final IconData icon;
+  final Color foreground;
   final String label;
   final VoidCallback onPressed;
   final Gradient gradient;
@@ -171,16 +186,61 @@ class GradientPillButton extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, color: Colors.white, size: compact ? 18 : 22),
+                Icon(icon, color: foreground, size: compact ? 18 : 22),
                 const SizedBox(width: 8),
                 Text(label,
                     style: TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.w700, fontSize: compact ? 13 : 15)),
+                        color: foreground, fontWeight: FontWeight.w700, fontSize: compact ? 13 : 15)),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Emblema de la Paeria amb el nom de l'Ajuntament, per a les capçaleres.
+class PaeriaBrand extends StatelessWidget {
+  const PaeriaBrand({super.key, this.title, this.compact = false});
+
+  /// Text gran sota "Ajuntament de Lleida" (si n'hi ha).
+  final String? title;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final size = compact ? 30.0 : 38.0;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Image.asset('assets/brand/paeria_emblem.png', width: size, height: size, semanticLabel: 'La Paeria'),
+        const SizedBox(width: 10),
+        Flexible(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'AJUNTAMENT DE LLEIDA',
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: FeedStyle.paeriaRed,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.8,
+                  fontSize: 10,
+                ),
+              ),
+              if (title != null)
+                Text(title!,
+                    overflow: TextOverflow.ellipsis,
+                    style: (compact ? theme.textTheme.titleMedium : theme.textTheme.headlineSmall)
+                        ?.copyWith(fontWeight: FontWeight.w800, color: FeedStyle.ink)),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

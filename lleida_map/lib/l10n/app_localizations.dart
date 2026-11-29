@@ -340,24 +340,6 @@ abstract class AppLocalizations {
   /// **'Reporta {goal} incidències'**
   String challengeReport(int goal);
 
-  /// No description provided for @challengeWalk.
-  ///
-  /// In ca, this message translates to:
-  /// **'Camina {goal} trams de 2.000 passos'**
-  String challengeWalk(int goal);
-
-  /// No description provided for @challengeShop.
-  ///
-  /// In ca, this message translates to:
-  /// **'Compra {goal} vegades al comerç del barri'**
-  String challengeShop(int goal);
-
-  /// No description provided for @challengeShare.
-  ///
-  /// In ca, this message translates to:
-  /// **'Comparteix la teva setmana'**
-  String get challengeShare;
-
   /// No description provided for @challengeDone.
   ///
   /// In ca, this message translates to:
@@ -555,12 +537,6 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Perjudica {neg} perfils i n\'afavoreix {pos}'**
   String perspectivesMixed(int neg, int pos);
-
-  /// Sota les perspectives, quan les ha escrit la IA del backend
-  ///
-  /// In ca, this message translates to:
-  /// **'Generat amb IA'**
-  String get perspectivesAiHint;
 
   /// No description provided for @like.
   ///
@@ -1099,7 +1075,7 @@ abstract class AppLocalizations {
   /// No description provided for @competitiveModeSubtitle.
   ///
   /// In ca, this message translates to:
-  /// **'Rànquings i avisos de qui t\'avança. Desactiva-ho si et genera estrès.'**
+  /// **'Rànquing individual i avisos de qui t\'avança. Si l\'apagues, només veuràs la lliga de barris.'**
   String get competitiveModeSubtitle;
 
   /// No description provided for @rankCity.
@@ -1294,12 +1270,6 @@ abstract class AppLocalizations {
   /// **'No es pot obrir la càmera. Dona permís o fes servir la simulació.'**
   String get qrNoCamera;
 
-  /// No description provided for @qrNoCameraNoDemo.
-  ///
-  /// In ca, this message translates to:
-  /// **'No es pot obrir la càmera. Dona-li permís per escanejar el QR.'**
-  String get qrNoCameraNoDemo;
-
   /// No description provided for @qrWrongCode.
   ///
   /// In ca, this message translates to:
@@ -1396,18 +1366,6 @@ abstract class AppLocalizations {
   /// **'Vàlid fins al {date}'**
   String voucherExpires(String date);
 
-  /// No description provided for @voucherUsed.
-  ///
-  /// In ca, this message translates to:
-  /// **'Ja utilitzat'**
-  String get voucherUsed;
-
-  /// No description provided for @voucherExpired.
-  ///
-  /// In ca, this message translates to:
-  /// **'Caducat'**
-  String get voucherExpired;
-
   /// No description provided for @adminMode.
   ///
   /// In ca, this message translates to:
@@ -1497,6 +1455,252 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Resolt. Si torna a passar, avisa\'ns.'**
   String get adminTemplateResolved2;
+
+  /// No description provided for @logScanQr.
+  ///
+  /// In ca, this message translates to:
+  /// **'Escaneja un QR'**
+  String get logScanQr;
+
+  /// No description provided for @logScanQrSubtitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Parada de bus o comerç: punts dobles'**
+  String get logScanQrSubtitle;
+
+  /// No description provided for @qrReaderTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Lector QR'**
+  String get qrReaderTitle;
+
+  /// No description provided for @qrReaderHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Escaneja el QR d\'una parada o d\'un comerç'**
+  String get qrReaderHint;
+
+  /// No description provided for @qrReaderPoints.
+  ///
+  /// In ca, this message translates to:
+  /// **'Reconeixem sols si és bus o comerç i et donem el doble de punts.'**
+  String get qrReaderPoints;
+
+  /// No description provided for @qrGeoNote.
+  ///
+  /// In ca, this message translates to:
+  /// **'Perquè una foto del QR no serveixi, comprovem que ets a menys de {max} m.'**
+  String qrGeoNote(int max);
+
+  /// No description provided for @qrLocating.
+  ///
+  /// In ca, this message translates to:
+  /// **'Comprovant que ets al lloc…'**
+  String get qrLocating;
+
+  /// No description provided for @qrTooFar.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ets a {distance} m del QR. Cal ser a menys de {max} m per validar-lo.'**
+  String qrTooFar(int distance, int max);
+
+  /// No description provided for @qrNoLocation.
+  ///
+  /// In ca, this message translates to:
+  /// **'No sabem on ets. Activa la ubicació per validar el QR.'**
+  String get qrNoLocation;
+
+  /// No description provided for @qrAlreadyUsed.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ja has validat {place} fa poc. Torna-hi més tard.'**
+  String qrAlreadyUsed(String place);
+
+  /// No description provided for @qrIsVoucher.
+  ///
+  /// In ca, this message translates to:
+  /// **'És un val de premi ({code}). L\'ha d\'escanejar el comerç.'**
+  String qrIsVoucher(String code);
+
+  /// No description provided for @adminTabReports.
+  ///
+  /// In ca, this message translates to:
+  /// **'Incidències'**
+  String get adminTabReports;
+
+  /// No description provided for @adminTabBarris.
+  ///
+  /// In ca, this message translates to:
+  /// **'Barris'**
+  String get adminTabBarris;
+
+  /// No description provided for @adminFlowsTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Qui reporta on'**
+  String get adminFlowsTitle;
+
+  /// No description provided for @adminFlowsSubtitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cada línia va del barri on viu qui reporta al barri on ho fa. Com més gruixuda, més reports. El cercle és el total de reports del barri.'**
+  String get adminFlowsSubtitle;
+
+  /// No description provided for @adminFlowsTapHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Toca un barri per veure per on es mouen els seus veïns.'**
+  String get adminFlowsTapHint;
+
+  /// No description provided for @adminFlowsFrom.
+  ///
+  /// In ca, this message translates to:
+  /// **'Fora del barri, els veïns de {barri} reporten a:'**
+  String adminFlowsFrom(String barri);
+
+  /// No description provided for @adminLocalShare.
+  ///
+  /// In ca, this message translates to:
+  /// **'El {pct}% dels seus reports són al mateix barri'**
+  String adminLocalShare(int pct);
+
+  /// No description provided for @adminMatrixTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Taula creuada'**
+  String get adminMatrixTitle;
+
+  /// No description provided for @adminMatrixHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Files: on viu qui reporta. Columnes: on reporta. La diagonal és el propi barri.'**
+  String get adminMatrixHint;
+
+  /// No description provided for @adminLowTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'On cal reforçar'**
+  String get adminLowTitle;
+
+  /// No description provided for @adminLowSubtitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Els barris amb menys reports. Més premis o reptes diaris hi poden animar la gent.'**
+  String get adminLowSubtitle;
+
+  /// No description provided for @adminReportsIn.
+  ///
+  /// In ca, this message translates to:
+  /// **'{count} reports'**
+  String adminReportsIn(int count);
+
+  /// No description provided for @adminAddReward.
+  ///
+  /// In ca, this message translates to:
+  /// **'Més premis'**
+  String get adminAddReward;
+
+  /// No description provided for @adminAddChallenge.
+  ///
+  /// In ca, this message translates to:
+  /// **'Repte diari'**
+  String get adminAddChallenge;
+
+  /// No description provided for @adminBoosted.
+  ///
+  /// In ca, this message translates to:
+  /// **'Fet: {barri} tindrà més premis i reptes'**
+  String adminBoosted(String barri);
+
+  /// No description provided for @adminDemoData.
+  ///
+  /// In ca, this message translates to:
+  /// **'Dades de demo dels últims 30 dies, més les incidències d\'ara.'**
+  String get adminDemoData;
+
+  /// No description provided for @officialProofPhoto.
+  ///
+  /// In ca, this message translates to:
+  /// **'Prova de la resolució'**
+  String get officialProofPhoto;
+
+  /// No description provided for @adminProofTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Foto de prova (obligatòria)'**
+  String get adminProofTitle;
+
+  /// No description provided for @adminProofHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Per donar-la per resolta, fes una foto de com ha quedat. Sortirà al feed.'**
+  String get adminProofHint;
+
+  /// No description provided for @adminProofCamera.
+  ///
+  /// In ca, this message translates to:
+  /// **'Fes una foto'**
+  String get adminProofCamera;
+
+  /// No description provided for @adminProofGallery.
+  ///
+  /// In ca, this message translates to:
+  /// **'Galeria'**
+  String get adminProofGallery;
+
+  /// No description provided for @adminProofRemove.
+  ///
+  /// In ca, this message translates to:
+  /// **'Treu la foto'**
+  String get adminProofRemove;
+
+  /// No description provided for @adminPhotoError.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha pogut obtenir la foto'**
+  String get adminPhotoError;
+
+  /// No description provided for @challengeWalk.
+  ///
+  /// In ca, this message translates to:
+  /// **'Camina {goal} trams de 2.000 passos'**
+  String challengeWalk(int goal);
+
+  /// No description provided for @challengeShop.
+  ///
+  /// In ca, this message translates to:
+  /// **'Compra {goal} vegades al comerç del barri'**
+  String challengeShop(int goal);
+
+  /// No description provided for @challengeShare.
+  ///
+  /// In ca, this message translates to:
+  /// **'Comparteix la teva setmana'**
+  String get challengeShare;
+
+  /// Sota les perspectives, quan les ha escrit la IA del backend
+  ///
+  /// In ca, this message translates to:
+  /// **'Generat amb IA'**
+  String get perspectivesAiHint;
+
+  /// No description provided for @qrNoCameraNoDemo.
+  ///
+  /// In ca, this message translates to:
+  /// **'No es pot obrir la càmera. Dona-li permís per escanejar el QR.'**
+  String get qrNoCameraNoDemo;
+
+  /// No description provided for @voucherUsed.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ja utilitzat'**
+  String get voucherUsed;
+
+  /// No description provided for @voucherExpired.
+  ///
+  /// In ca, this message translates to:
+  /// **'Caducat'**
+  String get voucherExpired;
 
   /// No description provided for @signIn.
   ///
