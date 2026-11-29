@@ -156,19 +156,6 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String challengeWalk(int goal) {
-    return 'Camina $goal trams de 2.000 passos';
-  }
-
-  @override
-  String challengeShop(int goal) {
-    return 'Compra $goal vegades al comerç del barri';
-  }
-
-  @override
-  String get challengeShare => 'Comparteix la teva setmana';
-
-  @override
   String challengeDone(int points) {
     return 'Repte completat! +$points punts';
   }
@@ -284,9 +271,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String perspectivesMixed(int neg, int pos) {
     return 'Perjudica $neg perfils i n\'afavoreix $pos';
   }
-
-  @override
-  String get perspectivesAiHint => 'Generat amb IA';
 
   @override
   String get like => 'Gràcies';
@@ -741,10 +725,6 @@ class AppLocalizationsCa extends AppLocalizations {
       'No es pot obrir la càmera. Dona permís o fes servir la simulació.';
 
   @override
-  String get qrNoCameraNoDemo =>
-      'No es pot obrir la càmera. Dona-li permís per escanejar el QR.';
-
-  @override
   String get qrWrongCode => 'Aquest QR no correspon a aquesta acció.';
 
   @override
@@ -810,12 +790,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String voucherExpires(String date) {
     return 'Vàlid fins al $date';
   }
-
-  @override
-  String get voucherUsed => 'Ja utilitzat';
-
-  @override
-  String get voucherExpired => 'Caducat';
 
   @override
   String get adminMode => 'Mode Ajuntament (demo)';
@@ -997,6 +971,34 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get adminPhotoError => 'No s\'ha pogut obtenir la foto';
+
+  @override
+  String challengeWalk(int goal) {
+    return 'Camina $goal trams de 2.000 passos';
+  }
+
+  @override
+  String challengeShop(int goal) {
+    return 'Compra $goal vegades al comerç del barri';
+  }
+
+  @override
+  String get challengeShare => 'Comparteix la teva setmana';
+
+  @override
+  String get perspectivesAiHint => 'Generat amb IA';
+
+  @override
+  String get qrNoCameraNoDemo =>
+      'No es pot obrir la càmera. Dona-li permís per escanejar el QR.';
+
+  @override
+  String get voucherUsed => 'Ja utilitzat';
+
+  @override
+  String get voucherExpired => 'Caducat';
+
+  @override
   String get signIn => 'Inicia sessió';
 
   @override

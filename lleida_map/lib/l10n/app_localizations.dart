@@ -340,24 +340,6 @@ abstract class AppLocalizations {
   /// **'Reporta {goal} incidències'**
   String challengeReport(int goal);
 
-  /// No description provided for @challengeWalk.
-  ///
-  /// In ca, this message translates to:
-  /// **'Camina {goal} trams de 2.000 passos'**
-  String challengeWalk(int goal);
-
-  /// No description provided for @challengeShop.
-  ///
-  /// In ca, this message translates to:
-  /// **'Compra {goal} vegades al comerç del barri'**
-  String challengeShop(int goal);
-
-  /// No description provided for @challengeShare.
-  ///
-  /// In ca, this message translates to:
-  /// **'Comparteix la teva setmana'**
-  String get challengeShare;
-
   /// No description provided for @challengeDone.
   ///
   /// In ca, this message translates to:
@@ -555,12 +537,6 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Perjudica {neg} perfils i n\'afavoreix {pos}'**
   String perspectivesMixed(int neg, int pos);
-
-  /// Sota les perspectives, quan les ha escrit la IA del backend
-  ///
-  /// In ca, this message translates to:
-  /// **'Generat amb IA'**
-  String get perspectivesAiHint;
 
   /// No description provided for @like.
   ///
@@ -1294,12 +1270,6 @@ abstract class AppLocalizations {
   /// **'No es pot obrir la càmera. Dona permís o fes servir la simulació.'**
   String get qrNoCamera;
 
-  /// No description provided for @qrNoCameraNoDemo.
-  ///
-  /// In ca, this message translates to:
-  /// **'No es pot obrir la càmera. Dona-li permís per escanejar el QR.'**
-  String get qrNoCameraNoDemo;
-
   /// No description provided for @qrWrongCode.
   ///
   /// In ca, this message translates to:
@@ -1395,18 +1365,6 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Vàlid fins al {date}'**
   String voucherExpires(String date);
-
-  /// No description provided for @voucherUsed.
-  ///
-  /// In ca, this message translates to:
-  /// **'Ja utilitzat'**
-  String get voucherUsed;
-
-  /// No description provided for @voucherExpired.
-  ///
-  /// In ca, this message translates to:
-  /// **'Caducat'**
-  String get voucherExpired;
 
   /// No description provided for @adminMode.
   ///
@@ -1701,6 +1659,49 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'No s\'ha pogut obtenir la foto'**
   String get adminPhotoError;
+
+  /// No description provided for @challengeWalk.
+  ///
+  /// In ca, this message translates to:
+  /// **'Camina {goal} trams de 2.000 passos'**
+  String challengeWalk(int goal);
+
+  /// No description provided for @challengeShop.
+  ///
+  /// In ca, this message translates to:
+  /// **'Compra {goal} vegades al comerç del barri'**
+  String challengeShop(int goal);
+
+  /// No description provided for @challengeShare.
+  ///
+  /// In ca, this message translates to:
+  /// **'Comparteix la teva setmana'**
+  String get challengeShare;
+
+  /// Sota les perspectives, quan les ha escrit la IA del backend
+  ///
+  /// In ca, this message translates to:
+  /// **'Generat amb IA'**
+  String get perspectivesAiHint;
+
+  /// No description provided for @qrNoCameraNoDemo.
+  ///
+  /// In ca, this message translates to:
+  /// **'No es pot obrir la càmera. Dona-li permís per escanejar el QR.'**
+  String get qrNoCameraNoDemo;
+
+  /// No description provided for @voucherUsed.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ja utilitzat'**
+  String get voucherUsed;
+
+  /// No description provided for @voucherExpired.
+  ///
+  /// In ca, this message translates to:
+  /// **'Caducat'**
+  String get voucherExpired;
+
   /// No description provided for @signIn.
   ///
   /// In ca, this message translates to:

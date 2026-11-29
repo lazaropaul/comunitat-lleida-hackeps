@@ -156,19 +156,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String challengeWalk(int goal) {
-    return 'Camina $goal tramos de 2.000 pasos';
-  }
-
-  @override
-  String challengeShop(int goal) {
-    return 'Compra $goal veces en el comercio del barrio';
-  }
-
-  @override
-  String get challengeShare => 'Comparte tu semana';
-
-  @override
   String challengeDone(int points) {
     return '¡Reto completado! +$points puntos';
   }
@@ -284,9 +271,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String perspectivesMixed(int neg, int pos) {
     return 'Perjudica a $neg perfiles y favorece a $pos';
   }
-
-  @override
-  String get perspectivesAiHint => 'Generado con IA';
 
   @override
   String get like => 'Gracias';
@@ -741,10 +725,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se puede abrir la cámara. Da permiso o usa la simulación.';
 
   @override
-  String get qrNoCameraNoDemo =>
-      'No se puede abrir la cámara. Dale permiso para escanear el QR.';
-
-  @override
   String get qrWrongCode => 'Este QR no corresponde a esta acción.';
 
   @override
@@ -810,12 +790,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String voucherExpires(String date) {
     return 'Válido hasta el $date';
   }
-
-  @override
-  String get voucherUsed => 'Ya utilizado';
-
-  @override
-  String get voucherExpired => 'Caducado';
 
   @override
   String get adminMode => 'Modo Ayuntamiento (demo)';
@@ -1000,6 +974,34 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get adminPhotoError => 'No se ha podido obtener la foto';
+
+  @override
+  String challengeWalk(int goal) {
+    return 'Camina $goal tramos de 2.000 pasos';
+  }
+
+  @override
+  String challengeShop(int goal) {
+    return 'Compra $goal veces en el comercio del barrio';
+  }
+
+  @override
+  String get challengeShare => 'Comparte tu semana';
+
+  @override
+  String get perspectivesAiHint => 'Generado con IA';
+
+  @override
+  String get qrNoCameraNoDemo =>
+      'No se puede abrir la cámara. Dale permiso para escanear el QR.';
+
+  @override
+  String get voucherUsed => 'Ya utilizado';
+
+  @override
+  String get voucherExpired => 'Caducado';
+
+  @override
   String get signIn => 'Iniciar sesión';
 
   @override

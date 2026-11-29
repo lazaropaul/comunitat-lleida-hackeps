@@ -579,7 +579,7 @@ void main() {
       expect(val.voucherCode, 'LL-123-456');
     });
 
-    test('un codi signat d'un lloc que no és al registre el comprova el servidor', () async {
+    test("un codi signat d'un lloc que no és al registre el comprova el servidor", () async {
       final v = QrVerifier(locate: () async => null);
       final r = await v.check('lleida:bus:L9-99:3f9a0c41d2b7e865', expected: CivicActionType.publicTransport);
       expect(r.result, QrCheck.ok);
