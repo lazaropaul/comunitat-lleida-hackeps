@@ -81,7 +81,7 @@ Create these once in the Auth0 tenant. The app only turns login on when it gets 
      - Android: `lleidacivic://<AUTH0_DOMAIN>/android/cat.lleida.lleida_civic/callback`
      - iOS: `cat.lleida.lleidaCivic://<AUTH0_DOMAIN>/ios/cat.lleida.lleidaCivic/callback`
    - Refresh Token Rotation: on (the app asks for `offline_access` and stores the credentials securely).
-   - Its Client ID is `AUTH0_NATIVE_CLIENT_ID` in the deploy settings.
+   - Its Client ID goes in `AUTH0_CLIENT_ID` when building the Android or iOS app (deployment.md, section 5).
 
 Running the app with login:
 
@@ -93,6 +93,6 @@ flutter run -d web-server --web-hostname 127.0.0.1 --web-port 5000 \
   --dart-define=AUTH0_AUDIENCE=https://api.comunitat-lleida
 ```
 
-Android also needs the domain at build time, for the callback's intent filter: it's read from `-Pauth0Domain=…` or the `AUTH0_DOMAIN` environment variable (the deploy job sets it). Without it the APK still builds, but login can't come back to the app. The scheme `lleidacivic` can be changed with `-Pauth0Scheme=…` plus `--dart-define=AUTH0_SCHEME=…` (both must match). iOS needs no extra setup: the login sheet (`ASWebAuthenticationSession`) catches the custom-scheme callback by itself.
+Android also needs the domain at build time, for the callback's intent filter: it's read from `-Pauth0Domain=…` or the `AUTH0_DOMAIN` environment variable. Without it the APK still builds, but login can't come back to the app. The scheme `lleidacivic` can be changed with `-Pauth0Scheme=…` plus `--dart-define=AUTH0_SCHEME=…` (both must match). iOS needs no extra setup: the login sheet (`ASWebAuthenticationSession`) catches the custom-scheme callback by itself.
 
 What the app does after login: `GET /me`; with `needs_onboarding` it shows the onboarding screen (username, display name, neighbourhood) and sends `PUT /me`, asking for another username on 409 `username_taken`. The `permissions` from `/me` decide whether the City Hall panel is shown (`reports:moderate`).

@@ -95,6 +95,123 @@
         ]
       }
     },
+    "/users/active": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Get Active Users",
+        "description": "People with any activity in the last `hours`, most recent first, without you.\n\nNot paginated.",
+        "operationId": "get_active_users_users_active_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hours",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 168,
+              "minimum": 1,
+              "description": "How far back to look",
+              "default": 24,
+              "title": "Hours"
+            },
+            "description": "How far back to look"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Items_UserSummary_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/by-id/{user_id}": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Get User Profile By Id",
+        "description": "The same as /users/{username}, for when you only have the id (e.g. a report's author).",
+        "operationId": "get_user_profile_by_id_users_by_id__user_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`user_not_found`"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users/{username}": {
       "get": {
         "tags": [
@@ -1152,6 +1269,168 @@
         }
       }
     },
+    "/reports/{report_id}/updates": {
+      "post": {
+        "tags": [
+          "official updates"
+        ],
+        "summary": "Post Official Update",
+        "description": "Staff only (`reports:moderate`). Sets the report's status to `stage`.\n\nThe same stage as the current status is fine: it adds a message without a change.",
+        "operationId": "post_official_update_reports__report_id__updates_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfficialUpdateCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfficialUpdateOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`report_not_found`"
+          },
+          "403": {
+            "description": "`not_allowed` (staff only)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "official updates"
+        ],
+        "summary": "Get Official Updates",
+        "description": "Oldest first. Not paginated: a report gets a handful at most.\n\nThe same list comes in every report's `updates`; this is for refreshing just it.",
+        "operationId": "get_official_updates_reports__report_id__updates_get",
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Items_OfficialUpdateOut_"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`report_not_found`"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/{report_id}/perspectives": {
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Get Perspectives",
+        "description": "How the report affects each kind of citizen: `neighbour`, `youth`, `shopkeeper`,\n`night_woman` and `elderly`, each with a `score` from -2 to +2 and a Catalan `comment`.\n\nWritten by Claude on the first request and cached until the report's type, title or\ndescription change. `source` is `rules` when the fixed texts per incident type were\nused instead (no API key, or the call failed); those are upgraded on a later request.",
+        "operationId": "get_perspectives_reports__report_id__perspectives_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerspectivesOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`report_not_found`"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users/{username}/follow": {
       "post": {
         "tags": [
@@ -1571,6 +1850,7 @@
           "social"
         ],
         "summary": "Create Comment",
+        "description": "Staff comments (`reports:moderate`) are marked `is_official`: the app pins them.",
         "operationId": "create_comment_reports__report_id__comments_post",
         "security": [
           {
@@ -1627,6 +1907,79 @@
       }
     },
     "/reports/{report_id}/comments/{comment_id}": {
+      "patch": {
+        "tags": [
+          "social"
+        ],
+        "summary": "Edit Comment",
+        "description": "Only the author can edit, not moderators: words must stay the author's own.",
+        "operationId": "edit_comment_reports__report_id__comments__comment_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Report Id"
+            }
+          },
+          {
+            "name": "comment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Comment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`comment_not_found` or `report_not_found`"
+          },
+          "403": {
+            "description": "`not_allowed`"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "tags": [
           "social"
@@ -1666,10 +2019,387 @@
             "description": "Successful Response"
           },
           "404": {
-            "description": "`comment_not_found`"
+            "description": "`comment_not_found` or `report_not_found`"
           },
           "403": {
             "description": "`not_allowed`"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/posts": {
+      "get": {
+        "tags": [
+          "posts"
+        ],
+        "summary": "Get Posts",
+        "description": "Reports and share posts, newest first. Each item is `{\"type\": \"report\", \"report\": …}`\nor `{\"type\": \"share\", \"share\": …}`.\n\n- `explore`: everything.\n- `following`: people you follow, plus yourself. Needs a profile.\n- `neighborhood`: reports in the neighbourhood, and shares by people who live there.",
+        "operationId": "get_posts_posts_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/FeedScope",
+              "default": "explore"
+            }
+          },
+          {
+            "name": "neighborhood",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "scope=neighborhood; defaults to yours",
+              "title": "Neighborhood"
+            },
+            "description": "scope=neighborhood; defaults to yours"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`next_cursor` from the previous page; omit for the first",
+              "title": "Cursor"
+            },
+            "description": "`next_cursor` from the previous page; omit for the first"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "description": "Items per page",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Items per page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_cursor`"
+          },
+          "401": {
+            "description": "`not_authenticated` (scope=following)"
+          },
+          "403": {
+            "description": "`onboarding_required` (scope=following)"
+          },
+          "422": {
+            "description": "`neighborhood_required` (scope=neighborhood)"
+          }
+        }
+      }
+    },
+    "/users/{username}/posts": {
+      "get": {
+        "tags": [
+          "posts"
+        ],
+        "summary": "Get User Posts",
+        "description": "One person's reports and share posts, newest first: their profile's feed.",
+        "operationId": "get_user_posts_users__username__posts_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Username"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`next_cursor` from the previous page; omit for the first",
+              "title": "Cursor"
+            },
+            "description": "`next_cursor` from the previous page; omit for the first"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "description": "Items per page",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Items per page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_cursor`"
+          },
+          "404": {
+            "description": "`user_not_found`"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shares": {
+      "post": {
+        "tags": [
+          "posts"
+        ],
+        "summary": "Create Share",
+        "description": "Share your stats, monthly wrap or an achievement. `payload` is stored as sent.",
+        "operationId": "create_share_shares_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, or `payload_too_large` (over 10 KB)"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/shares/{share_id}": {
+      "delete": {
+        "tags": [
+          "posts"
+        ],
+        "summary": "Delete Share",
+        "description": "The author or staff (`reports:moderate`) can delete. Its likes go with it.",
+        "operationId": "delete_share_shares__share_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "share_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Share Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`share_not_found`"
+          },
+          "403": {
+            "description": "`not_allowed`"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shares/{share_id}/like": {
+      "post": {
+        "tags": [
+          "posts"
+        ],
+        "summary": "Like Share",
+        "description": "Safe to repeat. Your own posts can be liked too (unlike reports, it's not a vote).",
+        "operationId": "like_share_shares__share_id__like_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "share_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Share Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LikeState"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`share_not_found`"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "posts"
+        ],
+        "summary": "Unlike Share",
+        "description": "Safe to repeat.",
+        "operationId": "unlike_share_shares__share_id__like_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "share_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Share Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LikeState"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`share_not_found`"
           },
           "422": {
             "description": "Validation Error",
@@ -2144,10 +2874,760 @@
           }
         }
       }
+    },
+    "/actions": {
+      "post": {
+        "tags": [
+          "points"
+        ],
+        "summary": "Post Action",
+        "description": "Register `recycle`, `public_transport`, `walk`, `local_shop` or `share_stats`.\n\nA scanned `qr_code` of the right kind makes it verified (base points twice).\n`local_shop` needs one. The others are awarded automatically.",
+        "operationId": "post_action_actions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`onboarding_required`"
+          },
+          "422": {
+            "description": "`action_is_automatic`, `invalid_qr` or `qr_required`"
+          },
+          "429": {
+            "description": "`daily_limit_reached` or `place_used_recently`"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/me/actions": {
+      "get": {
+        "tags": [
+          "points"
+        ],
+        "summary": "My Actions",
+        "description": "Your latest awards, newest first, each with your totals right after it.",
+        "operationId": "my_actions_me_actions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Items_ActionResult_"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`onboarding_required`"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/points": {
+      "get": {
+        "tags": [
+          "points"
+        ],
+        "summary": "My Points",
+        "operationId": "my_points_me_points_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PointsOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`onboarding_required`"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/challenges/today": {
+      "get": {
+        "tags": [
+          "points"
+        ],
+        "summary": "Todays Challenge",
+        "description": "The same for everyone today (Europe/Madrid). The action that completes it gets\n`reward_points` as its `challenge_bonus`.",
+        "operationId": "todays_challenge_challenges_today_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengeOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/me/stats/weekly": {
+      "get": {
+        "tags": [
+          "points"
+        ],
+        "summary": "My Weekly Stats",
+        "description": "The last 7 days, including today.",
+        "operationId": "my_weekly_stats_me_stats_weekly_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityStats"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`onboarding_required`"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/me/wrap/monthly": {
+      "get": {
+        "tags": [
+          "points"
+        ],
+        "summary": "My Monthly Wrap",
+        "description": "`archetype` and `archetype_description` are written by Claude when an API key is\nconfigured (cached per month until the numbers change), by simple rules otherwise.\nSee docs/api-ai.md.",
+        "operationId": "my_monthly_wrap_me_wrap_monthly_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "YYYY-MM; default this month",
+              "title": "Month"
+            },
+            "description": "YYYY-MM; default this month"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthlyWrap"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`onboarding_required`"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rankings/neighborhoods": {
+      "get": {
+        "tags": [
+          "rankings"
+        ],
+        "summary": "Neighborhood Ranking",
+        "description": "Points of the people who live in each neighbourhood, highest first.",
+        "operationId": "neighborhood_ranking_rankings_neighborhoods_get",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 365,
+              "minimum": 1,
+              "description": "Window in days, including today",
+              "default": 30,
+              "title": "Days"
+            },
+            "description": "Window in days, including today"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Items_NeighborhoodScore_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rankings/users": {
+      "get": {
+        "tags": [
+          "rankings"
+        ],
+        "summary": "User Ranking",
+        "description": "People by points. `neighborhood` (for `scope=neighborhood`) defaults to yours.\n\n`me` is your own line, even when you're not in `items`: null if anonymous or not\nfrom that neighbourhood.",
+        "operationId": "user_ranking_rankings_users_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/RankingScope",
+              "default": "city"
+            }
+          },
+          {
+            "name": "neighborhood",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Neighborhood"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 365,
+              "minimum": 1,
+              "description": "Window in days, including today",
+              "default": 30,
+              "title": "Days"
+            },
+            "description": "Window in days, including today"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRanking"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`neighborhood_required`"
+          }
+        }
+      }
+    },
+    "/rewards": {
+      "get": {
+        "tags": [
+          "rewards"
+        ],
+        "summary": "List Rewards",
+        "description": "The rewards you can redeem now, cheapest first.",
+        "operationId": "list_rewards_rewards_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Items_RewardOut_"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rewards/{reward_id}/redeem": {
+      "post": {
+        "tags": [
+          "rewards"
+        ],
+        "summary": "Redeem Reward",
+        "description": "Spend points on a reward. The voucher is valid for 30 days.",
+        "operationId": "redeem_reward_rewards__reward_id__redeem_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "reward_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Reward Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoucherOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`onboarding_required`"
+          },
+          "404": {
+            "description": "`reward_not_found`"
+          },
+          "409": {
+            "description": "`not_enough_points`"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/vouchers": {
+      "get": {
+        "tags": [
+          "rewards"
+        ],
+        "summary": "My Vouchers",
+        "description": "Newest first.",
+        "operationId": "my_vouchers_me_vouchers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Items_VoucherOut_"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`onboarding_required`"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/vouchers/{code}/use": {
+      "post": {
+        "tags": [
+          "rewards"
+        ],
+        "summary": "Use Voucher",
+        "description": "For shop staff: accept a customer's voucher. `code` is `LL-XXX-XXX` (or the whole\ntext of its QR code, `lleida:val:LL-XXX-XXX`).",
+        "operationId": "use_voucher_vouchers__code__use_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoucherOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`missing_permission:vouchers:validate`"
+          },
+          "404": {
+            "description": "`voucher_not_found`"
+          },
+          "409": {
+            "description": "`voucher_used` or `voucher_expired`"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/{place_id}/qr": {
+      "get": {
+        "tags": [
+          "rewards"
+        ],
+        "summary": "Place Qr",
+        "description": "Staff: the signed text to print in a bus stop's or shop's QR code.",
+        "operationId": "place_qr_places__place_id__qr_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "place_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Place Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceQr"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`missing_permission:reports:moderate`"
+          },
+          "404": {
+            "description": "`place_not_found`"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AISource": {
+        "type": "string",
+        "enum": [
+          "ai",
+          "rules"
+        ],
+        "title": "AISource",
+        "description": "Who wrote a generated text: Claude, or the rules used without it."
+      },
+      "ActionIn": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/CivicActionType"
+          },
+          "qr_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "description": "The scanned code, `lleida:<kind>:<place_id>:<sig>`"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qr Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "ActionIn"
+      },
+      "ActionResult": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/CivicActionType"
+          },
+          "base_points": {
+            "type": "integer",
+            "title": "Base Points"
+          },
+          "streak_bonus": {
+            "type": "integer",
+            "title": "Streak Bonus"
+          },
+          "surprise_bonus": {
+            "type": "integer",
+            "title": "Surprise Bonus"
+          },
+          "verified_bonus": {
+            "type": "integer",
+            "title": "Verified Bonus"
+          },
+          "challenge_bonus": {
+            "type": "integer",
+            "title": "Challenge Bonus"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlaceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points",
+            "description": "Everything earned, after this action"
+          },
+          "balance": {
+            "type": "integer",
+            "title": "Balance",
+            "description": "Points minus vouchers, after this action"
+          },
+          "level": {
+            "type": "integer",
+            "title": "Level",
+            "description": "1 to 5, after this action"
+          },
+          "streak_days": {
+            "type": "integer",
+            "title": "Streak Days",
+            "description": "The streak after this action"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "base_points",
+          "streak_bonus",
+          "surprise_bonus",
+          "verified_bonus",
+          "challenge_bonus",
+          "total",
+          "verified",
+          "place",
+          "occurred_at",
+          "points",
+          "balance",
+          "level",
+          "streak_days"
+        ],
+        "title": "ActionResult"
+      },
+      "ActivityStats": {
+        "properties": {
+          "bus_trips": {
+            "type": "integer",
+            "title": "Bus Trips"
+          },
+          "recycled_kg": {
+            "type": "number",
+            "title": "Recycled Kg"
+          },
+          "reports": {
+            "type": "integer",
+            "title": "Reports"
+          },
+          "resolved_reports": {
+            "type": "integer",
+            "title": "Resolved Reports"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bus_trips",
+          "recycled_kg",
+          "reports",
+          "resolved_reports"
+        ],
+        "title": "ActivityStats"
+      },
       "AuthorSummary": {
         "properties": {
           "id": {
@@ -2180,6 +3660,18 @@
               }
             ],
             "title": "Avatar Url"
+          },
+          "neighborhood": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neighborhood",
+            "description": "Where the person lives"
           }
         },
         "type": "object",
@@ -2187,7 +3679,8 @@
           "id",
           "username",
           "display_name",
-          "avatar_url"
+          "avatar_url",
+          "neighborhood"
         ],
         "title": "AuthorSummary"
       },
@@ -2253,6 +3746,66 @@
         ],
         "title": "CategoryStats"
       },
+      "ChallengeOut": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/CivicActionType"
+          },
+          "goal": {
+            "type": "integer",
+            "title": "Goal"
+          },
+          "progress": {
+            "type": "integer",
+            "title": "Progress",
+            "description": "0 to goal; 0 when anonymous"
+          },
+          "reward_points": {
+            "type": "integer",
+            "title": "Reward Points"
+          },
+          "completed": {
+            "type": "boolean",
+            "title": "Completed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "goal",
+          "progress",
+          "reward_points",
+          "completed"
+        ],
+        "title": "ChallengeOut"
+      },
+      "CitizenProfile": {
+        "type": "string",
+        "enum": [
+          "neighbour",
+          "youth",
+          "shopkeeper",
+          "night_woman",
+          "elderly"
+        ],
+        "title": "CitizenProfile",
+        "description": "The kinds of citizen a report's perspectives talk about (the app's CitizenProfile)."
+      },
+      "CivicActionType": {
+        "type": "string",
+        "enum": [
+          "report",
+          "confirm_report",
+          "report_resolved",
+          "recycle",
+          "public_transport",
+          "walk",
+          "local_shop",
+          "share_stats"
+        ],
+        "title": "CivicActionType",
+        "description": "Actions that earn points: the app's CivicActionType names in snake_case."
+      },
       "CommentCreate": {
         "properties": {
           "body": {
@@ -2285,8 +3838,31 @@
             "format": "date-time",
             "title": "Created At"
           },
+          "edited_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At",
+            "description": "When the author last edited it, or null"
+          },
+          "is_official": {
+            "type": "boolean",
+            "title": "Is Official",
+            "description": "Written by city hall staff: pin and highlight it"
+          },
           "author": {
             "$ref": "#/components/schemas/AuthorSummary"
+          },
+          "can_edit": {
+            "type": "boolean",
+            "title": "Can Edit",
+            "description": "You wrote it"
           },
           "can_delete": {
             "type": "boolean",
@@ -2299,10 +3875,38 @@
           "id",
           "body",
           "created_at",
+          "edited_at",
+          "is_official",
           "author",
+          "can_edit",
           "can_delete"
         ],
         "title": "CommentOut"
+      },
+      "CommentUpdate": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Body"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "title": "CommentUpdate"
+      },
+      "FeedScope": {
+        "type": "string",
+        "enum": [
+          "explore",
+          "following",
+          "neighborhood"
+        ],
+        "title": "FeedScope"
       },
       "FollowState": {
         "properties": {
@@ -2377,6 +3981,102 @@
         ],
         "title": "IncidentType",
         "description": "The Flutter app's incident types. Values are the app's enum names, unchanged."
+      },
+      "Items_ActionResult_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ActionResult"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Items[ActionResult]"
+      },
+      "Items_NeighborhoodScore_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NeighborhoodScore"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Items[NeighborhoodScore]"
+      },
+      "Items_OfficialUpdateOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OfficialUpdateOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Items[OfficialUpdateOut]"
+      },
+      "Items_RewardOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RewardOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Items[RewardOut]"
+      },
+      "Items_UserSummary_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UserSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Items[UserSummary]"
+      },
+      "Items_VoucherOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/VoucherOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "Items[VoucherOut]"
       },
       "LikeState": {
         "properties": {
@@ -2509,6 +4209,14 @@
           "author": {
             "$ref": "#/components/schemas/AuthorSummary"
           },
+          "updates": {
+            "items": {
+              "$ref": "#/components/schemas/OfficialUpdateOut"
+            },
+            "type": "array",
+            "title": "Updates",
+            "description": "City hall's official updates, oldest first"
+          },
           "description": {
             "anyOf": [
               {
@@ -2541,6 +4249,7 @@
           "my_vote",
           "created_at",
           "author",
+          "updates",
           "description"
         ],
         "title": "MapPin",
@@ -2598,6 +4307,72 @@
           "needs_onboarding"
         ],
         "title": "MeResponse"
+      },
+      "MonthlyWrap": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month",
+            "description": "First day of the month"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/ActivityStats"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          },
+          "kudos_received": {
+            "type": "integer",
+            "title": "Kudos Received"
+          },
+          "longest_streak": {
+            "type": "integer",
+            "title": "Longest Streak"
+          },
+          "top_category": {
+            "$ref": "#/components/schemas/IncidentType"
+          },
+          "favourite_stop": {
+            "type": "string",
+            "title": "Favourite Stop"
+          },
+          "neighborhood": {
+            "type": "string",
+            "title": "Neighborhood"
+          },
+          "top_percent": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Top Percent"
+          },
+          "archetype": {
+            "type": "string",
+            "title": "Archetype"
+          },
+          "archetype_description": {
+            "type": "string",
+            "title": "Archetype Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "stats",
+          "points",
+          "kudos_received",
+          "longest_streak",
+          "top_category",
+          "favourite_stop",
+          "neighborhood",
+          "top_percent",
+          "archetype",
+          "archetype_description"
+        ],
+        "title": "MonthlyWrap",
+        "description": "The exact keys of the app's MonthlyWrap.fromJson."
       },
       "NearbyReport": {
         "properties": {
@@ -2712,6 +4487,14 @@
           "author": {
             "$ref": "#/components/schemas/AuthorSummary"
           },
+          "updates": {
+            "items": {
+              "$ref": "#/components/schemas/OfficialUpdateOut"
+            },
+            "type": "array",
+            "title": "Updates",
+            "description": "City hall's official updates, oldest first"
+          },
           "distance_m": {
             "type": "number",
             "title": "Distance M"
@@ -2737,9 +4520,33 @@
           "my_vote",
           "created_at",
           "author",
+          "updates",
           "distance_m"
         ],
         "title": "NearbyReport"
+      },
+      "NeighborhoodScore": {
+        "properties": {
+          "neighborhood": {
+            "type": "string",
+            "title": "Neighborhood"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          },
+          "active_neighbours": {
+            "type": "integer",
+            "title": "Active Neighbours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "neighborhood",
+          "points",
+          "active_neighbours"
+        ],
+        "title": "NeighborhoodScore"
       },
       "NeighborhoodStats": {
         "properties": {
@@ -2777,6 +4584,69 @@
           "neighborhood"
         ],
         "title": "NeighborhoodStats"
+      },
+      "OfficialUpdateCreate": {
+        "properties": {
+          "stage": {
+            "$ref": "#/components/schemas/ReportStatus",
+            "description": "The report's status after this update"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stage",
+          "message"
+        ],
+        "title": "OfficialUpdateCreate"
+      },
+      "OfficialUpdateOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/ReportStatus"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuthorSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null if the staff account was deleted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "stage",
+          "message",
+          "created_at",
+          "author"
+        ],
+        "title": "OfficialUpdateOut",
+        "description": "A message from city hall on a report. `stage` is the status it moved the report to."
       },
       "Page_CommentOut_": {
         "properties": {
@@ -2859,6 +4729,55 @@
         ],
         "title": "Page[UserSummary]"
       },
+      "PerspectiveImpact": {
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/CitizenProfile"
+          },
+          "score": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": -2.0,
+            "title": "Score",
+            "description": "From -2 (very negative) to +2 (very positive)"
+          },
+          "comment": {
+            "type": "string",
+            "title": "Comment",
+            "description": "One short sentence, in Catalan"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile",
+          "score",
+          "comment"
+        ],
+        "title": "PerspectiveImpact",
+        "description": "The keys of the app's PerspectiveImpact.fromJson."
+      },
+      "PerspectivesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PerspectiveImpact"
+            },
+            "type": "array",
+            "title": "Items",
+            "description": "The 5 profiles, each once"
+          },
+          "source": {
+            "$ref": "#/components/schemas/AISource",
+            "description": "`ai`: written by Claude. `rules`: the fixed texts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "source"
+        ],
+        "title": "PerspectivesOut"
+      },
       "PhotoOut": {
         "properties": {
           "id": {
@@ -2883,6 +4802,161 @@
           "position"
         ],
         "title": "PhotoOut"
+      },
+      "PlaceKind": {
+        "type": "string",
+        "enum": [
+          "bus",
+          "comerc"
+        ],
+        "title": "PlaceKind",
+        "description": "Places with a QR code. The value is the `<kind>` in `lleida:<kind>:<id>:<sig>`."
+      },
+      "PlaceOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PlaceKind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "name"
+        ],
+        "title": "PlaceOut"
+      },
+      "PlaceQr": {
+        "properties": {
+          "place_id": {
+            "type": "string",
+            "title": "Place Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PlaceKind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "The text to put in the printed QR code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place_id",
+          "kind",
+          "name",
+          "code"
+        ],
+        "title": "PlaceQr"
+      },
+      "PointsOut": {
+        "properties": {
+          "points": {
+            "type": "integer",
+            "title": "Points",
+            "description": "Everything earned, including the welcome points"
+          },
+          "balance": {
+            "type": "integer",
+            "title": "Balance",
+            "description": "Points minus what vouchers cost"
+          },
+          "level": {
+            "type": "integer",
+            "title": "Level",
+            "description": "1 to 5"
+          },
+          "next_level_points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Level Points",
+            "description": "Where the next level starts; null at 5"
+          },
+          "streak_days": {
+            "type": "integer",
+            "title": "Streak Days"
+          },
+          "streak_freezes": {
+            "type": "integer",
+            "title": "Streak Freezes"
+          },
+          "actions_today": {
+            "type": "integer",
+            "title": "Actions Today"
+          }
+        },
+        "type": "object",
+        "required": [
+          "points",
+          "balance",
+          "level",
+          "next_level_points",
+          "streak_days",
+          "streak_freezes",
+          "actions_today"
+        ],
+        "title": "PointsOut"
+      },
+      "PostPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ReportPost"
+                },
+                {
+                  "$ref": "#/components/schemas/SharePost"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "report": "#/components/schemas/ReportPost",
+                  "share": "#/components/schemas/SharePost"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "PostPage",
+        "description": "A page of /posts: the same shape as every paginated list."
       },
       "ProfileResponse": {
         "properties": {
@@ -2928,6 +5002,17 @@
             ],
             "title": "Avatar Url"
           },
+          "neighborhood": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neighborhood"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -2967,6 +5052,7 @@
           "display_name",
           "bio",
           "avatar_url",
+          "neighborhood",
           "created_at",
           "report_count",
           "follower_count",
@@ -3032,12 +5118,36 @@
               }
             ],
             "title": "Avatar Url"
+          },
+          "neighborhood": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "description": "Your neighbourhood in Lleida",
+                "examples": [
+                  "Pardinyes"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neighborhood"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "title": "ProfileUpdate",
         "description": "Body of PUT /me. Only the fields you send are changed.\n\nOn the first call (onboarding) `username` is required. Send `null` to clear an\noptional field."
+      },
+      "RankingScope": {
+        "type": "string",
+        "enum": [
+          "city",
+          "neighborhood"
+        ],
+        "title": "RankingScope"
       },
       "ReportCategory": {
         "type": "string",
@@ -3280,6 +5390,14 @@
           "author": {
             "$ref": "#/components/schemas/AuthorSummary"
           },
+          "updates": {
+            "items": {
+              "$ref": "#/components/schemas/OfficialUpdateOut"
+            },
+            "type": "array",
+            "title": "Updates",
+            "description": "City hall's official updates, oldest first"
+          },
           "description": {
             "anyOf": [
               {
@@ -3343,6 +5461,7 @@
           "my_vote",
           "created_at",
           "author",
+          "updates",
           "description",
           "photos",
           "updated_at",
@@ -3352,6 +5471,24 @@
           "can_delete"
         ],
         "title": "ReportDetail"
+      },
+      "ReportPost": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "report",
+            "title": "Type"
+          },
+          "report": {
+            "$ref": "#/components/schemas/ReportSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "report"
+        ],
+        "title": "ReportPost"
       },
       "ReportSort": {
         "type": "string",
@@ -3482,6 +5619,14 @@
           },
           "author": {
             "$ref": "#/components/schemas/AuthorSummary"
+          },
+          "updates": {
+            "items": {
+              "$ref": "#/components/schemas/OfficialUpdateOut"
+            },
+            "type": "array",
+            "title": "Updates",
+            "description": "City hall's official updates, oldest first"
           }
         },
         "type": "object",
@@ -3503,7 +5648,8 @@
           "liked_by_me",
           "my_vote",
           "created_at",
-          "author"
+          "author",
+          "updates"
         ],
         "title": "ReportSummary",
         "description": "A report as shown in lists: profiles, feed, explore."
@@ -3667,6 +5813,176 @@
           "avg_hours"
         ],
         "title": "ResolutionStats"
+      },
+      "RewardKind": {
+        "type": "string",
+        "enum": [
+          "food",
+          "culture",
+          "sport",
+          "shop",
+          "transport"
+        ],
+        "title": "RewardKind"
+      },
+      "RewardOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "shop": {
+            "type": "string",
+            "title": "Shop"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "cost": {
+            "type": "integer",
+            "title": "Cost"
+          },
+          "neighborhood": {
+            "type": "string",
+            "title": "Neighborhood"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RewardKind"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "shop",
+          "title",
+          "cost",
+          "neighborhood",
+          "kind",
+          "active"
+        ],
+        "title": "RewardOut"
+      },
+      "ShareCreate": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ShareKind"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload",
+            "description": "The card's JSON, as the app builds it: ActivityStats.toJson() for `stats`, the /me/wrap/monthly response for `wrap`. At most 10 KB"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "payload"
+        ],
+        "title": "ShareCreate"
+      },
+      "ShareKind": {
+        "type": "string",
+        "enum": [
+          "stats",
+          "wrap",
+          "achievement"
+        ],
+        "title": "ShareKind",
+        "description": "What a share post shows. The app draws the card from `payload`."
+      },
+      "ShareOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ShareKind"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          },
+          "author": {
+            "$ref": "#/components/schemas/AuthorSummary"
+          },
+          "like_count": {
+            "type": "integer",
+            "title": "Like Count"
+          },
+          "liked_by_me": {
+            "type": "boolean",
+            "title": "Liked By Me",
+            "description": "False when anonymous"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "text",
+          "payload",
+          "author",
+          "like_count",
+          "liked_by_me",
+          "created_at"
+        ],
+        "title": "ShareOut"
+      },
+      "SharePost": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "share",
+            "title": "Type"
+          },
+          "share": {
+            "$ref": "#/components/schemas/ShareOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "share"
+        ],
+        "title": "SharePost"
       },
       "Summary": {
         "properties": {
@@ -3897,6 +6213,14 @@
           "author": {
             "$ref": "#/components/schemas/AuthorSummary"
           },
+          "updates": {
+            "items": {
+              "$ref": "#/components/schemas/OfficialUpdateOut"
+            },
+            "type": "array",
+            "title": "Updates",
+            "description": "City hall's official updates, oldest first"
+          },
           "trending_score": {
             "type": "integer",
             "title": "Trending Score",
@@ -3931,6 +6255,7 @@
           "my_vote",
           "created_at",
           "author",
+          "updates",
           "trending_score",
           "recent_likes",
           "recent_comments"
@@ -3990,6 +6315,17 @@
             ],
             "title": "Avatar Url"
           },
+          "neighborhood": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neighborhood"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -4003,9 +6339,60 @@
           "display_name",
           "bio",
           "avatar_url",
+          "neighborhood",
           "created_at"
         ],
         "title": "UserProfile"
+      },
+      "UserRanking": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UserScore"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "me": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserScore"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "You, even outside the list; null if anonymous"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "me"
+        ],
+        "title": "UserRanking"
+      },
+      "UserScore": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "user": {
+            "$ref": "#/components/schemas/AuthorSummary"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "user",
+          "points"
+        ],
+        "title": "UserScore"
       },
       "UserSummary": {
         "properties": {
@@ -4040,6 +6427,17 @@
             ],
             "title": "Avatar Url"
           },
+          "neighborhood": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neighborhood"
+          },
           "is_following": {
             "type": "boolean",
             "title": "Is Following",
@@ -4052,6 +6450,7 @@
           "username",
           "display_name",
           "avatar_url",
+          "neighborhood",
           "is_following"
         ],
         "title": "UserSummary",
@@ -4156,6 +6555,51 @@
           "no_support_count"
         ],
         "title": "VoteState"
+      },
+      "VoucherOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "LL-7KQ-M3X"
+            ]
+          },
+          "reward": {
+            "$ref": "#/components/schemas/RewardOut"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "used_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Used At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "reward",
+          "created_at",
+          "expires_at",
+          "used_at"
+        ],
+        "title": "VoucherOut"
       }
     },
     "securitySchemes": {

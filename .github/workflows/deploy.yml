@@ -1,4 +1,4 @@
-# Every push to main: test → build images → deploy to the server → publish the Android APK.
+# Every push to main: test → build images → deploy to the server.
 # Setup (once): docs/deployment.md. Re-run a deploy from the Actions tab ("Run workflow").
 name: Deploy
 
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write # the Android release
+  contents: read
   packages: write # images on GitHub Container Registry
 
 jobs:
@@ -28,7 +28,6 @@ jobs:
     outputs:
       tag: ${{ steps.meta.outputs.tag }}
       prefix: ${{ steps.meta.outputs.prefix }}
-      app_present: ${{ steps.app.outputs.present }}
     steps:
       - uses: actions/checkout@v4
 
@@ -224,47 +223,3 @@ jobs:
           done
           echo "::error::https://$API_DOMAIN/health is not reachable from the internet (DNS or firewall?)"
           exit 1
-
-  android:
-    name: Android APK
-    needs: build
-    if: needs.build.outputs.app_present == 'true'
-    runs-on: ubuntu-latest
-    environment: production
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: Build the APK
-        working-directory: lleida_map
-        env:
-          API_DOMAIN: ${{ vars.API_DOMAIN }}
-          AUTH0_DOMAIN: ${{ vars.AUTH0_DOMAIN }}
-          AUTH0_AUDIENCE: ${{ vars.AUTH0_AUDIENCE }}
-          AUTH0_CLIENT_ID: ${{ vars.AUTH0_NATIVE_CLIENT_ID }}
-        run: |
-          api=""; [ -n "$API_DOMAIN" ] && api="https://$API_DOMAIN"
-          jq -n --arg api "$api" --arg d "$AUTH0_DOMAIN" \
-                --arg c "$AUTH0_CLIENT_ID" --arg a "$AUTH0_AUDIENCE" \
-             '{API_BASE_URL:$api, AUTH0_DOMAIN:$d, AUTH0_CLIENT_ID:$c, AUTH0_AUDIENCE:$a}' \
-             > "$RUNNER_TEMP/mobile.json"
-          flutter pub get
-          flutter build apk --release --dart-define-from-file="$RUNNER_TEMP/mobile.json"
-          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/comunitat-lleida.apk"
-
-      - name: Publish as the "android-latest" release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release delete android-latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create android-latest "$RUNNER_TEMP/comunitat-lleida.apk" \
-            --target "$GITHUB_SHA" --prerelease \
-            --title "Android app (latest build)" \
-            --notes "Built automatically from ${GITHUB_SHA::12}. Install on Android: download the APK and allow installing from this source."
