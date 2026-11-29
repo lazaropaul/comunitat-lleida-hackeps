@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import Like, Rejection, Report
 from app.models.enums import EventType, Vote
 from app.services.activity import record_report_event
+from app.services.points import award_first_support
 
 # vote → (table, counter column on reports, event recorded when it's cast)
 _KINDS = {
@@ -76,3 +77,5 @@ async def set_vote(
         if created:
             await _bump(session, report.id, counter, +1)
             record_report_event(session, event, actor_id=user_id, report=report)
+            if vote is Vote.SUPPORT:
+                await award_first_support(session, report, user_id)

@@ -46,6 +46,14 @@ class ProfileUpdate(BaseModel):
     )
     bio: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
     avatar_url: HttpUrl | None = None
+    neighborhood: (
+        Annotated[
+            str,
+            StringConstraints(strip_whitespace=True, max_length=80),
+            Field(description="Your neighbourhood in Lleida", examples=["Pardinyes"]),
+        ]
+        | None
+    ) = None
 
 
 class UserProfile(BaseModel):
@@ -56,6 +64,7 @@ class UserProfile(BaseModel):
     display_name: str | None
     bio: str | None
     avatar_url: str | None
+    neighborhood: str | None
     created_at: datetime
 
 
@@ -74,6 +83,7 @@ class UserSummary(BaseModel):
     username: str
     display_name: str | None
     avatar_url: str | None
+    neighborhood: str | None
     is_following: bool = Field(description="Whether you follow this user (false if anonymous)")
 
 

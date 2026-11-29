@@ -5,6 +5,7 @@ description = "Backend API for Comunitat Lleida: citizen reports about the city,
 requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20.1",
+    "anthropic>=2.14.0",
     "asyncpg>=0.32.0",
     "fastapi[standard]>=0.165.0",
     "geoalchemy2>=0.21.0",

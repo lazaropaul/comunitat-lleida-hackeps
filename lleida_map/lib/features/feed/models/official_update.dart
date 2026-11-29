@@ -12,6 +12,13 @@ enum TicketStage {
         'resolved' => resolved,
         _ => received,
       };
+
+  /// El valor de `stage` al backend.
+  String get apiName => switch (this) {
+        received => 'open',
+        inProgress => 'in_progress',
+        resolved => 'resolved',
+      };
 }
 
 /// Resposta oficial de l'Ajuntament a una incidència. Es mostra fixada i amb

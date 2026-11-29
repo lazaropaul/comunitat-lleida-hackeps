@@ -29,14 +29,22 @@ class _RewardsScreenState extends State<RewardsScreen> {
   }
 
   Future<void> _load() async {
-    final rewards = await c.availableRewards();
-    final vouchers = await c.myVouchers();
-    if (!mounted) return;
-    setState(() {
-      _rewards = rewards;
-      _vouchers = vouchers;
-    });
+    try {
+      final rewards = await c.availableRewards();
+      final vouchers = await c.myVouchers();
+      if (!mounted) return;
+      setState(() {
+        _rewards = rewards;
+        _vouchers = vouchers;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _rewards ??= const []);
+      _say('$e');
+    }
   }
+
+  void _say(String message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 
   Future<void> _redeem(Reward r) async {
     final l = context.l10n;
@@ -65,7 +73,14 @@ class _RewardsScreenState extends State<RewardsScreen> {
       ),
     );
     if (ok != true || !mounted) return;
-    final voucher = await c.redeem(r);
+    final Voucher voucher;
+    try {
+      voucher = await c.redeem(r);
+    } catch (e) {
+      // P. ex. el saldo ha canviat (409 not_enough_points) o el premi ja no hi és.
+      if (mounted) _say('$e');
+      return;
+    }
     await _load();
     if (mounted) showVoucher(context, voucher);
   }
@@ -113,9 +128,14 @@ class _RewardsScreenState extends State<RewardsScreen> {
                 Card(
                   elevation: 0,
                   child: ListTile(
-                    leading: const Icon(Icons.qr_code_2),
+                    leading: Icon(v.valid ? Icons.qr_code_2 : Icons.check_circle_outline),
                     title: Text(v.reward.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: Text('${v.reward.shop} · ${v.code}'),
+                    subtitle: Text([
+                      v.reward.shop,
+                      v.code,
+                      if (v.used) l.voucherUsed,
+                      if (v.expired) l.voucherExpired,
+                    ].join(' · ')),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => showVoucher(context, v),
                   ),
@@ -220,14 +240,22 @@ Future<void> showVoucher(BuildContext context, Voucher v) {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: FeedStyle.card(radius: 20),
-                child: QrImageView(data: v.qrData, size: 200, backgroundColor: Colors.white),
+                // Un val gastat o caducat ja no es pot ensenyar a la botiga.
+                child: v.valid
+                    ? QrImageView(data: v.qrData, size: 200, backgroundColor: Colors.white)
+                    : SizedBox.square(
+                        dimension: 200,
+                        child: Icon(Icons.check_circle_outline, size: 96, color: theme.colorScheme.outline)),
               ),
               const SizedBox(height: 12),
               SelectableText(v.code,
                   style: theme.textTheme.headlineSmall?.copyWith(letterSpacing: 2, fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
-              Text(l.voucherHint, textAlign: TextAlign.center),
-              Text(l.voucherExpires(date), style: theme.textTheme.bodySmall),
+              if (v.valid) ...[
+                Text(l.voucherHint, textAlign: TextAlign.center),
+                Text(l.voucherExpires(date), style: theme.textTheme.bodySmall),
+              ] else
+                Text(v.used ? l.voucherUsed : l.voucherExpired, style: theme.textTheme.titleSmall),
             ],
           ),
         ),

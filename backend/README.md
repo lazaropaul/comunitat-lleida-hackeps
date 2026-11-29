@@ -51,7 +51,7 @@ The API guide for the app is [docs/api.md](../docs/api.md).
 
 The image runs `alembic upgrade head` and then starts the server, on `$PORT` if the platform sets it (Railway, Render, Fly). Set `RUN_MIGRATIONS=false` to skip the migrations.
 
-1. Set the environment variables from `.env.example`: `DATABASE_URL`, `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`, and `CORS_ORIGINS` (not `*` in production).
+1. Set the environment variables from `.env.example`: `DATABASE_URL`, `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`, `QR_SECRET` (required in production), and `CORS_ORIGINS` (not `*` in production).
 2. Mount a persistent volume at `/app/media` for uploaded photos, or they are lost on every redeploy.
 3. Check `GET /health`. It should report `database: ok` and both extensions.
 

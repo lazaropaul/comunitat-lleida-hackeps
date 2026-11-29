@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, Text, Uuid
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Text, Uuid, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -74,5 +74,11 @@ class Comment(Base):
     )
     body: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = created_at_column()
+    # Set when the author edits the body.
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Written by city hall staff (reports:moderate): the app pins and highlights it.
+    is_official: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
 
     author: Mapped[User] = relationship(lazy="raise")

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/auth/login_prompt.dart';
 import '../../../l10n/l10n.dart';
 import '../l10n_labels.dart';
 import '../models/post.dart';
@@ -52,15 +53,23 @@ class _CommentsSheetState extends State<_CommentsSheet> {
   Future<void> _send() async {
     final body = _text.text.trim();
     if (body.isEmpty || _sending) return;
+    if (!ensureSignedIn(context)) return;
     setState(() => _sending = true);
-    await widget.controller.addComment(widget.post, body);
-    final list = await widget.controller.comments(widget.post);
+    try {
+      await widget.controller.addComment(widget.post, body);
+      final list = await widget.controller.comments(widget.post);
+      if (!mounted) return;
+      _text.clear();
+      setState(() => _comments = _pinnedFirst(list));
+    } catch (_) {
+      _failed();
+    }
+    if (mounted) setState(() => _sending = false);
+  }
+
+  void _failed() {
     if (!mounted) return;
-    _text.clear();
-    setState(() {
-      _comments = _pinnedFirst(list);
-      _sending = false;
-    });
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.actionFailed)));
   }
 
   Future<void> _edit(Comment comment) async {
@@ -88,7 +97,12 @@ class _CommentsSheetState extends State<_CommentsSheet> {
     );
     field.dispose();
     if (body == null || body.isEmpty || body == comment.body) return;
-    final updated = await widget.controller.editComment(widget.post, comment, body);
+    final Comment updated;
+    try {
+      updated = await widget.controller.editComment(widget.post, comment, body);
+    } catch (_) {
+      return _failed();
+    }
     if (!mounted) return;
     setState(() => _comments = [for (final c in _comments!) c.id == updated.id ? updated : c]);
   }
@@ -110,7 +124,11 @@ class _CommentsSheetState extends State<_CommentsSheet> {
       ),
     );
     if (ok != true) return;
-    await widget.controller.deleteComment(widget.post, comment);
+    try {
+      await widget.controller.deleteComment(widget.post, comment);
+    } catch (_) {
+      return _failed();
+    }
     if (!mounted) return;
     setState(() => _comments = _comments!.where((c) => c.id != comment.id).toList());
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.commentDeleted)));

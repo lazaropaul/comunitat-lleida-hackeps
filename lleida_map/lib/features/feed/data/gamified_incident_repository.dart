@@ -5,6 +5,10 @@ import '../models/civic_action.dart';
 /// Embolcalla el repositori d'incidències del mapa i avisa el feed quan
 /// l'usuari reporta o confirma una incidència, per donar-li punts.
 /// Així el mapa no ha de saber res de la gamificació.
+///
+/// Amb backend, aquests punts els dona el servidor sol en crear la incidència
+/// o el vot: [onAction] (FeedController.registerAction) no envia res, només
+/// llegeix què ha donat (`GET /me/actions`) per mostrar-ho. Així no es compten dues vegades.
 class GamifiedIncidentRepository implements IncidentRepository {
   GamifiedIncidentRepository(this._inner, {required this.onAction});
 

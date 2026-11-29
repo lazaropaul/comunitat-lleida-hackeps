@@ -18,7 +18,7 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 database_url = get_settings().database_url
 
-TIMESCALE_MANAGED_INDEXES = {"activity_events_occurred_at_idx"}
+TIMESCALE_MANAGED_INDEXES = {"activity_events_occurred_at_idx", "civic_actions_occurred_at_idx"}
 
 
 def include_name(name, type_, parent_names) -> bool:

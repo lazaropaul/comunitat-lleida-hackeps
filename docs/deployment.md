@@ -72,6 +72,7 @@ On GitHub, go to **Settings → Environments → New environment** and name it `
 | Secret | `SSH_PRIVATE_KEY` | The contents of `lleida_deploy`, the private key. Then delete the file from your computer |
 | Secret | `SSH_KNOWN_HOSTS` | The output of `ssh-keyscan` |
 | Secret | `DATABASE_URL` | The Tiger connection string (`postgres://…?sslmode=require`) |
+| Secret | `QR_SECRET` | Signs the bus stop and shop QR codes: `python -c 'import secrets; print(secrets.token_hex(32))'`. Changing it invalidates every printed code |
 | Variable | `SSH_HOST` | The server's IP |
 | Variable | `API_DOMAIN` | `api.example.com` |
 | Variable | `APP_DOMAIN` | `app.example.com` |
@@ -82,6 +83,8 @@ On GitHub, go to **Settings → Environments → New environment** and name it `
 
 Optional, but recommended: under **Settings → Branches**, protect `main` so it requires pull requests and a passing **CI** check.
 
+**No server yet?** Leave `SSH_HOST` unset. The **Deploy to the server** job is then skipped with a notice instead of failing, while CI and the Android APK still run. Without `API_DOMAIN`, the apps are built without a backend and use their sample data.
+
 ### 1.4 First deploy
 Push to `main`, or open **Actions → Deploy → Run workflow**. When it goes green:
 - `https://api.example.com/health` returns `"database": "ok"`.
@@ -89,6 +92,18 @@ Push to `main`, or open **Actions → Deploy → Run workflow**. When it goes gr
 - The APK is available at `https://github.com/<owner>/<repo>/releases/tag/android-latest`.
 
 If a value is missing, the deploy job stops at **Check the configuration** and lists the missing names.
+
+### 1.5 Web app on Cloudflare Workers (alternative to the server's web app)
+Cloudflare builds the web app itself through its Git integration (Worker → **Settings → Build**). It deploys production when `main` changes, and builds every other branch as a preview, with the link posted as a comment on the PR. The build variables (`API_BASE_URL`, `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID` of the SPA, `AUTH0_AUDIENCE`) live in Cloudflare, not in GitHub.
+
+| Setting | Value |
+|---|---|
+| Root directory | `lleida_map` |
+| Build command | `git clone https://github.com/flutter/flutter.git -b stable --depth 1 $HOME/flutter && export PATH="$HOME/flutter/bin:$PATH" && flutter config --no-analytics && flutter pub get && flutter build web --release --dart-define=API_BASE_URL=$API_BASE_URL --dart-define=AUTH0_DOMAIN=$AUTH0_DOMAIN --dart-define=AUTH0_CLIENT_ID=$AUTH0_CLIENT_ID --dart-define=AUTH0_AUDIENCE=$AUTH0_AUDIENCE` |
+| Deploy command | `npx wrangler deploy --assets=./build/web --name=comunitat-lleida --compatibility-date=2026-11-01` |
+| Non-production branch deploy command | `npx wrangler versions upload --assets=./build/web --name=comunitat-lleida --compatibility-date=2026-11-01` |
+
+Branches without `lleida_map/` fail to build there. Add the Worker's address to the SPA in Auth0 and to the backend's allowed origins.
 
 ---
 

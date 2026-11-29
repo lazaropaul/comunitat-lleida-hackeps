@@ -77,7 +77,8 @@ jobs:
           AUTH0_AUDIENCE: ${{ vars.AUTH0_AUDIENCE }}
           AUTH0_CLIENT_ID: ${{ vars.AUTH0_WEB_CLIENT_ID }}
         run: |
-          jq -n --arg api "https://$API_DOMAIN" --arg d "$AUTH0_DOMAIN" \
+          api=""; [ -n "$API_DOMAIN" ] && api="https://$API_DOMAIN"
+          jq -n --arg api "$api" --arg d "$AUTH0_DOMAIN" \
                 --arg c "$AUTH0_CLIENT_ID" --arg a "$AUTH0_AUDIENCE" \
              '{API_BASE_URL:$api, AUTH0_DOMAIN:$d, AUTH0_CLIENT_ID:$c, AUTH0_AUDIENCE:$a}' \
              > "$RUNNER_TEMP/web.json"
@@ -112,7 +113,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # No SSH_HOST means no server is set up (the web app can live on Cloudflare instead):
+      # skip the server deploy rather than fail. With SSH_HOST, everything else is required.
       - name: Check the configuration
+        id: config
         env:
           SSH_HOST: ${{ vars.SSH_HOST }}
           API_DOMAIN: ${{ vars.API_DOMAIN }}
@@ -122,10 +126,17 @@ jobs:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          QR_SECRET: ${{ secrets.QR_SECRET }}
         run: |
+          if [ -z "$SSH_HOST" ]; then
+            echo "::notice::No SSH_HOST in the 'production' environment: skipping the server deploy (see docs/deployment.md)"
+            echo "server=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "server=true" >> "$GITHUB_OUTPUT"
           missing=""
           for name in SSH_HOST API_DOMAIN APP_DOMAIN AUTH0_DOMAIN AUTH0_AUDIENCE \
-                      SSH_PRIVATE_KEY SSH_KNOWN_HOSTS DATABASE_URL; do
+                      SSH_PRIVATE_KEY SSH_KNOWN_HOSTS DATABASE_URL QR_SECRET; do
             eval "value=\${$name}"
             [ -n "$value" ] || missing="$missing $name"
           done
@@ -135,6 +146,7 @@ jobs:
           fi
 
       - name: Set up SSH
+        if: steps.config.outputs.server == 'true'
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
@@ -147,12 +159,16 @@ jobs:
           printf 'Host *\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n' > ~/.ssh/config
 
       - name: Write the server configuration
+        if: steps.config.outputs.server == 'true'
         env:
           API_DOMAIN: ${{ vars.API_DOMAIN }}
           APP_DOMAIN: ${{ vars.APP_DOMAIN }}
           AUTH0_DOMAIN: ${{ vars.AUTH0_DOMAIN }}
           AUTH0_AUDIENCE: ${{ vars.AUTH0_AUDIENCE }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          QR_SECRET: ${{ secrets.QR_SECRET }}
+          # Optional: without it the API uses the rule-based AI texts (docs/api-ai.md).
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           umask 077
           mkdir -p "$RUNNER_TEMP/server"
@@ -164,6 +180,10 @@ jobs:
           } > "$RUNNER_TEMP/server/.env"
           {
             printf 'DATABASE_URL=%s\n' "$DATABASE_URL"
+            printf 'QR_SECRET=%s\n' "$QR_SECRET"
+            if [ -n "$ANTHROPIC_API_KEY" ]; then
+              printf 'ANTHROPIC_API_KEY=%s\n' "$ANTHROPIC_API_KEY"
+            fi
             echo "AUTH0_DOMAIN=$AUTH0_DOMAIN"
             echo "AUTH0_AUDIENCE=$AUTH0_AUDIENCE"
             echo "CORS_ORIGINS=https://$APP_DOMAIN"
@@ -171,12 +191,14 @@ jobs:
           } > "$RUNNER_TEMP/server/api.env"
 
       - name: Copy files to the server
+        if: steps.config.outputs.server == 'true'
         run: |
           scp -q deploy/docker-compose.yml deploy/deploy.sh \
               "$RUNNER_TEMP/server/.env" "$RUNNER_TEMP/server/api.env" \
               "$SSH_TARGET:/opt/lleida/"
 
       - name: Deploy (health check, automatic rollback on failure)
+        if: steps.config.outputs.server == 'true'
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
@@ -192,6 +214,7 @@ jobs:
           exit $status
 
       - name: Check from the internet
+        if: steps.config.outputs.server == 'true'
         env:
           API_DOMAIN: ${{ vars.API_DOMAIN }}
         run: |
@@ -227,7 +250,8 @@ jobs:
           AUTH0_AUDIENCE: ${{ vars.AUTH0_AUDIENCE }}
           AUTH0_CLIENT_ID: ${{ vars.AUTH0_NATIVE_CLIENT_ID }}
         run: |
-          jq -n --arg api "https://$API_DOMAIN" --arg d "$AUTH0_DOMAIN" \
+          api=""; [ -n "$API_DOMAIN" ] && api="https://$API_DOMAIN"
+          jq -n --arg api "$api" --arg d "$AUTH0_DOMAIN" \
                 --arg c "$AUTH0_CLIENT_ID" --arg a "$AUTH0_AUDIENCE" \
              '{API_BASE_URL:$api, AUTH0_DOMAIN:$d, AUTH0_CLIENT_ID:$c, AUTH0_AUDIENCE:$a}' \
              > "$RUNNER_TEMP/mobile.json"

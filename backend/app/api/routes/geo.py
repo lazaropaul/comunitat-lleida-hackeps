@@ -15,6 +15,7 @@ from app.api.pagination import MAX_LIMIT
 from app.models import Report
 from app.models.enums import IncidentType, ReportCategory, ReportStatus
 from app.schemas.report import MapPin, MapResponse, NearbyReport
+from app.services.official_updates import attach_updates
 from app.services.reports import geog_point, report_summary_select, to_report_summary
 
 router = APIRouter(prefix="/reports", tags=["map"])
@@ -93,13 +94,10 @@ async def map_pins(
     )
     query = _filters(query, category, status_, incident_type, neighborhood)
     rows = (await session.execute(query)).all()
-    return MapResponse(
-        pins=[
-            MapPin(**to_report_summary(r).model_dump(), description=r.description)
-            for r in rows[:limit]
-        ],
-        truncated=len(rows) > limit,
-    )
+    pins = [
+        MapPin(**to_report_summary(r).model_dump(), description=r.description) for r in rows[:limit]
+    ]
+    return MapResponse(pins=await attach_updates(session, pins), truncated=len(rows) > limit)
 
 
 @router.get("/nearby", response_model=list[NearbyReport])
@@ -128,7 +126,10 @@ async def nearby(
         .limit(limit)
     )
     rows = (await session.execute(_filters(query, category, status_))).all()
-    return [
-        NearbyReport(**to_report_summary(r).model_dump(), distance_m=round(r.distance_m, 1))
-        for r in rows
-    ]
+    return await attach_updates(
+        session,
+        [
+            NearbyReport(**to_report_summary(r).model_dump(), distance_m=round(r.distance_m, 1))
+            for r in rows
+        ],
+    )

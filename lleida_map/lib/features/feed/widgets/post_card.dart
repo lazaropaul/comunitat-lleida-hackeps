@@ -4,6 +4,7 @@ import '../../../l10n/l10n.dart';
 import '../../../models/incident.dart';
 import '../feed_style.dart';
 import '../l10n_labels.dart';
+import '../models/perspective.dart';
 import '../models/post.dart';
 import 'perspectives_panel.dart';
 import 'stats_card.dart';
@@ -20,6 +21,9 @@ class PostCard extends StatelessWidget {
     required this.onComments,
     required this.onOpenUser,
     this.onOpenMap,
+    this.loadPerspectives,
+    this.reportLikes = true,
+    this.shareComments = true,
   });
 
   final Post post;
@@ -29,6 +33,18 @@ class PostCard extends StatelessWidget {
   final VoidCallback onComments;
   final VoidCallback onOpenUser;
   final void Function(Incident incident)? onOpenMap;
+
+  /// Demana les perspectives de la IA quan s'obre el panell. Sense, es mostren
+  /// les de [Post.perspectives].
+  final Future<Perspectives> Function()? loadPerspectives;
+
+  /// El cor a les incidències. Amb el backend no hi és: el m'agrada d'una
+  /// incidència és el vot de suport ("jo també ho he vist").
+  final bool reportLikes;
+
+  /// Comentaris a les publicacions (estadístiques, resum…). El backend només
+  /// en té a les incidències.
+  final bool shareComments;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +67,8 @@ class PostCard extends StatelessWidget {
               onLike: onLike,
               onConfirm: onConfirm,
               onComments: onComments,
+              showLike: post.kind != PostKind.report || reportLikes,
+              showComments: post.kind == PostKind.report || shareComments,
             ),
           ],
         ),
@@ -130,7 +148,7 @@ class PostCard extends StatelessWidget {
             ),
           TicketTracker(updates: post.updates),
           const SizedBox(height: 4),
-          PerspectivesPanel(impacts: post.perspectives),
+          PerspectivesPanel(impacts: post.perspectives, load: loadPerspectives),
         ];
       case PostKind.statsShare:
         return [
@@ -272,6 +290,8 @@ class _Actions extends StatelessWidget {
     required this.onLike,
     required this.onConfirm,
     required this.onComments,
+    required this.showLike,
+    required this.showComments,
   });
 
   final Post post;
@@ -279,6 +299,8 @@ class _Actions extends StatelessWidget {
   final VoidCallback onLike;
   final VoidCallback onConfirm;
   final VoidCallback onComments;
+  final bool showLike;
+  final bool showComments;
 
   @override
   Widget build(BuildContext context) {
@@ -322,12 +344,13 @@ class _Actions extends StatelessWidget {
           ),
         Row(
           children: [
-            _LikeButton(liked: post.likedByMe, count: post.likeCount, onTap: onLike),
-            TextButton.icon(
-              onPressed: onComments,
-              icon: const Icon(Icons.chat_bubble_outline, size: 20),
-              label: Text(l.commentsCount(post.commentCount)),
-            ),
+            if (showLike) _LikeButton(liked: post.likedByMe, count: post.likeCount, onTap: onLike),
+            if (showComments)
+              TextButton.icon(
+                onPressed: onComments,
+                icon: const Icon(Icons.chat_bubble_outline, size: 20),
+                label: Text(l.commentsCount(post.commentCount)),
+              ),
           ],
         ),
       ],
