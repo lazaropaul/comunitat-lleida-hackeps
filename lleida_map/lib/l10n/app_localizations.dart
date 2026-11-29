@@ -1455,6 +1455,138 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Resolt. Si torna a passar, avisa\'ns.'**
   String get adminTemplateResolved2;
+
+  /// No description provided for @signIn.
+  ///
+  /// In ca, this message translates to:
+  /// **'Inicia sessió'**
+  String get signIn;
+
+  /// No description provided for @signOut.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tanca la sessió'**
+  String get signOut;
+
+  /// No description provided for @signedInAs.
+  ///
+  /// In ca, this message translates to:
+  /// **'Has iniciat sessió com a @{username}'**
+  String signedInAs(String username);
+
+  /// No description provided for @loginRequired.
+  ///
+  /// In ca, this message translates to:
+  /// **'Inicia sessió per fer-ho'**
+  String get loginRequired;
+
+  /// No description provided for @loginUnavailable.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquesta versió de l\'app no té l\'inici de sessió configurat'**
+  String get loginUnavailable;
+
+  /// No description provided for @signInFailed.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha pogut iniciar la sessió. Torna-ho a provar.'**
+  String get signInFailed;
+
+  /// No description provided for @guestName.
+  ///
+  /// In ca, this message translates to:
+  /// **'veí'**
+  String get guestName;
+
+  /// No description provided for @signedOutTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Uneix-te a la comunitat'**
+  String get signedOutTitle;
+
+  /// No description provided for @signedOutBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'Inicia sessió per reportar incidències, donar-hi suport, comentar, seguir els teus veïns i guanyar punts. Sense compte, pots mirar el mapa i el feed.'**
+  String get signedOutBody;
+
+  /// No description provided for @onboardingTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Et donem la benvinguda!'**
+  String get onboardingTitle;
+
+  /// No description provided for @onboardingSubtitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tria com et veuran els teus veïns.'**
+  String get onboardingSubtitle;
+
+  /// No description provided for @onboardingUsername.
+  ///
+  /// In ca, this message translates to:
+  /// **'Nom d\'usuari'**
+  String get onboardingUsername;
+
+  /// No description provided for @onboardingUsernameHelp.
+  ///
+  /// In ca, this message translates to:
+  /// **'De 3 a 30 caràcters: lletres, números, _ i .'**
+  String get onboardingUsernameHelp;
+
+  /// No description provided for @onboardingUsernameInvalid.
+  ///
+  /// In ca, this message translates to:
+  /// **'Només lletres sense accents, números, _ i . (de 3 a 30)'**
+  String get onboardingUsernameInvalid;
+
+  /// No description provided for @onboardingUsernameTaken.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest nom d\'usuari ja és d\'algú altre'**
+  String get onboardingUsernameTaken;
+
+  /// No description provided for @onboardingDisplayName.
+  ///
+  /// In ca, this message translates to:
+  /// **'Nom (opcional)'**
+  String get onboardingDisplayName;
+
+  /// No description provided for @onboardingNeighborhood.
+  ///
+  /// In ca, this message translates to:
+  /// **'El teu barri'**
+  String get onboardingNeighborhood;
+
+  /// No description provided for @onboardingNeighborhoodHelp.
+  ///
+  /// In ca, this message translates to:
+  /// **'Per veure què passa a prop teu i sumar al rànquing del barri'**
+  String get onboardingNeighborhoodHelp;
+
+  /// No description provided for @onboardingNeighborhoodNone.
+  ///
+  /// In ca, this message translates to:
+  /// **'Prefereixo no dir-ho'**
+  String get onboardingNeighborhoodNone;
+
+  /// No description provided for @onboardingStart.
+  ///
+  /// In ca, this message translates to:
+  /// **'Comença'**
+  String get onboardingStart;
+
+  /// No description provided for @onboardingFailed.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha pogut desar el perfil. Torna-ho a provar.'**
+  String get onboardingFailed;
+
+  /// No description provided for @actionFailed.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha pogut desar. Torna-ho a provar.'**
+  String get actionFailed;
 }
 
 class _AppLocalizationsDelegate

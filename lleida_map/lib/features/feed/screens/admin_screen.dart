@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../data/api/api_client.dart';
 import '../../../l10n/l10n.dart';
 import '../feed_style.dart';
 import '../l10n_labels.dart';
@@ -156,7 +157,16 @@ class _RespondSheetState extends State<_RespondSheet> {
     final message = _text.text.trim();
     if (message.isEmpty) return;
     setState(() => _sending = true);
-    await widget.controller.respondAsCityHall(widget.post, _stage, message);
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.actionFailed;
+    try {
+      await widget.controller.respondAsCityHall(widget.post, _stage, message);
+    } catch (e) {
+      // P. ex. 403 si el compte no té el permís de l'Ajuntament.
+      if (mounted) setState(() => _sending = false);
+      messenger.showSnackBar(SnackBar(content: Text(e is ApiException ? e.message : failed)));
+      return;
+    }
     if (mounted) Navigator.pop(context, true);
   }
 

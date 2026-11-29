@@ -845,4 +845,80 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get adminTemplateResolved2 => 'Resolt. Si torna a passar, avisa\'ns.';
+
+  @override
+  String get signIn => 'Inicia sessió';
+
+  @override
+  String get signOut => 'Tanca la sessió';
+
+  @override
+  String signedInAs(String username) {
+    return 'Has iniciat sessió com a @$username';
+  }
+
+  @override
+  String get loginRequired => 'Inicia sessió per fer-ho';
+
+  @override
+  String get loginUnavailable =>
+      'Aquesta versió de l\'app no té l\'inici de sessió configurat';
+
+  @override
+  String get signInFailed =>
+      'No s\'ha pogut iniciar la sessió. Torna-ho a provar.';
+
+  @override
+  String get guestName => 'veí';
+
+  @override
+  String get signedOutTitle => 'Uneix-te a la comunitat';
+
+  @override
+  String get signedOutBody =>
+      'Inicia sessió per reportar incidències, donar-hi suport, comentar, seguir els teus veïns i guanyar punts. Sense compte, pots mirar el mapa i el feed.';
+
+  @override
+  String get onboardingTitle => 'Et donem la benvinguda!';
+
+  @override
+  String get onboardingSubtitle => 'Tria com et veuran els teus veïns.';
+
+  @override
+  String get onboardingUsername => 'Nom d\'usuari';
+
+  @override
+  String get onboardingUsernameHelp =>
+      'De 3 a 30 caràcters: lletres, números, _ i .';
+
+  @override
+  String get onboardingUsernameInvalid =>
+      'Només lletres sense accents, números, _ i . (de 3 a 30)';
+
+  @override
+  String get onboardingUsernameTaken =>
+      'Aquest nom d\'usuari ja és d\'algú altre';
+
+  @override
+  String get onboardingDisplayName => 'Nom (opcional)';
+
+  @override
+  String get onboardingNeighborhood => 'El teu barri';
+
+  @override
+  String get onboardingNeighborhoodHelp =>
+      'Per veure què passa a prop teu i sumar al rànquing del barri';
+
+  @override
+  String get onboardingNeighborhoodNone => 'Prefereixo no dir-ho';
+
+  @override
+  String get onboardingStart => 'Comença';
+
+  @override
+  String get onboardingFailed =>
+      'No s\'ha pogut desar el perfil. Torna-ho a provar.';
+
+  @override
+  String get actionFailed => 'No s\'ha pogut desar. Torna-ho a provar.';
 }

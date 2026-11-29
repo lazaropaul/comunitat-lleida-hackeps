@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app_shell.dart';
+import 'core/auth/auth0_auth_service.dart';
+import 'core/auth/auth_service.dart';
+import 'core/auth/session_controller.dart';
 import 'core/config.dart';
 import 'core/locale_controller.dart';
 import 'data/api/api_client.dart';
@@ -14,17 +17,35 @@ import 'l10n/l10n.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final locale = LocaleController()..load();
+  // Amb AUTH0_DOMAIN i AUTH0_CLIENT_ID es pot iniciar sessió; si no, l'app
+  // llegeix del backend com a convidat (o funciona en local sense API_BASE_URL).
+  final AuthService? auth = AppConfig.useApi && AppConfig.hasAuth0
+      ? Auth0AuthService(
+          domain: AppConfig.auth0Domain,
+          clientId: AppConfig.auth0ClientId,
+          audience: AppConfig.auth0Audience,
+          scheme: AppConfig.auth0Scheme,
+        )
+      : null;
   // Amb API_BASE_URL, les dades són al backend; si no, al dispositiu.
-  final api = AppConfig.useApi ? ApiClient(baseUrl: AppConfig.apiBaseUrl) : null;
+  final api = AppConfig.useApi ? ApiClient(baseUrl: AppConfig.apiBaseUrl, token: auth?.accessToken) : null;
+  final session = api == null ? null : (SessionController(api: api, auth: auth)..start());
   runApp(LleidaCivicApp(
     locale: locale,
     api: api,
+    session: session,
     incidents: api != null ? ApiIncidentRepository(api) : LocalIncidentRepository(),
   ));
 }
 
 class LleidaCivicApp extends StatelessWidget {
-  const LleidaCivicApp({super.key, required this.locale, required this.api, required this.incidents});
+  const LleidaCivicApp({
+    super.key,
+    required this.locale,
+    required this.api,
+    required this.incidents,
+    this.session,
+  });
 
   final LocaleController locale;
 
@@ -32,9 +53,12 @@ class LleidaCivicApp extends StatelessWidget {
   final ApiClient? api;
   final IncidentRepository incidents;
 
+  /// Qui ha iniciat sessió (null = sense backend).
+  final SessionController? session;
+
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
+    final app = ListenableBuilder(
       listenable: locale,
       builder: (context, _) => MaterialApp(
         onGenerateTitle: (context) => context.l10n.appTitle,
@@ -57,9 +81,12 @@ class LleidaCivicApp extends StatelessWidget {
           ),
           incidents: incidents,
           api: api,
+          session: session,
           locale: locale,
         ),
       ),
     );
+    // Per sobre del MaterialApp: així també la veuen les pantalles i els fulls que s'hi obren.
+    return session == null ? app : SessionScope(session: session!, child: app);
   }
 }

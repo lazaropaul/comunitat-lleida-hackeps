@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 
+import 'core/auth/login_prompt.dart';
+import 'core/auth/session_controller.dart';
 import 'core/locale_controller.dart';
 import 'data/api/api_client.dart';
+import 'data/api/api_feed_repository.dart';
 import 'data/incident_repository.dart';
 import 'data/poi_repository.dart';
 import 'data/user_identity.dart';
 import 'features/feed/feed.dart';
+import 'features/account/onboarding_screen.dart';
+import 'features/account/signed_out_screen.dart';
 import 'l10n/l10n.dart';
 import 'features/feed/screens/report_from_feed.dart';
 import 'screens/map_screen.dart';
@@ -18,6 +23,7 @@ class AppShell extends StatefulWidget {
     required this.incidents,
     required this.locale,
     this.api,
+    this.session,
   });
 
   final PoiRepository pois;
@@ -26,6 +32,9 @@ class AppShell extends StatefulWidget {
 
   /// El client del backend (null = l'app funciona sense backend, amb dades d'exemple).
   final ApiClient? api;
+
+  /// Qui ha iniciat sessió al backend (null = sense backend: tot en local).
+  final SessionController? session;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -43,19 +52,60 @@ class _AppShellState extends State<AppShell> {
   @override
   void initState() {
     super.initState();
-    _feed = FeedController(
-      DemoFeedRepository(incidents: widget.incidents, userId: UserIdentity.load()),
-    );
+    final demo = DemoFeedRepository(incidents: widget.incidents, userId: UserIdentity.load());
+    final api = widget.api;
+    _feed = api == null
+        ? FeedController(demo)
+        : FeedController(
+            ApiFeedRepository(api, incidents: widget.incidents, signedIn: () => _session?.isSignedIn ?? false),
+            // Punts, rànquings i premis: de moment, encara els de demo. Quan hi
+            // sigui, aquesta línia passa a ser `game: ApiGamificationRepository(api),`.
+            game: demo,
+          );
     // El mapa reporta i confirma a través d'aquest embolcall: així suma punts.
     _mapIncidents = GamifiedIncidentRepository(widget.incidents, onAction: _feed.onMapAction);
     _feed.rewards.addListener(_onReward);
     _feed.loadSettings();
-    _feed.load();
+    _session?.addListener(_onSession);
+    _sessionKey = _keyOf(_session);
+    // Amb backend, s'espera a saber si hi ha sessió per no carregar-lo dues vegades.
+    if (_session?.status != SessionStatus.starting) _feed.load();
     _feed.steps.start();
   }
 
+  SessionController? get _session => widget.session;
+
+  /// Què ha de fer recarregar el feed: entrar, sortir o acabar l'onboarding.
+  (SessionStatus, String?)? _sessionKey;
+  static (SessionStatus, String?)? _keyOf(SessionController? s) => s == null ? null : (s.status, s.userId);
+
+  void _onSession() {
+    final key = _keyOf(_session);
+    if (key == _sessionKey) return;
+    _sessionKey = key;
+    if (mounted) setState(() {});
+    if (key?.$1 == SessionStatus.starting || key?.$1 == SessionStatus.needsOnboarding) return;
+    _reloadFeed();
+  }
+
+  /// Si ja s'està carregant (p. ex. com a convidat), es torna a carregar en acabar.
+  void _reloadFeed() {
+    if (!_feed.loading) {
+      _feed.load();
+      return;
+    }
+    void again() {
+      if (_feed.loading) return;
+      _feed.removeListener(again);
+      _feed.load();
+    }
+
+    _feed.addListener(again);
+  }
+
   Future<void> _reportFromFeed() async {
-    final me = _feed.myId;
+    if (!ensureSignedIn(context)) return;
+    final me = _session != null ? _session!.userId : _feed.myId;
     if (me == null) return;
     final incident = await reportIncidentFromFeed(context, incidents: _mapIncidents, userId: me);
     if (incident != null && mounted) setState(() => _mapVersion++);
@@ -63,6 +113,7 @@ class _AppShellState extends State<AppShell> {
 
   @override
   void dispose() {
+    _session?.removeListener(_onSession);
     _feed.rewards.removeListener(_onReward);
     _feed.dispose();
     super.dispose();
@@ -75,9 +126,42 @@ class _AppShellState extends State<AppShell> {
 
   void _goTo(int tab) => setState(() => _tab = tab);
 
+  Widget _profileTab(SessionController? session) {
+    const loading = Center(child: CircularProgressIndicator());
+    if (session == null) {
+      // Sense backend, com sempre: el perfil local.
+      final me = _feed.myId;
+      return me == null
+          ? loading
+          : ProfileScreen(key: ValueKey(me), controller: _feed, userId: me, locale: widget.locale);
+    }
+    if (session.status == SessionStatus.starting) return loading;
+    final me = session.userId;
+    if (me == null) return SignedOutScreen(session: session, locale: widget.locale);
+    // Ha iniciat sessió però el feed encara és el de convidat: s'està recarregant.
+    if (_feed.myId != me) {
+      return _feed.loading || _feed.error == null
+          ? loading
+          : Center(child: TextButton(onPressed: _feed.load, child: Text(context.l10n.retry)));
+    }
+    return ProfileScreen(
+      key: ValueKey(me),
+      controller: _feed,
+      userId: me,
+      locale: widget.locale,
+      onSignOut: session.signOut,
+      isStaff: session.isStaff,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final session = _session;
+    // Primer inici de sessió: cal triar nom d'usuari abans de fer res més.
+    if (session != null && session.status == SessionStatus.needsOnboarding) {
+      return OnboardingScreen(session: session);
+    }
     return Scaffold(
       body: IndexedStack(
         index: _tab,
@@ -94,15 +178,8 @@ class _AppShellState extends State<AppShell> {
             onReportIncident: _reportFromFeed,
           ),
           ListenableBuilder(
-            listenable: _feed,
-            builder: (context, _) => _feed.myId == null
-                ? const Center(child: CircularProgressIndicator())
-                : ProfileScreen(
-                    key: ValueKey(_feed.myId),
-                    controller: _feed,
-                    userId: _feed.myId!,
-                    locale: widget.locale,
-                  ),
+            listenable: Listenable.merge([_feed, if (session != null) session]),
+            builder: (context, _) => _profileTab(session),
           ),
         ],
       ),

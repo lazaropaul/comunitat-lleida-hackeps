@@ -368,6 +368,14 @@ class DemoFeedRepository implements FeedRepository, GamificationRepository {
     value ? _following.add(userId) : _following.remove(userId);
   }
 
+  /// Els veïns d'exemple, dels que tenen més punts als que menys.
+  @override
+  Future<List<UserSummary>> activeNeighbours() async {
+    await _init();
+    return [..._neighbours]
+      ..sort((a, b) => (_neighbourPoints[b.id] ?? 0).compareTo(_neighbourPoints[a.id] ?? 0));
+  }
+
   // ---------------------------------------------------------------- gamificació
 
   int _sessionCount(CivicActionType a) => _sessionActions[a] ?? 0;
